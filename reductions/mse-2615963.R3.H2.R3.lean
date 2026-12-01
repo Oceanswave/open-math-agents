@@ -9189,6 +9189,147 @@ theorem negative_lift {p m : ℤ} (per : p+1 ∣ p*m-1) (r : Int.ModEq p m (-1))
 
 end SignedReconstruction
 
+namespace ChebCountLift
+open Finset
+
+/-- For two numbers that are one modulo d, multiplication linearizes modulo d². -/
+theorem linear_pair {d a b : ℤ} (ha : Int.ModEq d 1 a) (hb : Int.ModEq d 1 b) :
+    Int.ModEq (d*d) (a+b-1) (a*b) := by
+  obtain ⟨u,hu⟩ := ha.dvd
+  obtain ⟨v,hv⟩ := hb.dvd
+  apply Int.modEq_iff_dvd.mpr
+  refine ⟨u*v, ?_⟩
+  calc
+    a*b-(a+b-1) = (a-1)*(b-1) := by ring
+    _ = _ := by rw [hu,hv]; ring
+
+theorem product_linear {ι : Type*} (I : Finset ι) (a : ι → ℤ) (d : ℤ)
+    (h : ∀ i ∈ I, Int.ModEq d 1 (a i)) :
+    Int.ModEq (d*d) (1 + ∑ i ∈ I, (a i-1)) (∏ i ∈ I, a i) := by
+  classical
+  induction I using Finset.induction_on with
+  | empty => simp
+  | @insert i I hi ih =>
+    have hI (j) (hj : j ∈ I) := h j (mem_insert_of_mem hj)
+    have hp : Int.ModEq d 1 (∏ j ∈ I, a j) := by
+      simpa using Int.ModEq.prod hI
+    have hl := linear_pair (h i (mem_insert_self ..)) hp
+    rw [sum_insert hi,prod_insert hi]
+    have ht := ((ih hI).add_left (a i-1))
+    convert ht.trans (by convert hl using 1 <;> ring) using 1 <;> ring
+
+/-- The sum of the complementary factors linearizes even if its value is unknown. -/
+theorem sum_linear {ι : Type*} (I : Finset ι) (a y : ι → ℤ) (d T : ℤ)
+    (ha : ∀ i ∈ I, Int.ModEq d 1 (a i))
+    (hy : ∀ i ∈ I, Int.ModEq d 1 (y i))
+    (hm : ∀ i ∈ I, a i * y i = T) (hp : ∏ i ∈ I, a i = T) :
+    Int.ModEq (d*d) (∑ i ∈ I, y i) (1+((I.card:ℤ)-1)*T) := by
+  have term (i) (h : i ∈ I) : Int.ModEq (d*d) ((a i-1)+y i) T := by
+    have v := linear_pair (ha i h) (hy i h)
+    rw [hm i h] at v
+    convert v using 1 <;> ring
+  have total := Int.ModEq.sum term
+  simp only [sum_add_distrib,sum_const,nsmul_eq_mul] at total
+  have P := product_linear I a d ha
+  rw [hp] at P
+  have v := (total.sub P).add_right 1
+  convert v using 1 <;> ring
+
+end ChebCountLift
+
+namespace ChebCountLift
+open Finset
+
+private def sign (n p : ℕ) : ℤ := if p-1 ∣ n-1 then 1 else -1
+
+theorem signed_linear {n : ℕ} (sq : Squarefree n) (d : ℤ)
+    (hn : Int.ModEq d 1 (-(n:ℤ))) (hne : ¬Int.ModEq d 1 (n:ℤ))
+    (cong : ∀ p ∈ n.primeFactors, Int.ModEq d 1 (-sign n p * p))
+    : Int.ModEq (d*d) (∑ p ∈ n.primeFactors, sign n p*((n/p:ℕ):ℤ))
+        (1+((n.primeFactors.card:ℤ)-1)*(-(n:ℤ))) := by
+  let a (p : ℕ) := -sign n p * (p:ℤ)
+  let y (p : ℕ) := sign n p * ((n/p:ℕ):ℤ)
+  have hm (p : ℕ) (hp : p ∈ n.primeFactors) : a p*y p = -(n:ℤ) := by
+    have prod : (p:ℤ)*((n/p:ℕ):ℤ) = n := by exact_mod_cast Nat.mul_div_cancel' (Nat.dvd_of_mem_primeFactors hp)
+    dsimp only [a,y,sign]
+    split <;> simp_all
+  have ab : |∏ p ∈ n.primeFactors, a p| = (n:ℤ) := by
+    rw [Finset.abs_prod]
+    calc
+      _ = ∏ p ∈ n.primeFactors, (p:ℤ) := by
+        apply prod_congr rfl; intro p _
+        dsimp only [a,sign]
+        split <;> simp
+      _ = _ := by rw [← Nat.cast_prod, Nat.prod_primeFactors_of_squarefree sq]
+  have hp : ∏ p ∈ n.primeFactors, a p = -(n:ℤ) := by
+    rcases eq_or_eq_neg_of_abs_eq ab with eq | eq
+    · exfalso; apply hne
+      have hprod : Int.ModEq d 1 (∏ p ∈ n.primeFactors, a p) := by
+        simpa [a] using Int.ModEq.prod cong
+      rwa [eq] at hprod
+    · exact eq
+  apply sum_linear n.primeFactors a y d (-(n:ℤ)) cong _ hm hp
+  intro p hmem
+  have h := (cong p hmem).mul_right (y p)
+  change Int.ModEq d (1*y p) (a p*y p) at h
+  rw [one_mul,hm p hmem] at h
+  exact hn.trans h.symm
+
+theorem signed_quotient {n : ℕ} (sq : Squarefree n) (d t : ℤ)
+    (hn : Int.ModEq d 1 (-(n:ℤ))) (hne : ¬Int.ModEq d 1 (n:ℤ))
+    (cong : ∀ p ∈ n.primeFactors, Int.ModEq d 1 (-sign n p * p))
+    (sum : ∑ p ∈ n.primeFactors, sign n p*((n/p:ℕ):ℤ) = 1+(n:ℤ)*t) :
+    Int.ModEq (d*d) (1-(n.primeFactors.card:ℤ)) t := by
+  have v := signed_linear sq d hn hne cong
+  rw [sum] at v
+  let z : ℤ := t-(1-(n.primeFactors.card:ℤ))
+  have nz : d*d ∣ (n:ℤ)*z := by
+    convert v.symm.dvd using 1 <;> dsimp [z] <;> ring
+  have nd : d ∣ ((n:ℤ)+1) := by
+    convert hn.symm.dvd using 1 <;> ring
+  have one : d*d ∣ (((n:ℤ)+1)*((n:ℤ)+1))*z := dvd_mul_of_dvd_left (mul_dvd_mul nd nd) _
+  have two : d*d ∣ ((n:ℤ)+2)*((n:ℤ)*z) := dvd_mul_of_dvd_right nz _
+  apply Int.modEq_iff_dvd.mpr
+  change d*d ∣ z
+  have eq : (((n:ℤ)+1)*((n:ℤ)+1))*z - ((n:ℤ)+2)*((n:ℤ)*z) = z := by ring
+  have h := dvd_sub one two
+  rwa [eq] at h
+
+theorem signed_count {n : ℕ} (sq : Squarefree n) (d : ℤ)
+    (hn : Int.ModEq d 1 (-(n:ℤ))) (hne : ¬Int.ModEq d 1 (n:ℤ))
+    (cong : ∀ p ∈ n.primeFactors, Int.ModEq d 1 (-sign n p * p))
+    (sum : ∑ p ∈ n.primeFactors, sign n p*((n/p:ℕ):ℤ) = 1) :
+    Int.ModEq (d*d) 1 (n.primeFactors.card:ℤ) := by
+  have v := signed_quotient sq d 0 hn hne cong (by simpa using sum)
+  convert v.add_right (n.primeFactors.card:ℤ) using 1 <;> ring
+
+private abbrev Periods (n : ℕ) := ∀ p ∈ n.primeFactors, p-1 ∣ n-1 ∨ p+1 ∣ n-1
+
+theorem signed_three {n p : ℕ} (hn : 1<n) (r : n%3=2) (hp : p ∈ n.primeFactors)
+    (hs : Periods n) : Int.ModEq 3 1 (-sign n p * p) := by
+  have div := Nat.dvd_of_mem_primeFactors hp
+  have no : ¬3 ∣ p := fun h => (by omega : ¬3 ∣ n) (h.trans div)
+  have small := (Nat.prime_of_mem_primeFactors hp).two_le
+  have k : ¬3 ∣ n-1 := by omega
+  by_cases h : p-1 ∣ n-1
+  · have bad : ¬3 ∣ p-1 := fun v => k (v.trans h)
+    simp only [sign,if_pos h,neg_one_mul,Int.ModEq]; omega
+  · have bad : ¬3 ∣ p+1 := fun v => k (v.trans ((hs p hp).resolve_left h))
+    simp only [sign,if_neg h,neg_neg,one_mul,Int.ModEq]; omega
+
+theorem signed_four {n p : ℕ} (hn : 1<n) (odd : Odd n) (r : n%4=3)
+    (hp : p ∈ n.primeFactors) (hs : Periods n) : Int.ModEq 4 1 (-sign n p * p) := by
+  have op := Nat.odd_iff.mp (odd.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp))
+  have small := (Nat.prime_of_mem_primeFactors hp).two_le
+  have k : ¬4 ∣ n-1 := by omega
+  by_cases h : p-1 ∣ n-1
+  · have bad : ¬4 ∣ p-1 := fun v => k (v.trans h)
+    simp only [sign,if_pos h,neg_one_mul,Int.ModEq]; omega
+  · have bad : ¬4 ∣ p+1 := fun v => k (v.trans ((hs p hp).resolve_left h))
+    simp only [sign,if_neg h,neg_neg,one_mul,Int.ModEq]; omega
+
+end ChebCountLift
+
 namespace OMA.R_mse_2615963_R3_H2_R3
 
 open SignedReconstruction
@@ -9207,7 +9348,8 @@ def H1 : Prop :=
           else (q+1) ∣ (n-1) ∧ ¬(q-1) ∣ (n-1)) →
       (3 ∣ n → 5421 < n.primeFactors.card) →
       (n.primeFactors.card ≤ 650 → Odd n.primeFactors.card ∧
-        (n%4=3 → n.primeFactors.card%4=1) ∧
+        (n%3=2 → n.primeFactors.card%9=1) ∧
+        (n%4=3 → n.primeFactors.card%16=1) ∧
         (p:ℤ)*d + (if p-1 ∣ n-1 then (1:ℤ) else -1)*m=1 ∧
         (p:ℤ)-(if p-1 ∣ n-1 then (1:ℤ) else -1) ∣ d) →
       ¬ ((p : ℤ)*(p-1) ∣ (m : ℤ)-1 ∧ ¬ ((p : ℤ)+1) ∣ (m : ℤ)+1)
@@ -9225,7 +9367,8 @@ def H2 : Prop :=
           else (q+1) ∣ (n-1) ∧ ¬(q-1) ∣ (n-1)) →
       (3 ∣ n → 5421 < n.primeFactors.card) →
       (n.primeFactors.card ≤ 650 → Odd n.primeFactors.card ∧
-        (n%4=3 → n.primeFactors.card%4=1) ∧
+        (n%3=2 → n.primeFactors.card%9=1) ∧
+        (n%4=3 → n.primeFactors.card%16=1) ∧
         (p:ℤ)*d + (if p-1 ∣ n-1 then (1:ℤ) else -1)*m=1 ∧
         (p:ℤ)-(if p-1 ∣ n-1 then (1:ℤ) else -1) ∣ d) →
       ¬ ((p : ℤ)*(p+1) ∣ (m : ℤ)+1 ∧ ¬ ((p : ℤ)-1) ∣ (m : ℤ)-1)
@@ -9320,7 +9463,8 @@ theorem main : H1 → H2 → OMA.R_mse_2615963_R3.H2 := by
       · simpa [s,hq,h.2.1] using h.1
   have shortRule : (recover m s * m).primeFactors.card ≤ 650 →
       Odd (recover m s * m).primeFactors.card ∧
-        ((recover m s * m)%4=3 → (recover m s * m).primeFactors.card%4=1) ∧
+        ((recover m s * m)%3=2 → (recover m s * m).primeFactors.card%9=1) ∧
+        ((recover m s * m)%4=3 → (recover m s * m).primeFactors.card%16=1) ∧
         ((recover m s : ℕ):ℤ)*(∑ q ∈ m.primeFactors,
           (if q ∈ s then (1 : ℤ) else -1) * ((m/q : ℕ) : ℤ)) +
           (if recover m s-1 ∣ recover m s*m-1 then (1:ℤ) else -1)*m=1 ∧
@@ -9331,9 +9475,16 @@ theorem main : H1 → H2 → OMA.R_mse_2615963_R3.H2 := by
     obtain ⟨identity,parity⟩ := ChebyshevSupport.exact_and_odd hn sq odd hc short cond
     have filterEq := ChebyshevSupport.split_identity pp (by omega) prod sq s
       (fun q hq => by simp [s,hq]) identity
-    have four (r : n%4=3) := ChebyshevSupport.support_mod_four_of_exact hn odd r
-      (fun q hq => (cond q hq).imp And.left And.left) identity
-    refine ⟨parity,four,filterEq,?_⟩
+    have periods := fun q hq => (cond q hq).imp And.left And.left
+    have three (r : n%3=2) : n.primeFactors.card%9=1 := by
+      have t := ChebCountLift.signed_count sq 3 (by simp only [Int.ModEq]; omega)
+        (by simp only [Int.ModEq]; omega) (fun q hq => ChebCountLift.signed_three hn r hq periods) identity
+      simp only [Int.ModEq] at t; omega
+    have four (r : n%4=3) : n.primeFactors.card%16=1 := by
+      have t := ChebCountLift.signed_count sq 4 (by simp only [Int.ModEq]; omega)
+        (by simp only [Int.ModEq]; omega) (fun q hq => ChebCountLift.signed_four hn odd r hq periods) identity
+      simp only [Int.ModEq] at t; omega
+    refine ⟨parity,three,four,filterEq,?_⟩
     have pnz : (p:ℤ)≠0 := by exact_mod_cast pp.ne_zero
     rcases cond p hpm with pos|neg
     · simp only [if_pos pos.1,one_mul] at filterEq ⊢
