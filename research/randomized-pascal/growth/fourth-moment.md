@@ -4,6 +4,8 @@ Put $p_*=(4-\sqrt{10})/8\approx0.104715292479$. For each fixed $p_*\le p\le1$, t
 
 For $p_*<p<1/2$, the expected sum of fourth powers in row $n$ is at least $r^n$, where $r=\sqrt{1+32p(1-p)}-1>1$. For $1/2\le p\le1$, a lower bound is $2^n$. At $p=1/8$ the first formula gives $r=3/\sqrt2-1>1$.
 
+A two-update estimate lowers the fourth-moment threshold to approximately $0.094476850877$ and gives exponential expected row growth throughout the enlarged range. [Two-update inequality and exact verifier](two-step/README.md)
+
 ## A pair of parents
 
 If $a,b$ are adjacent entries, their child's expected fourth power is $U=p(a+b)^4+(1-p)(a-b)^4$. For any real $r$ there is an exact identity
