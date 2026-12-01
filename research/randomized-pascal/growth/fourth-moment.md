@@ -29,4 +29,8 @@ For $p<1$, suppose a subsequence of prefix averages of fourth powers stays bound
 
 Consequently $\mathbb E[2Y^4-A^4-B^4]=0$. For $p>p_*$ the conditional expectation of this expression is bounded below by $(r-1)(A^4+B^4)$, using $r=2$ when $p\ge1/2$. Its expectation is positive. At the endpoint the strictly positive defect on nonzero integer pairs gives the same contradiction. So the prefix fourth moment diverges almost surely, and Fatou's lemma gives divergence in expectation. The case $p=1$ follows directly from the deterministic row estimate.
 
-The pair estimate, the strict endpoint defect and the zero-padded finite-row bound can be reproduced in the pinned formal-conjectures environment with `lake env lean PascalFourthMoment.lean`. The passage to the almost-sure limit is the probability argument above.
+## Lean verification
+
+The local inequality and strict endpoint defect are in [PascalFourthMoment.lean](lean/PascalFourthMoment.lean). The probability proof separates the fresh Bernoulli coin from the finite history of its parents. Summing over the row counts each parent twice. The theorem `expected_row` then gives the exponential lower bound from the unit seed, and `expected_prefix_diverges` proves divergence in expectation for every $p>p_*$. Both theorems use only `propext`, `Classical.choice`, and `Quot.sound`. The almost-sure conclusion and the limiting claim at the endpoint use the stationary-window argument above. [PascalFourthRows.lean](lean/PascalFourthRows.lean)
+
+To check both files in the pinned environment, run `lake build PascalFourthRows` from the [Lean package directory](lean).
