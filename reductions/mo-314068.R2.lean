@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_314068
 
-/-! The translate-intersection counts determine every finite abelian group.
+/-! The translate-intersection counts distinguish any two finite abelian groups,
+and they recognize every finite cyclic group among arbitrary finite groups.
 The proof recovers the element-order distribution from the one-loss column
 and the entry at (3,2), then uses the finite abelian structure theorem.
 For arbitrary finite groups, the two-vertex and three-vertex entries force numerical
@@ -487,12 +488,12 @@ private noncomputable def shortCount (X : Type) [Group X] [Fintype X] [Decidable
   exact ((Finset.univ : Finset (Finset X)).filter (fun A => A.card=m ∧
     ∃ g : X, orderOf g < m ∧ (A \ shift g A).card=1)).card
 
-private noncomputable def rep {X : Type} [CommGroup X] (K : Subgroup X) (q : X ⧸ K) : X :=
+private noncomputable def rep {X : Type} [Group X] (K : Subgroup X) [K.Normal] (q : X ⧸ K) : X :=
   Classical.choose (QuotientGroup.mk'_surjective K q)
-private theorem rep_spec {X : Type} [CommGroup X] (K : Subgroup X) (q : X ⧸ K) :
+private theorem rep_spec {X : Type} [Group X] (K : Subgroup X) [K.Normal] (q : X ⧸ K) :
     QuotientGroup.mk' K (rep K q)=q := Classical.choose_spec (QuotientGroup.mk'_surjective K q)
 
-private noncomputable def coords {X : Type} [CommGroup X] (K : Subgroup X) : X ≃ (X ⧸ K) × K where
+private noncomputable def coords {X : Type} [Group X] (K : Subgroup X) [K.Normal] : X ≃ (X ⧸ K) × K where
   toFun x := ⟨QuotientGroup.mk' K x,⟨x/(rep K (QuotientGroup.mk' K x)), by
     apply (QuotientGroup.eq_one_iff (N := K) _).mp
     change QuotientGroup.mk' K (x/rep K (QuotientGroup.mk' K x))=1
@@ -508,7 +509,7 @@ private noncomputable def coords {X : Type} [CommGroup X] (K : Subgroup X) : X �
       change k.val*rep K q/rep K (QuotientGroup.mk' K (k.val*rep K q))=k.val
       rw [e,mul_div_cancel_right]
 
-private theorem coords_mul {X : Type} [CommGroup X] (K : Subgroup X) (k : K) (x : X) :
+private theorem coords_mul {X : Type} [Group X] (K : Subgroup X) [K.Normal] (k : K) (x : X) :
     coords K (k.val*x)=((coords K x).1,k*(coords K x).2) := by
   have e : QuotientGroup.mk' K (k.val*x)=QuotientGroup.mk' K x := by rw [map_mul];simp
   apply Prod.ext
@@ -518,8 +519,8 @@ private theorem coords_mul {X : Type} [CommGroup X] (K : Subgroup X) (k : K) (x 
     rw [e]
     exact mul_div_assoc _ _ _
 
-private theorem equivariant_relabel {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Fintype Y]
-    (K : Subgroup X) (L : Subgroup Y) (e : K ≃* L) (sz : Nat.card X=Nat.card Y) :
+private theorem equivariant_relabel {X Y : Type} [Group X] [Group Y] [Fintype X] [Fintype Y]
+    (K : Subgroup X) (L : Subgroup Y) [K.Normal] [L.Normal] (e : K ≃* L) (sz : Nat.card X=Nat.card Y) :
     ∃ f : X ≃ Y, ∀ k : K, ∀ x : X, f (k.val*x)=(e k).val*f x := by
   classical
   have es := Nat.card_congr e.toEquiv
@@ -548,9 +549,9 @@ private theorem sdiff_transport {X Y : Type} [Group X] [Group Y] [DecidableEq X]
   rw [shiftEq,← Finset.map_sdiff,Finset.card_map]
 
 /-- Short witnesses depend only on the group they inhabit and the number of
-its cosets in the ambient abelian group. -/
-theorem short_transport {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Fintype Y]
-    [DecidableEq X] [DecidableEq Y] (K : Subgroup X) (L : Subgroup Y) (e : K ≃* L)
+its cosets in the ambient group. -/
+theorem short_transport {X Y : Type} [Group X] [Group Y] [Fintype X] [Fintype Y]
+    [DecidableEq X] [DecidableEq Y] (K : Subgroup X) (L : Subgroup Y) [K.Normal] [L.Normal] (e : K ≃* L)
     {m : ℕ} (sx : ∀ g : X, orderOf g < m → g∈K) (sy : ∀ g : Y, orderOf g < m → g∈L)
     (sz : Nat.card X=Nat.card Y) : shortCount X m=shortCount Y m := by
   classical
@@ -870,6 +871,143 @@ private theorem roots_sum (X : Type) [Group X] [Fintype X] [DecidableEq X] {n : 
   congr 1
   ext x
   simp [Nat.mem_divisors,hn.ne',orderOf_dvd_iff_pow_eq_one]
+
+private theorem roots_in_generator {X : Type} [Group X] [Fintype X] [DecidableEq X]
+    (g : X) {d : ℕ} (ord : orderOf g=d)
+    (bound : (Finset.univ.filter (fun x : X => x^d=1)).card ≤ d)
+    {x : X} (hx : x^d=1) : x∈Subgroup.zpowers g := by
+  classical
+  let K := Subgroup.zpowers g
+  have incl : (K : Set X).toFinset ⊆ Finset.univ.filter (fun y : X => y^d=1) := by
+    intro y hy
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+    have mem : y∈K := Set.mem_toFinset.mp hy
+    have dv := orderOf_dvd_natCard (⟨y,mem⟩ : K)
+    rw [Subgroup.orderOf_mk,Nat.card_zpowers,ord] at dv
+    exact orderOf_dvd_iff_pow_eq_one.mp dv
+  have card : (K : Set X).toFinset.card=d := by
+    rw [Set.toFinset_card,← Nat.card_eq_fintype_card]
+    exact (Nat.card_zpowers g).trans ord
+  have eq := Finset.eq_of_subset_of_card_le incl (card ▸ bound)
+  exact Set.mem_toFinset.mp (eq ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _,hx⟩)
+
+private theorem normal_generator {X : Type} [Group X] [Fintype X] [DecidableEq X]
+    (g : X) {d : ℕ} (ord : orderOf g=d)
+    (bound : (Finset.univ.filter (fun x : X => x^d=1)).card ≤ d) :
+    (Subgroup.zpowers g).Normal := by
+  constructor
+  intro a ha b
+  apply roots_in_generator g ord bound
+  have dv := orderOf_dvd_natCard (⟨a,ha⟩ : Subgroup.zpowers g)
+  rw [Subgroup.orderOf_mk,Nat.card_zpowers,ord] at dv
+  rw [conj_pow,orderOf_dvd_iff_pow_eq_one.mp dv,mul_one,mul_inv_cancel]
+
+private theorem combine {X : Type} [Group X] [Finite X] (g h : X)
+    [ng : (Subgroup.zpowers g).Normal] [nh : (Subgroup.zpowers h).Normal]
+    (cop : (orderOf g).Coprime (orderOf h)) :
+    orderOf (g*h)=orderOf g*orderOf h ∧ (Subgroup.zpowers (g*h)).Normal := by
+  classical
+  let A := Subgroup.zpowers g
+  let B := Subgroup.zpowers h
+  have dis : Disjoint A B := Subgroup.disjoint_of_coprime_natCard (by simpa [A,B] using cop)
+  have central := Subgroup.commutator_eq_bot_iff_le_centralizer.mp (Subgroup.commutator_eq_bot_of_disjoint dis)
+  have comm : Commute g h := (central (Subgroup.mem_zpowers g) h (Subgroup.mem_zpowers h)).symm
+  have ord := comm.orderOf_mul_eq_mul_orderOf_of_coprime cop
+  refine ⟨ord,?_⟩
+  let K := A ⊔ B
+  have incA : A ≤ K := le_sup_left
+  have incB : B ≤ K := le_sup_right
+  have le : Subgroup.zpowers (g*h) ≤ K := Subgroup.zpowers_le_of_mem
+    (K.mul_mem (incA (Subgroup.mem_zpowers g)) (incB (Subgroup.mem_zpowers h)))
+  let f (v : A × B) : K := ⟨v.1.val*v.2.val,K.mul_mem (incA v.1.property) (incB v.2.property)⟩
+  have sur : Function.Surjective f := by
+    rintro ⟨x,hx⟩
+    obtain ⟨a,ha,b,hb,eq⟩ := Subgroup.mem_sup_of_normal_right.mp hx
+    exact ⟨(⟨a,ha⟩,⟨b,hb⟩),Subtype.ext eq⟩
+  have size := Nat.card_le_card_of_surjective f sur
+  rw [Nat.card_prod,Nat.card_zpowers,Nat.card_zpowers,← ord,← Nat.card_zpowers] at size
+  have eq : Subgroup.zpowers (g*h)=K := Subgroup.eq_of_le_of_card_ge le size
+  rw [eq]
+  exact Subgroup.sup_normal A B
+
+/-- Assemble the normal cyclic primary subgroups into a normal cyclic carrier. -/
+theorem assemble {X : Type} [Group X] [Finite X] {D : ℕ} (pos : 0<D)
+    (primary : ∀ p j : ℕ, p.Prime → p^j ∣ D →
+      ∃ g : X, orderOf g=p^j ∧ (Subgroup.zpowers g).Normal) :
+    ∃ g : X, orderOf g=D ∧ (Subgroup.zpowers g).Normal := by
+  have go (d : ℕ) : d∣D → ∃ g : X, orderOf g=d ∧ (Subgroup.zpowers g).Normal := by
+    induction d using Nat.recOnPrimeCoprime with
+    | zero => intro dz;simp at dz;omega
+    | prime_pow p j hp => exact primary p j hp
+    | coprime a b _ _ cop ia ib =>
+      intro dv
+      obtain ⟨g,ag,ng⟩ := ia ((dvd_mul_right a b).trans dv)
+      obtain ⟨h,bh,nh⟩ := ib ((dvd_mul_left b a).trans dv)
+      letI := ng
+      letI := nh
+      have both := combine g h (by simpa [ag,bh] using cop)
+      exact ⟨g*h,by simpa [ag,bh] using both.1,both.2⟩
+  exact go D dvd_rfl
+
+
+private theorem cyclic_carrier (Z : Type) [Group Z] [Fintype Z] [DecidableEq Z]
+    {m : ℕ} (hm : 2 ≤ m)
+    (existsOrd : ∀ d : ℕ, 0<d → d < m → d∣Fintype.card Z → ∃ g : Z, orderOf g=d)
+    (bound : ∀ d : ℕ, 0<d → d < m → (Finset.univ.filter (fun z : Z => z^d=1)).card ≤ d) :
+    ∃ g : Z, orderOf g=Nat.gcd (Fintype.card Z) (horizon (m-1)) ∧
+      (Subgroup.zpowers g).Normal ∧ (∀ z : Z, orderOf z < m → z∈Subgroup.zpowers g) := by
+  let D := Nat.gcd (Fintype.card Z) (horizon (m-1))
+  have dp : 0<D := Nat.gcd_pos_of_pos_left _ Fintype.card_pos
+  have dG : D∣Fintype.card Z := Nat.gcd_dvd_left ..
+  have dh : D∣horizon (m-1) := Nat.gcd_dvd_right ..
+  obtain ⟨g,og,ng⟩ := assemble (X := Z) dp (by
+    intro p j prime dv
+    have small := horizon_bound prime (dv.trans dh)
+    have pos := pow_pos prime.pos j
+    obtain ⟨y,oy⟩ := existsOrd (p^j) pos (by omega) (dv.trans dG)
+    exact ⟨y,oy,normal_generator y oy (bound _ pos (by omega))⟩)
+  refine ⟨g,og,ng,?_⟩
+  intro z small
+  let d := orderOf z
+  have dz : d∣D := Nat.dvd_gcd (orderOf_dvd_card (x := z))
+    (divides_horizon (orderOf_pos z) (by omega))
+  have yord : orderOf (g^(orderOf g/d))=d :=
+    orderOf_pow_orderOf_div (orderOf_pos g).ne' (og.symm ▸ dz)
+  have mem := roots_in_generator (g^(orderOf g/d)) yord (bound _ (orderOf_pos z) small)
+    (pow_orderOf_eq_one z)
+  exact (Subgroup.zpowers_le_of_mem (Subgroup.npow_mem_zpowers g _)) mem
+
+/-- Short-witness counts agree with a cyclic group when all smaller element counts agree. -/
+theorem short_against_cyclic {X Y : Type} [Group X] [Group Y] [IsCyclic Y]
+    [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y] {m : ℕ} (hm : 2 ≤ m)
+    (sz : Fintype.card X=Fintype.card Y)
+    (known : ∀ d : ℕ, d < m → exactCount X d=exactCount Y d) : shortCount X m=shortCount Y m := by
+  classical
+  have roots {d : ℕ} (pos : 0<d) (small : d < m) : rootCount X d=rootCount Y d := by
+    rw [roots_sum X pos,roots_sum Y pos]
+    apply Finset.sum_congr rfl
+    intro k hk
+    exact known k ((Nat.le_of_dvd pos (Nat.dvd_of_mem_divisors hk)).trans_lt small)
+  have posY (d : ℕ) (p : 0<d) (dv : d∣Fintype.card Y) : 0<exactCount Y d := by
+    change 0<(Finset.univ.filter (fun y : Y => orderOf y=d)).card
+    rw [IsCyclic.card_orderOf_eq_totient dv]
+    exact Nat.totient_pos.mpr p
+  have exists_elt (Z : Type) [Group Z] [Fintype Z] (d : ℕ) (h : 0<exactCount Z d) :
+      ∃ z : Z, orderOf z=d := by
+    obtain ⟨z,hz⟩ := Finset.card_pos.mp h
+    exact ⟨z,(Finset.mem_filter.mp hz).2⟩
+  obtain ⟨x,cx,nx,hx⟩ := cyclic_carrier X hm (fun d pos sm dv =>
+    exists_elt X d (by rw [known d sm]; exact posY d pos (sz ▸ dv))) (by
+      intro d pos sm
+      rw [← root_filter,roots pos sm,root_filter]
+      exact IsCyclic.card_pow_eq_one_le pos)
+  obtain ⟨y,cy,ny,hy⟩ := cyclic_carrier Y hm (fun d pos _ dv => exists_elt Y d (posY d pos dv))
+    (fun _ pos _ => IsCyclic.card_pow_eq_one_le pos)
+  letI := nx
+  letI := ny
+  have same : Nat.card (Subgroup.zpowers x)=Nat.card (Subgroup.zpowers y) := by
+    rw [Nat.card_zpowers,Nat.card_zpowers,cx,cy,sz]
+  exact short_transport _ _ (mulEquivOfCyclicCardEq same) hx hy (by simpa [Nat.card_eq_fintype_card] using sz)
 
 private theorem short_of_orders {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] {m : ℕ} (hm : 2 ≤ m) (size : Nat.card X=Nat.card Y)
@@ -1853,6 +1991,64 @@ theorem least_prime_count {X Y : Type} [Group X] [Group Y] [Fintype X] [Fintype 
     have ny := no_small_order Y (by omega : 2 ≤ d) (by omega : d<(Fintype.card Y).minFac)
     simp [exactCount,nx,ny]
 
+private theorem no_involution_pairs (X : Type) [Group X] [Fintype X]
+    (atMost : exactCount X 2 ≤ 1) : (involutionPairs X).card=0 := by
+  classical
+  let T := Finset.univ.filter (fun x : X => orderOf x=2)
+  have inc : involutionPairs X ⊆ T.offDiag := Finset.filter_subset ..
+  have b := Finset.card_le_card inc
+  rw [Finset.offDiag_card] at b
+  change exactCount X 2 * exactCount X 2 - exactCount X 2 ≥ (involutionPairs X).card at b
+  have cases : exactCount X 2=0 ∨ exactCount X 2=1 := by omega
+  rcases cases with h|h <;> rw [h] at b <;> omega
+
+/-- The translate-intersection table of a finite cyclic group recognizes it among all finite groups. -/
+theorem cyclic_recognition {X Y : Type} [Group X] [Group Y] [IsCyclic Y]
+    [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
+    (size : Fintype.card X=Fintype.card Y) (squares : rootCount X 2=rootCount Y 2)
+    (single : goodCount X 3 2=goodCount Y 3 2)
+    (column : ∀ m : ℕ, 3 ≤ m → goodCount X m 1=goodCount Y m 1) : Nonempty (X ≃* Y) := by
+  classical
+  obtain ⟨x0,x1,x2⟩ := low_exact X
+  obtain ⟨y0,y1,y2⟩ := low_exact Y
+  have low (k : ℕ) (hk : k<3) : exactCount X k=exactCount Y k := by interval_cases k <;> omega
+  have boundY : rootCount Y 2 ≤ 2 := by rw [root_filter];exact IsCyclic.card_pow_eq_one_le (by decide)
+  have sig := same_triple_signature size single
+  rw [tripleSignature,tripleSignature,no_involution_pairs X (by omega),no_involution_pairs Y (by omega)] at sig
+  have sh := short_against_cyclic (m := 3) (by decide) size low
+  have entry := column 3 (by decide)
+  rw [counts_partition (by decide : 3 ≤ 3),counts_partition (by decide : 3 ≤ 3)] at entry
+  norm_num [sh] at entry
+  have eqLong : longCount X 3=longCount Y 3 := by omega
+  have xx : 2*longCount X 3=Fintype.card X*tail X 3 := long_count (by decide)
+  have yy : 2*longCount Y 3=Fintype.card Y*tail Y 3 := long_count (by decide)
+  rw [eqLong,size] at xx
+  have tails := Nat.eq_of_mul_eq_mul_left (Fintype.card_pos (α := Y)) (xx.symm.trans yy)
+  have ax := tail_total X 3
+  have ay := tail_total Y 3
+  norm_num [Finset.sum_range_succ] at ax ay
+  have three : exactCount X 3=exactCount Y 3 := by omega
+  have all (k : ℕ) : exactCount X k=exactCount Y k := by
+    induction k using Nat.strong_induction_on with
+    | h k ih =>
+      by_cases small : k ≤ 3
+      · interval_cases k <;> omega
+      · have km : 3 ≤ k-1 := by omega
+        have S := short_against_cyclic (m := k-1) (by omega) size (fun d hd => ih d (by omega))
+        have H := recover_given_short km size (column _ km) S (fun r hr => ih r (by omega))
+        rwa [show k-1+1=k by omega] at H
+  obtain ⟨g,gen⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Y)
+  have pos : 0<exactCount Y (Nat.card Y) :=
+    Finset.card_pos.mpr ⟨g,Finset.mem_filter.mpr ⟨Finset.mem_univ _,gen⟩⟩
+  rw [← all] at pos
+  obtain ⟨h,mem⟩ := Finset.card_pos.mp pos
+  have genX : orderOf h=Nat.card X := by
+    rw [Nat.card_eq_fintype_card,size,← Nat.card_eq_fintype_card]
+    exact (Finset.mem_filter.mp mem).2
+  letI := isCyclic_of_orderOf_eq_card h genX
+  exact ⟨mulEquivOfCyclicCardEq (by simpa [Nat.card_eq_fintype_card] using size)⟩
+
+
 end GroupRecognitionProof
 
 open OMA.S_mo_314068
@@ -1985,7 +2181,7 @@ theorem zero_column (m : ℕ) : goodCount G m 0 = (Fintype.card G).choose m := b
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hA, 1, by simpa using hA⟩
 
 
-/-- Distinguish a finite abelian group from a finite nonabelian group of the
+/-- Distinguish a noncyclic finite abelian group from a finite nonabelian group of the
 same order and with the same involution count and exceptional-triple signature. -/
 def H1 : Prop := ∀ (G H : Type) [Group G] [Group H] [Fintype G] [Fintype H] [DecidableEq G] [DecidableEq H],
   Fintype.card G=Fintype.card H →
@@ -1994,7 +2190,7 @@ def H1 : Prop := ∀ (G H : Type) [Group G] [Group H] [Fintype G] [Fintype H] [D
   (((Finset.univ.filter (fun a : H => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : H => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : H => orderOf a=4)).card →
   (Finset.univ.filter (fun x : G => orderOf x=(Fintype.card G).minFac)).card =
   (Finset.univ.filter (fun x : H => orderOf x=(Fintype.card G).minFac)).card →
-  (∀ x y : G, x*y=y*x) → (∃ x y : H, x*y≠y*x) →
+  ¬IsCyclic G → (∀ x y : G, x*y=y*x) → (∃ x y : H, x*y≠y*x) →
   (∀ m i : ℕ, 1 ≤ m → i ≤ m → goodCount G m i=goodCount H m i) → False
 
 /-- Recognize two finite nonabelian groups of equal order with matching
@@ -2025,25 +2221,36 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_314068.main := by
     (fun m hm => profile m 1 (by omega) (by omega))
   have rev := least.symm
   rw [sz] at rev
+  have split (X : Type) [Group X] [Fintype X] [DecidableEq X] :
+      GroupRecognitionProof.rootCount X 2+(Finset.univ.filter (fun x : X => x*x≠1)).card=Fintype.card X := by
+    rw [GroupRecognitionProof.root_filter]
+    simp only [pow_two]
+    exact ((Finset.univ : Finset X).card_filter_add_card_filter_not (fun x : X => x*x=1)).trans Finset.card_univ
+  have roots : GroupRecognitionProof.rootCount G 2=GroupRecognitionProof.rootCount H 2 := by
+    have a := split G
+    have b := split H
+    omega
+  by_cases cy : IsCyclic H
+  · letI := cy
+    exact GroupRecognitionProof.cyclic_recognition sz roots (profile 3 2 (by decide) (by decide))
+      (fun m hm => profile m 1 (by omega) (by omega))
+  by_cases cx : IsCyclic G
+  · letI := cx
+    obtain ⟨e⟩ := GroupRecognitionProof.cyclic_recognition sz.symm roots.symm
+      (profile 3 2 (by decide) (by decide)).symm (fun m hm => (profile m 1 (by omega) (by omega)).symm)
+    exact ⟨e.symm⟩
   by_cases g : ∀ x y : G, x*y=y*x
   · by_cases h : ∀ x y : H, x*y=y*x
     · letI : CommGroup G := { ‹Group G› with mul_comm := g }
       letI : CommGroup H := { ‹Group H› with mul_comm := h }
       apply GroupRecognitionProof.abelian_recognition sz _ (profile 3 2 (by decide) (by decide))
         (fun m l => profile m 1 (by omega) (by omega))
-      have split (X : Type) [CommGroup X] [Fintype X] [DecidableEq X] :
-          GroupRecognitionProof.rootCount X 2+(Finset.univ.filter (fun x : X => x*x≠1)).card=Fintype.card X := by
-        rw [GroupRecognitionProof.root_filter]
-        simp only [pow_two]
-        exact ((Finset.univ : Finset X).card_filter_add_card_filter_not (fun x : X => x*x=1)).trans Finset.card_univ
-      have a := split G
-      have b := split H
-      omega
+      exact roots
     · push_neg at h
-      exact (mixed G H sz squareCounts triples least g h profile).elim
+      exact (mixed G H sz squareCounts triples least cx g h profile).elim
   · push_neg at g
     by_cases h : ∀ x y : H, x*y=y*x
-    · exact (mixed H G sz.symm squareCounts.symm triples.symm rev h g (fun m i hm hi => (profile m i hm hi).symm)).elim
+    · exact (mixed H G sz.symm squareCounts.symm triples.symm rev cy h g (fun m i hm hi => (profile m i hm hi).symm)).elim
     · push_neg at h
       exact nonabelian G H sz squareCounts triples least g h profile
 
