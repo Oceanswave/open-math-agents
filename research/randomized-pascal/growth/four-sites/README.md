@@ -50,7 +50,7 @@ For $p<1$, almost surely half the entries have residue two modulo four, so the l
 
 ## Reproduce
 
-Run this command from this directory using Python 3.10 or newer. It reads the fixed integer coefficients and compressed cone witnesses, reconstructs the exact local inequalities, and checks the potential minimum and row constants. The first-moment case $0<p<37/200$ remains open in this argument.
+Run this command from this directory using Python 3.10 or newer. It reads the fixed integer coefficients and compressed cone witnesses, reconstructs the exact local inequalities, and checks the potential minimum and row constants. An analytic comparison extends the first-moment bound slightly below $37/200$ and also gives almost-sure divergence of fractional moments. [Thresholds and proof](../fractional-moments.md)
 
 ```sh
 python3 verify.py p0185
