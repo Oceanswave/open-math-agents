@@ -1,0 +1,69 @@
+name = "pascal_growth"
+defaultTargets = ["PascalProof"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "PascalProof"
+roots = [
+  "PascalFifthBase", "PascalCone", "PascalForms",
+  "PascalOneFifth", "PascalFifthBias", "PascalFifthRows",
+  "PascalFifthGrowth", "PascalAtOneFifth"
+]
+
+[[lean_lib]]
+name = "PascalCases"
+srcDir = "cases"
+roots = [
+  "PascalFifth_0_0", "PascalWiring_0_0", "PascalFifth_0_1", "PascalWiring_0_1",
+  "PascalFifth_0_2", "PascalWiring_0_2", "PascalFifth_0_3", "PascalWiring_0_3",
+  "PascalFifth_1_0", "PascalWiring_1_0", "PascalFifth_1_1", "PascalWiring_1_1",
+  "PascalFifth_1_2", "PascalWiring_1_2", "PascalFifth_1_3", "PascalWiring_1_3",
+  "PascalFifth_2_0", "PascalWiring_2_0", "PascalFifth_2_1", "PascalWiring_2_1",
+  "PascalFifth_2_2", "PascalWiring_2_2", "PascalFifth_2_3", "PascalWiring_2_3",
+  "PascalFifth_3_0", "PascalWiring_3_0", "PascalFifth_3_1", "PascalWiring_3_1",
+  "PascalFifth_3_2", "PascalWiring_3_2", "PascalFifth_3_3", "PascalWiring_3_3",
+  "PascalFifth_4_0", "PascalWiring_4_0", "PascalFifth_4_1", "PascalWiring_4_1",
+  "PascalFifth_4_2", "PascalWiring_4_2", "PascalFifth_4_3", "PascalWiring_4_3",
+  "PascalFifth_5_0", "PascalWiring_5_0", "PascalFifth_5_1", "PascalWiring_5_1",
+  "PascalFifth_5_2", "PascalWiring_5_2", "PascalFifth_5_3", "PascalWiring_5_3",
+  "PascalFifth_6_0", "PascalWiring_6_0", "PascalFifth_6_1", "PascalWiring_6_1",
+  "PascalFifth_6_2", "PascalWiring_6_2", "PascalFifth_6_3", "PascalWiring_6_3",
+  "PascalFifth_7_0", "PascalWiring_7_0", "PascalFifth_7_1", "PascalWiring_7_1",
+  "PascalFifth_7_2", "PascalWiring_7_2", "PascalFifth_7_3", "PascalWiring_7_3",
+  "PascalFifth_8_0", "PascalWiring_8_0", "PascalFifth_8_1", "PascalWiring_8_1",
+  "PascalFifth_8_2", "PascalWiring_8_2", "PascalFifth_8_3", "PascalWiring_8_3",
+  "PascalFifth_9_0", "PascalWiring_9_0", "PascalFifth_9_1", "PascalWiring_9_1",
+  "PascalFifth_9_2", "PascalWiring_9_2", "PascalFifth_9_3", "PascalWiring_9_3",
+  "PascalFifth_10_0", "PascalWiring_10_0", "PascalFifth_10_1", "PascalWiring_10_1",
+  "PascalFifth_10_2", "PascalWiring_10_2", "PascalFifth_10_3", "PascalWiring_10_3",
+  "PascalFifth_11_0", "PascalWiring_11_0", "PascalFifth_11_1", "PascalWiring_11_1",
+  "PascalFifth_11_2", "PascalWiring_11_2", "PascalFifth_11_3", "PascalWiring_11_3",
+  "PascalFifth_12_0", "PascalWiring_12_0", "PascalFifth_12_1", "PascalWiring_12_1",
+  "PascalFifth_12_2", "PascalWiring_12_2", "PascalFifth_12_3", "PascalWiring_12_3",
+  "PascalFifth_13_0", "PascalWiring_13_0", "PascalFifth_13_1", "PascalWiring_13_1",
+  "PascalFifth_13_2", "PascalWiring_13_2", "PascalFifth_13_3", "PascalWiring_13_3",
+  "PascalFifth_14_0", "PascalWiring_14_0", "PascalFifth_14_1", "PascalWiring_14_1",
+  "PascalFifth_14_2", "PascalWiring_14_2", "PascalFifth_14_3", "PascalWiring_14_3",
+  "PascalFifth_15_0", "PascalWiring_15_0", "PascalFifth_15_1", "PascalWiring_15_1",
+  "PascalFifth_15_2", "PascalWiring_15_2", "PascalFifth_15_3", "PascalWiring_15_3",
+  "PascalFifth_16_0", "PascalWiring_16_0", "PascalFifth_16_1", "PascalWiring_16_1",
+  "PascalFifth_16_2", "PascalWiring_16_2", "PascalFifth_16_3", "PascalWiring_16_3",
+  "PascalFifth_17_0", "PascalWiring_17_0", "PascalFifth_17_1", "PascalWiring_17_1",
+  "PascalFifth_17_2", "PascalWiring_17_2", "PascalFifth_17_3", "PascalWiring_17_3",
+  "PascalFifth_18_0", "PascalWiring_18_0", "PascalFifth_18_1", "PascalWiring_18_1",
+  "PascalFifth_18_2", "PascalWiring_18_2", "PascalFifth_18_3", "PascalWiring_18_3",
+  "PascalFifth_19_0", "PascalWiring_19_0", "PascalFifth_19_1", "PascalWiring_19_1",
+  "PascalFifth_19_2", "PascalWiring_19_2", "PascalFifth_19_3", "PascalWiring_19_3",
+  "PascalFifth_20_0", "PascalWiring_20_0", "PascalFifth_20_1", "PascalWiring_20_1",
+  "PascalFifth_20_2", "PascalWiring_20_2", "PascalFifth_20_3", "PascalWiring_20_3",
+  "PascalFifth_21_0", "PascalWiring_21_0", "PascalFifth_21_1", "PascalWiring_21_1",
+  "PascalFifth_21_2", "PascalWiring_21_2", "PascalFifth_21_3", "PascalWiring_21_3",
+  "PascalFifth_22_0", "PascalWiring_22_0", "PascalFifth_22_1", "PascalWiring_22_1",
+  "PascalFifth_22_2", "PascalWiring_22_2", "PascalFifth_22_3", "PascalWiring_22_3",
+  "PascalFifth_23_0", "PascalWiring_23_0", "PascalFifth_23_1", "PascalWiring_23_1",
+  "PascalFifth_23_2", "PascalWiring_23_2", "PascalFifth_23_3", "PascalWiring_23_3"
+]

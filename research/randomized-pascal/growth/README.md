@@ -8,6 +8,8 @@ $$
 
 Consequently the expected average entry among the first $N$ rows tends to infinity. Their total dominates $S_{N-1}$, and their number of entries is $N(N+1)/2$. The original question also asks about $0<p<1/5$, which remains open in this argument. Jandhyala previously gave a growth certificate for $p\ge29/125$. [Original question](https://mathoverflow.net/questions/479618/randomized-pascals-triangle-what-is-the-average-of-all-the-numbers) · [Jandhyala's result](https://vamshij.com/research/randomized-pascal-triangle/)
 
+The accompanying Lean package formalizes both the quantitative row bound and divergence of the expected mean. [Lean proof and build instructions](lean/README.md)
+
 ## A local inequality
 
 The accompanying certificate specifies integers $d,e,f$ in the fields `center`, `ends` and `flux`. Each row of `features` contains five integers $(a,b,c,A,B)$. For a triple $(x,y,z)$ write $L=ax+by+cz$ and $L'=cx+by+az$. Define
