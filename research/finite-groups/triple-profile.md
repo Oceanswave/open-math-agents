@@ -36,4 +36,4 @@ This last identity has a written proof above. Both triple formulas were also che
 
 The zero-loss column gives $n$ and the pair count gives $2F(2,1)=n(n-1-t)$. The two triple identities then give $k+a_3+3a_4$ and $k-3a_3-3a_4$. Their half-difference gives $2a_3+3a_4$, and subtracting this from the first gives $k-a_3$. If $12\nmid n$, at least one of orders three and four is excluded by Lagrange's theorem.
 
-Suppose $G$ has the same table as an abelian group $H$. The number $D=t(t-1)-k_G$ of ordered noncommuting involution pairs in $G$ satisfies $D=a_3(H)-a_3(G)$ and $3(a_4(G)-a_4(H))=2D$. The general recognition question for arbitrary finite groups remains open here.
+Suppose $G$ has the same table as an abelian group $H$. The number $D=t(t-1)-k_G$ of ordered noncommuting involution pairs in $G$ satisfies $D=a_3(H)-a_3(G)$ and $3(a_4(G)-a_4(H))=2D$. The least-prime invariant also gives recognition for groups of order $pq$, cyclic prime-power groups and generalized quaternion groups. The general recognition question for arbitrary finite groups remains open. [Recognition theorems](least-prime.md)
