@@ -25,6 +25,12 @@ $$
 $$
 It is strictly positive for every nonzero pair of nonnegative integers. When $ab>0$, equality would express the irrational number $\sqrt{10}$ as the rational $(a^2+b^2)/(ab)$. When only one entry is positive, the square is already positive. Lean verifies this endpoint assertion as well.
 
+## A finite-scale estimate at the one-update threshold
+
+There is an explicit estimate using only one generation of coins and the parity pattern of Pascal's triangle. At $p=p_*$ put $X=a^4+b^4$ and $D=2U-X$. For every occupied integer pair, $14XD\ge1$. To see this, multiply $a^2+b^2-\sqrt{10}ab$ by its conjugate. The product is a nonzero integer. Its square is at least one, and $(a^2+b^2+\sqrt{10}ab)^2\le14X$. Lean verifies both inequalities. [Integer gap proof](lean/PascalFourthGap.lean)
+
+Let $s_n$ be the expected sum of fourth powers in row $n$ and let $m_n$ be the number of odd entries in that row. At least $m_n$ parent pairs are occupied, since each odd entry is the left parent of a distinct pair. Apply Cauchy–Schwarz over both the random coins and the parent-pair positions. The sum of the expected $X$ values is $2s_n$, and the sum of the expected $D$ values is $2(s_{n+1}-s_n)$. Hence $m_n^2\le56s_n(s_{n+1}-s_n)$ and $s_{n+1}^2-s_n^2\ge m_n^2/28$. The parity pattern is deterministic with $m_n=2^{\operatorname{popcount}(n)}$. Each of the first $k$ binary digits contributes a factor $1+4$ when summing $m_n^2$ for $0\le n<2^k$. It follows that $s_{2^k}\ge\sqrt{1+5^k/28}$ for every $k\ge0$. [Parity calculation](../proof.md)
+
 ## Divergence of the empirical fourth moment
 
 For $p<1$, suppose a subsequence of prefix averages of fourth powers stays bounded. The laws of adjacent parents at a uniformly sampled site along this subsequence are tight, since their fourth moments are bounded. Passing to a subsequence yields nonnegative integer-valued parents $(A,B)$ with equal marginal laws of finite fourth moment. The child $Y$, obtained by an independent $p$-coin from these parents, has this same marginal law. These relations hold almost surely by the bounded-indicator and dyadic variance argument for stationary window laws. Moreover, the residue-frequency theorem gives $\Pr(A\equiv2\bmod4)=1/2$. [Stationary window argument](sample-paths.md) · [Residue-frequency theorem](../blocks/README.md)
