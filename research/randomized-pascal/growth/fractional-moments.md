@@ -17,7 +17,9 @@ Start with any nonnegative finitely supported row, extend it by zeros, and updat
 
 **Four consecutive entries.** Let $F$ be the sum over all four-entry windows of the certified positive potential $P$. There are constants $a,b>0$ with $aM\le F\le bM$ on every nonnegative finite row. Summing the local growth inequality cancels the flux and gives $\mathbb E[F_{\rm next}\mid x]\ge r F(x)$ for $p\ge q$. For $0<p<q$, an outcome of the four coins with $h$ heads has likelihood relative to the $q$-law equal to $(p/q)^h((1-p)/(1-q))^{4-h}\ge(p/q)^4$. Since $P$ is nonnegative on every child window, its $p$-expectation is at least $(p/q)^4$ times its $q$-expectation. Summing again gives growth factor $r(p/q)^4$. This comparison weights the child potential before the signed flux is introduced. [Local inequality and coercivity](four-sites/README.md)
 
-**Mass and variation.** Conditional on the row,
+**Mass and variation.** The second factor in $R(p)$ is Vamshi Jandhyala’s row-growth factor (Theorem 1). We give its finite-row proof here because the fractional-moment argument starts from arbitrary truncated rows. [Jandhyala’s preprint and formalization](https://vamshij.com/research/randomized-pascal-triangle/)
+
+Conditional on the row,
 $$
 \mathbb E M_{\rm next}=2pM+(1-p)V,\qquad
 \mathbb E V_{\rm next}\ge4p(1-p)M-2p(1-p)V.
