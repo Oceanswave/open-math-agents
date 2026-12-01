@@ -20,7 +20,8 @@ distinct prime factors gives an additional exclusion. The number of factors
 congruent to 3 mod 4 must itself be 1 mod 4. The remaining two hypotheses
 are divisor tests indexed by the cofactor and the signs on its prime factors.
 For support sizes up to 650, the signed cofactor sum is exactly one and
-the support is odd. The reciprocal estimate screens both signs against
+the support is odd. A counterexample divisible by three requires more than 5421 distinct prime factors.
+The reciprocal estimate screens both signs against
 both periods of the six primes from 3 to 17. The integrality and parity lemmas follow @e-zl.
 
 Source: https://math.stackexchange.com/questions/2615963
@@ -1684,6 +1685,7303 @@ theorem support_mod_four_of_exact {n : ℕ} (hn : 1<n) (odd : Odd n) (r : n%4=3)
 
 end ChebyshevSupport
 
+namespace ChebThree
+open Finset
+
+private abbrev scale : ℕ := 68719476736
+private abbrev baseline : ℕ := 262144
+private abbrev cutoff : ℕ := 262144
+private abbrev length : ℕ := 21846
+
+private def wheel : ℕ := 31964081287196888554640742530273949712805599189441373009521636182430667982828077742788853029807931798207106885718293402541861369758591699412090677759187666930105491469725350718941073722934985042092154205321144030
+private def screen (p : ℕ) : Bool := if p ≤ 512 then decide p.Prime else decide (p.gcd wheel = 1)
+
+theorem screen_prime {p : ℕ} (h : p.Prime) : screen p = true := by
+  by_cases hp : p ≤ 512
+  · simp [screen,hp,h]
+  · have hw : wheel ∣ Nat.factorial 512 := by decide +kernel
+    simpa [screen,hp] using (h.coprime_factorial_of_lt (by omega : 512 < p)).coprime_dvd_right hw
+
+private def protect (on : Bool) (q p : ℕ) : Bool :=
+  if on then decide ((p+1)%q ≠ 0) else decide (p ≠ q)
+
+private def allowed (x y z : Bool) (p : ℕ) : Bool :=
+  protect x 13 p && protect y 37 p && protect z 61 p
+
+private def primeAt (pos : Bool) (j : ℕ) := 12*j + (if pos then 11 else 1)
+private def excess (p : ℕ) := (scale + p - 1) / p - baseline
+
+private def score (pos x y z : Bool) (j : ℕ) : ℕ :=
+  let p := primeAt pos j
+  if screen p && (pos || allowed x y z p) then excess p else 0
+
+private def block (f : ℕ → ℕ) (a : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k+1 => block f a k + f (a+k)
+
+theorem block_add (f : ℕ → ℕ) (a b k : ℕ) :
+    block f a (b+k) = block f a b + block f (a+b) k := by
+  induction k with
+  | zero => simp [block]
+  | succ k ih =>
+    change block f a (b+k) + f (a+(b+k)) = block f a b + (block f (a+b) k + f ((a+b)+k))
+    rw [ih]
+    ac_rfl
+
+theorem assemble (f : ℕ → ℕ) (a b c d s u v w : ℕ)
+    (hsize : s=b+c) (hstart : d=a+b) (hval : w=u+v)
+    (left : block f a b=u) (right : block f d c=v) : block f a s=w := by
+  rw [hsize,block_add,← hstart,left,right,hval]
+
+theorem sum_range_block (f : ℕ → ℕ) (k : ℕ) : ∑ j ∈ range k, f j = block f 0 k := by
+  induction k with
+  | zero => simp [block]
+  | succ k ih => simp [block,sum_range_succ,ih]
+
+end ChebThree
+
+namespace ChebThree
+open Finset
+
+private abbrev Cond (n : ℕ) := ∀ p ∈ n.primeFactors,
+    ((p-1) ∣ (n-1) ∧ ¬ (p+1) ∣ (n-1) ∧ Int.ModEq (p:ℤ) (n/p:ℕ) 1) ∨
+    ((p+1) ∣ (n-1) ∧ ¬ (p-1) ∣ (n-1) ∧ Int.ModEq (p:ℤ) (n/p:ℕ) (-1))
+
+private def sign (n p : ℕ) : ℤ := if p-1 ∣ n-1 then 1 else -1
+private def part (n : ℕ) (pos : Bool) := n.primeFactors.filter (fun p => decide (p-1 ∣ n-1) = pos)
+
+/-- The cofactor congruences give a simultaneous congruence modulo their squarefree product.
+This integrality proof is from the earlier reduction by @e-zl. -/
+theorem integral {n : ℕ} (hsq : Squarefree n) (hc : Cond n) :
+    (n:ℤ) ∣ (∑ p ∈ n.primeFactors, sign n p * (n/p:ℕ)) - 1 := by
+  have prodn : (∏ p ∈ n.primeFactors, (p:ℤ)) = n := by
+    rw [← Nat.cast_prod, Nat.prod_primeFactors_of_squarefree hsq]
+  conv_lhs => rw [← prodn]
+  apply Finset.prod_dvd_of_coprime
+  · intro p hp q hq hne
+    exact ((Nat.prime_of_mem_primeFactors hp).coprime_iff_not_dvd.mpr (fun hd =>
+      hne ((Nat.prime_dvd_prime_iff_eq (Nat.prime_of_mem_primeFactors hp) (Nat.prime_of_mem_primeFactors hq)).mp hd))).isCoprime
+  · intro p hp
+    have single : Int.ModEq (p:ℤ) (sign n p * (n/p:ℕ)) 1 := by
+      rcases hc p hp with h|h
+      · simpa [sign,h.1] using h.2.2
+      · simpa [sign,h.2.1] using h.2.2.neg
+    have cross (q : ℕ) (hq : q ∈ n.primeFactors) (hne : q ≠ p) :
+        Int.ModEq (p:ℤ) (sign n q * (n/q:ℕ)) 0 := by
+      have cp := (Nat.prime_of_mem_primeFactors hq).coprime_iff_not_dvd.mpr
+        (fun hd => hne ((Nat.prime_dvd_prime_iff_eq (Nat.prime_of_mem_primeFactors hq) (Nat.prime_of_mem_primeFactors hp)).mp hd))
+      have dv : p ∣ n/q := Nat.dvd_div_of_mul_dvd (cp.mul_dvd_of_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hq) (Nat.dvd_of_mem_primeFactors hp))
+      have hd : (p:ℤ) ∣ (n/q:ℕ) := by exact_mod_cast dv
+      exact Int.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_right hd _)
+    have sum_eq : Int.ModEq (p:ℤ) (∑ q ∈ n.primeFactors, sign n q * (n/q:ℕ)) 1 := by
+      rw [← Finset.add_sum_erase _ _ hp]
+      convert single.add (Int.modEq_zero_iff_dvd.mpr (Finset.dvd_sum fun q hq =>
+        Int.modEq_zero_iff_dvd.mp (cross q (mem_erase.mp hq).2 (mem_erase.mp hq).1))) using 1; simp
+    exact Int.modEq_iff_dvd.mp sum_eq.symm
+
+
+theorem basic {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : Cond n) :
+    3 ∈ part n true ∧ n%4=3 := by
+  have hm : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide,three,by omega⟩
+  have two : 2 ∣ n-1 := by rw [Nat.odd_iff] at odd; omega
+  rcases hc 3 hm with A|B
+  · have h4 : ¬4 ∣ n-1 := A.2.1
+    exact ⟨mem_filter.mpr ⟨hm,by simp [A.1]⟩,by omega⟩
+  · exact False.elim (B.2.1 two)
+
+theorem classes {n p : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : Cond n)
+    (pos : Bool) (mem : p ∈ part n pos) (other : p≠3) :
+    p%12=(if pos then 11 else 1) := by
+  have fac := (mem_filter.mp mem).1
+  have sg := (mem_filter.mp mem).2
+  have prime := Nat.prime_of_mem_primeFactors fac
+  have no3 : ¬3 ∣ p := fun h => other ((Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) prime).mp h).symm
+  have n4 := (basic hn odd three hc).2
+  have no4 : ¬4 ∣ n-1 := by omega
+  have not3 : ¬3 ∣ n-1 := by omega
+  have oddp := (Nat.odd_mul.mp ((Nat.div_mul_cancel (Nat.dvd_of_mem_primeFactors fac)).symm ▸ odd)).2
+  rw [Nat.odd_iff] at oddp
+  have hp := prime.two_le
+  have hred3 : p%12%3 = p%3 := Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 12)
+  have hred4 : p%12%4 = p%4 := Nat.mod_mod_of_dvd _ (by decide : 4 ∣ 12)
+  have bound : p%12 < 12 := Nat.mod_lt _ (by decide)
+  rcases hc p fac with A|B
+  · have n3 : ¬3 ∣ p-1 := fun h => not3 (h.trans A.1)
+    have h4 : ¬4 ∣ p-1 := fun h => no4 (h.trans A.1)
+    have e : pos=true := by simpa [A.1] using sg.symm
+    rw [e]; simp only [if_true]
+    have r3 : p%3=2 := by omega
+    have r4 : p%4=3 := by omega
+    have crt (r : ℕ) (hr : r<12) (a : r%3=2) (b : r%4=3) : r=11 := by interval_cases r <;> omega
+    exact crt _ bound (hred3.trans r3) (hred4.trans r4)
+  · have n3 : ¬3 ∣ p+1 := fun h => not3 (h.trans B.1)
+    have h4 : ¬4 ∣ p+1 := fun h => no4 (h.trans B.1)
+    have e : pos=false := by simpa [B.2.1] using sg.symm
+    rw [e]; simp only [Bool.false_eq_true,if_false]
+    have r3 : p%3=1 := by omega
+    have r4 : p%4=1 := by omega
+    have crt (r : ℕ) (hr : r<12) (a : r%3=1) (b : r%4=1) : r=1 := by interval_cases r <;> omega
+    exact crt _ bound (hred3.trans r3) (hred4.trans r4)
+
+private def mask (n q : ℕ) : Bool := decide (q ∣ n)
+
+theorem eligible {n p : ℕ} (hn : 1 < n) (hc : Cond n) (mem : p ∈ part n false) :
+    allowed (mask n 13) (mask n 37) (mask n 61) p = true := by
+  have fac := (mem_filter.mp mem).1
+  have sg := (mem_filter.mp mem).2
+  have div := Nat.dvd_of_mem_primeFactors fac
+  have period : p+1 ∣ n-1 := by
+    rcases hc p fac with A|B
+    · simp [A.1] at sg
+    · exact B.1
+  have pass (q : ℕ) (hq : 1<q) : protect (mask n q) q p = true := by
+    by_cases h : q ∣ n
+    · have bad : ¬q ∣ p+1 := by
+        intro h'
+        have d := Nat.dvd_sub h (h'.trans period)
+        rw [show n-(n-1)=1 by omega] at d
+        exact (not_le.mpr hq) (Nat.le_of_dvd (by decide) d)
+      simpa [protect,mask,h] using (fun e => bad (Nat.dvd_of_mod_eq_zero e))
+    · have he : p≠q := by rintro rfl; exact h div
+      simp [protect,mask,h,he]
+  simp [allowed,pass 13 (by decide),pass 37 (by decide),pass 61 (by decide)]
+
+/-- All excess weight occurs at a finite index in the corresponding residue class. -/
+theorem progression {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : Cond n)
+    (pos : Bool) :
+    (∑ p ∈ (part n pos).erase 3, excess p) ≤
+      block (score pos (mask n 13) (mask n 37) (mask n 61)) 0 length := by
+  classical
+  let S := ((part n pos).erase 3).filter (· < cutoff)
+  let f := score pos (mask n 13) (mask n 37) (mask n 61)
+  have hlarge (p : ℕ) (h : cutoff ≤ p) : excess p = 0 := by
+    have hp : 0 < p := lt_of_lt_of_le (by decide : 0<cutoff) h
+    have cmp : scale + p - 1 < (baseline+1)*p := by
+      change 68719476736+p-1 < 262145*p
+      change 262144 ≤ p at h
+      omega
+    unfold excess
+    have := (Nat.div_lt_iff_lt_mul hp).mpr cmp
+    omega
+  have reduce : (∑ p ∈ (part n pos).erase 3, excess p) = ∑ p ∈ S, excess p := by
+    apply (sum_subset_zero_on_sdiff (filter_subset _ _) ?_ (fun _ _ => rfl)).symm
+    intro p hp
+    have hs := (mem_sdiff.mp hp)
+    exact hlarge p (by by_contra! h; exact hs.2 (mem_filter.mpr ⟨hs.1,h⟩))
+  have hindex (p : ℕ) (hp : p ∈ S) :
+      p = primeAt pos (p/12) ∧ p/12 < length ∧ f (p/12) = excess p := by
+    obtain ⟨mem,small⟩ := mem_filter.mp hp
+    obtain ⟨ne,pm⟩ := mem_erase.mp mem
+    have residue := classes hn odd three hc pos pm ne
+    have e : p = primeAt pos (p/12) := by cases pos <;> simp [primeAt] at residue ⊢ <;> omega
+    have screen := screen_prime (Nat.prime_of_mem_primeFactors (mem_filter.mp pm).1)
+    refine ⟨e,by change p/12 < 21846; change p < 262144 at small; omega,?_⟩
+    cases pos with
+    | true => simp [f,score,← e,screen]
+    | false => simp [f,score,← e,screen,eligible hn hc pm]
+  rw [reduce,← sum_range_block]
+  let g := fun p : ℕ => p/12
+  calc
+    _ = ∑ p ∈ S, f (g p) := sum_congr rfl fun p hp => (hindex p hp).2.2.symm
+    _ = ∑ j ∈ S.image g, f j := (sum_image (by
+        intro p hp q hq eq
+        exact (hindex p hp).1.trans ((congrArg (primeAt pos) eq).trans (hindex q hq).1.symm))).symm
+    _ ≤ ∑ j ∈ range length, f j := sum_le_sum_of_subset (by
+        intro j hj
+        obtain ⟨p,hp,rfl⟩ := mem_image.mp hj
+        exact mem_range.mpr (hindex p hp).2.1)
+
+end ChebThree
+
+namespace ChebThreeTable0
+
+open ChebThree
+
+private def f := score false false false false
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 9053537426 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1417307010 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 10470844436 := assemble f 0 170 171 170 341 9053537426 1417307010 10470844436 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 724276470 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 575869582 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1300146052 := assemble f 341 170 171 511 341 724276470 575869582 1300146052 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 11770990488 := assemble f 0 341 341 341 682 10470844436 1300146052 11770990488 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 415236381 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 282083327 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 697319708 := assemble f 682 170 171 852 341 415236381 282083327 697319708 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 273032850 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 219917822 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 492950672 := assemble f 1023 171 171 1194 342 273032850 219917822 492950672 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1190270380 := assemble f 682 341 342 1023 683 697319708 492950672 1190270380 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 12961260868 := assemble f 0 682 683 682 1365 11770990488 1190270380 12961260868 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 202312648 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 170466960 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 372779608 := assemble f 1365 170 171 1535 341 202312648 170466960 372779608 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 140986578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 140565727 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 281552305 := assemble f 1706 170 171 1876 341 140986578 140565727 281552305 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 654331913 := assemble f 1365 341 341 1706 682 372779608 281552305 654331913 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 113903905 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 102316537 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 216220442 := assemble f 2047 170 171 2217 341 113903905 102316537 216220442 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 102714760 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 91575125 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 194289885 := assemble f 2388 171 171 2559 342 102714760 91575125 194289885 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 410510327 := assemble f 2047 341 342 2388 683 216220442 194289885 410510327 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 1064842240 := assemble f 1365 682 683 2047 1365 654331913 410510327 1064842240 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 14026103108 := assemble f 0 1365 1365 1365 2730 12961260868 1064842240 14026103108 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 85178075 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 82680817 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 167858892 := assemble f 2730 170 171 2900 341 85178075 82680817 167858892 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 80811809 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 61411472 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 142223281 := assemble f 3071 170 171 3241 341 80811809 61411472 142223281 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 310082173 := assemble f 2730 341 341 3071 682 167858892 142223281 310082173 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 68745517 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 59743275 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 128488792 := assemble f 3412 170 171 3582 341 68745517 59743275 128488792 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 50425234 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 62999318 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 113424552 := assemble f 3753 171 171 3924 342 50425234 62999318 113424552 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 241913344 := assemble f 3412 341 342 3753 683 128488792 113424552 241913344 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 551995517 := assemble f 2730 682 683 3412 1365 310082173 241913344 551995517 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 50993315 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 55888541 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 106881856 := assemble f 4095 170 171 4265 341 50993315 55888541 106881856 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 49236234 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 45969393 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 95205627 := assemble f 4436 171 171 4607 342 49236234 45969393 95205627 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 202087483 := assemble f 4095 341 342 4436 683 106881856 95205627 202087483 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 46694586 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 40232505 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 86927091 := assemble f 4778 170 171 4948 341 46694586 40232505 86927091 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 33518933 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 38583877 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 72102810 := assemble f 5119 171 171 5290 342 33518933 38583877 72102810 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 159029901 := assemble f 4778 341 342 5119 683 86927091 72102810 159029901 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 361117384 := assemble f 4095 683 683 4778 1366 202087483 159029901 361117384 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 913112901 := assemble f 2730 1365 1366 4095 2731 551995517 361117384 913112901 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 14939216009 := assemble f 0 2730 2731 2730 5461 14026103108 913112901 14939216009 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 36946049 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 26645770 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 63591819 := assemble f 5461 170 171 5631 341 36946049 26645770 63591819 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 35504875 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 31420619 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 66925494 := assemble f 5802 170 171 5972 341 35504875 31420619 66925494 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 130517313 := assemble f 5461 341 341 5802 682 63591819 66925494 130517313 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 28908096 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 26554423 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 55462519 := assemble f 6143 170 171 6313 341 28908096 26554423 55462519 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 25561144 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 27022976 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 52584120 := assemble f 6484 171 171 6655 342 25561144 27022976 52584120 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 108046639 := assemble f 6143 341 342 6484 683 55462519 52584120 108046639 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 238563952 := assemble f 5461 682 683 6143 1365 130517313 108046639 238563952 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 26024992 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 20748580 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 46773572 := assemble f 6826 170 171 6996 341 26024992 20748580 46773572 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 26408751 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 23939399 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 50348150 := assemble f 7167 171 171 7338 342 26408751 23939399 50348150 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 97121722 := assemble f 6826 341 342 7167 683 46773572 50348150 97121722 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 21134507 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 22364879 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 43499386 := assemble f 7509 170 171 7679 341 21134507 22364879 43499386 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 21599885 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 18220992 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 39820877 := assemble f 7850 171 171 8021 342 21599885 18220992 39820877 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 83320263 := assemble f 7509 341 342 7850 683 43499386 39820877 83320263 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 180441985 := assemble f 6826 683 683 7509 1366 97121722 83320263 180441985 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 419005937 := assemble f 5461 1365 1366 6826 2731 238563952 180441985 419005937 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 20180834 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 21192576 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 41373410 := assemble f 8192 170 171 8362 341 20180834 21192576 41373410 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 15690438 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 16718146 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 32408584 := assemble f 8533 170 171 8703 341 15690438 16718146 32408584 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 73781994 := assemble f 8192 341 341 8533 682 41373410 32408584 73781994 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 16609378 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 13883255 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 30492633 := assemble f 8874 170 171 9044 341 16609378 13883255 30492633 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 15207500 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 12658695 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 27866195 := assemble f 9215 171 171 9386 342 15207500 12658695 27866195 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 58358828 := assemble f 8874 341 342 9215 683 30492633 27866195 58358828 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 132140822 := assemble f 8192 682 683 8874 1365 73781994 58358828 132140822 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 14942023 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 14135126 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 29077149 := assemble f 9557 170 171 9727 341 14942023 14135126 29077149 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 12460607 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 12378465 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 24839072 := assemble f 9898 171 171 10069 342 12460607 12378465 24839072 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 53916221 := assemble f 9557 341 342 9898 683 29077149 24839072 53916221 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 13161435 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 12468499 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 25629934 := assemble f 10240 170 171 10410 341 13161435 12468499 25629934 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 11528592 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 12269533 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 23798125 := assemble f 10581 171 171 10752 342 11528592 12269533 23798125 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 49428059 := assemble f 10240 341 342 10581 683 25629934 23798125 49428059 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 103344280 := assemble f 9557 683 683 10240 1366 53916221 49428059 103344280 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 235485102 := assemble f 8192 1365 1366 9557 2731 132140822 103344280 235485102 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 654491039 := assemble f 5461 2731 2731 8192 5462 419005937 235485102 654491039 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 15593707048 := assemble f 0 5461 5462 5461 10923 14939216009 654491039 15593707048 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 11614447 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 8771287 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 20385734 := assemble f 10923 170 171 11093 341 11614447 8771287 20385734 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 13344903 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 7983388 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 21328291 := assemble f 11264 170 171 11434 341 13344903 7983388 21328291 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 41714025 := assemble f 10923 341 341 11264 682 20385734 21328291 41714025 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 12071136 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 9487709 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 21558845 := assemble f 11605 170 171 11775 341 12071136 9487709 21558845 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 9209940 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 9118866 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 18328806 := assemble f 11946 171 171 12117 342 9209940 9118866 18328806 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 39887651 := assemble f 11605 341 342 11946 683 21558845 18328806 39887651 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 81601676 := assemble f 10923 682 683 11605 1365 41714025 39887651 81601676 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 9034742 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 7769992 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 16804734 := assemble f 12288 170 171 12458 341 9034742 7769992 16804734 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 8486005 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 8562303 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 17048308 := assemble f 12629 170 171 12799 341 8486005 8562303 17048308 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 33853042 := assemble f 12288 341 341 12629 682 16804734 17048308 33853042 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 7239219 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 6825838 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 14065057 := assemble f 12970 170 171 13140 341 7239219 6825838 14065057 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 6613689 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 6386077 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 12999766 := assemble f 13311 171 171 13482 342 6613689 6386077 12999766 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 27064823 := assemble f 12970 341 342 13311 683 14065057 12999766 27064823 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 60917865 := assemble f 12288 682 683 12970 1365 33853042 27064823 60917865 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 142519541 := assemble f 10923 1365 1365 12288 2730 81601676 60917865 142519541 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6960376 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6436472 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 13396848 := assemble f 13653 170 171 13823 341 6960376 6436472 13396848 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5922831 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5725317 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 11648148 := assemble f 13994 170 171 14164 341 5922831 5725317 11648148 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 25044996 := assemble f 13653 341 341 13994 682 13396848 11648148 25044996 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 5140912 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 5212494 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 10353406 := assemble f 14335 170 171 14505 341 5140912 5212494 10353406 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5539473 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 6195294 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 11734767 := assemble f 14676 171 171 14847 342 5539473 6195294 11734767 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 22088173 := assemble f 14335 341 342 14676 683 10353406 11734767 22088173 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 47133169 := assemble f 13653 682 683 14335 1365 25044996 22088173 47133169 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 4080003 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 4401009 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 8481012 := assemble f 15018 170 171 15188 341 4080003 4401009 8481012 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 5219486 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 4393902 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 9613388 := assemble f 15359 171 171 15530 342 5219486 4393902 9613388 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 18094400 := assemble f 15018 341 342 15359 683 8481012 9613388 18094400 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 4422023 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3872334 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 8294357 := assemble f 15701 170 171 15871 341 4422023 3872334 8294357 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 4283803 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3747809 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 8031612 := assemble f 16042 171 171 16213 342 4283803 3747809 8031612 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 16325969 := assemble f 15701 341 342 16042 683 8294357 8031612 16325969 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 34420369 := assemble f 15018 683 683 15701 1366 18094400 16325969 34420369 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 81553538 := assemble f 13653 1365 1366 15018 2731 47133169 34420369 81553538 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 224073079 := assemble f 10923 2730 2731 13653 5461 142519541 81553538 224073079 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3844047 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3696057 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 7540104 := assemble f 16384 170 171 16554 341 3844047 3696057 7540104 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 3217715 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 3082724 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 6300439 := assemble f 16725 170 171 16895 341 3217715 3082724 6300439 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 13840543 := assemble f 16384 341 341 16725 682 7540104 6300439 13840543 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2731911 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 3015365 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5747276 := assemble f 17066 170 171 17236 341 2731911 3015365 5747276 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2743925 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2362132 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 5106057 := assemble f 17407 171 171 17578 342 2743925 2362132 5106057 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 10853333 := assemble f 17066 341 342 17407 683 5747276 5106057 10853333 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 24693876 := assemble f 16384 682 683 17066 1365 13840543 10853333 24693876 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2483623 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2455448 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4939071 := assemble f 17749 170 171 17919 341 2483623 2455448 4939071 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 2165923 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 2005554 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 4171477 := assemble f 18090 171 171 18261 342 2165923 2005554 4171477 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 9110548 := assemble f 17749 341 342 18090 683 4939071 4171477 9110548 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1752806 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1899990 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3652796 := assemble f 18432 170 171 18602 341 1752806 1899990 3652796 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1706209 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1857757 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3563966 := assemble f 18773 171 171 18944 342 1706209 1857757 3563966 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 7216762 := assemble f 18432 341 342 18773 683 3652796 3563966 7216762 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 16327310 := assemble f 17749 683 683 18432 1366 9110548 7216762 16327310 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 41021186 := assemble f 16384 1365 1366 17749 2731 24693876 16327310 41021186 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1518974 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1407887 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2926861 := assemble f 19115 170 171 19285 341 1518974 1407887 2926861 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 1080787 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 991381 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 2072168 := assemble f 19456 170 171 19626 341 1080787 991381 2072168 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4999029 := assemble f 19115 341 341 19456 682 2926861 2072168 4999029 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 984186 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 978790 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1962976 := assemble f 19797 170 171 19967 341 984186 978790 1962976 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 817001 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 841618 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1658619 := assemble f 20138 171 171 20309 342 817001 841618 1658619 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3621595 := assemble f 19797 341 342 20138 683 1962976 1658619 3621595 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 8620624 := assemble f 19115 682 683 19797 1365 4999029 3621595 8620624 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 721296 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 594677 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1315973 := assemble f 20480 170 171 20650 341 721296 594677 1315973 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 393063 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 421796 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 814859 := assemble f 20821 171 171 20992 342 393063 421796 814859 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 2130832 := assemble f 20480 341 342 20821 683 1315973 814859 2130832 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 368723 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 199514 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 568237 := assemble f 21163 170 171 21333 341 368723 199514 568237 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 121167 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 40053 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 161220 := assemble f 21504 171 171 21675 342 121167 40053 161220 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 729457 := assemble f 21163 341 342 21504 683 568237 161220 729457 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2860289 := assemble f 20480 683 683 21163 1366 2130832 729457 2860289 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 11480913 := assemble f 19115 1365 1366 20480 2731 8620624 2860289 11480913 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 52502099 := assemble f 16384 2731 2731 19115 5462 41021186 11480913 52502099 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 276575178 := assemble f 10923 5461 5462 16384 10923 224073079 52502099 276575178 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 15870282226 := assemble f 0 10923 10923 10923 21846 15593707048 276575178 15870282226 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false false false false) 0 length = 15870282226 := part_0_21846
+
+end ChebThreeTable0
+
+namespace ChebThreeTable1
+
+open ChebThree
+
+private def f := score false true false false
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 13608036677 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1230796506 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 14838833183 := assemble f 0 170 171 170 341 13608036677 1230796506 14838833183 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 672355825 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 536600350 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1208956175 := assemble f 341 170 171 511 341 672355825 536600350 1208956175 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 16047789358 := assemble f 0 341 341 341 682 14838833183 1208956175 16047789358 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 386202276 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 251993725 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 638196001 := assemble f 682 170 171 852 341 386202276 251993725 638196001 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 253785362 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 203209130 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 456994492 := assemble f 1023 171 171 1194 342 253785362 203209130 456994492 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1095190493 := assemble f 682 341 342 1023 683 638196001 456994492 1095190493 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 17142979851 := assemble f 0 682 683 682 1365 16047789358 1095190493 17142979851 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 183755861 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 154133485 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 337889346 := assemble f 1365 170 171 1535 341 183755861 154133485 337889346 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 131969795 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 127472450 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 259442245 := assemble f 1706 170 171 1876 341 131969795 127472450 259442245 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 597331591 := assemble f 1365 341 341 1706 682 337889346 259442245 597331591 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 109044923 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 93413231 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 202458154 := assemble f 2047 170 171 2217 341 109044923 93413231 202458154 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 98566519 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 85757784 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 184324303 := assemble f 2388 171 171 2559 342 98566519 85757784 184324303 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 386782457 := assemble f 2047 341 342 2388 683 202458154 184324303 386782457 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 984114048 := assemble f 1365 682 683 2047 1365 597331591 386782457 984114048 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 18127093899 := assemble f 0 1365 1365 1365 2730 17142979851 984114048 18127093899 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 76296842 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 71124529 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 147421371 := assemble f 2730 170 171 2900 341 76296842 71124529 147421371 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 74603666 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 57063941 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 131667607 := assemble f 3071 170 171 3241 341 74603666 57063941 131667607 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 279088978 := assemble f 2730 341 341 3071 682 147421371 131667607 279088978 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 65996184 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 53301325 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 119297509 := assemble f 3412 170 171 3582 341 65996184 53301325 119297509 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 50425234 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 55979757 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 106404991 := assemble f 3753 171 171 3924 342 50425234 55979757 106404991 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 225702500 := assemble f 3412 341 342 3753 683 119297509 106404991 225702500 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 504791478 := assemble f 2730 682 683 3412 1365 279088978 225702500 504791478 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 46516586 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 51608062 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 98124648 := assemble f 4095 170 171 4265 341 46516586 51608062 98124648 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 45219373 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 44050655 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 89270028 := assemble f 4436 171 171 4607 342 45219373 44050655 89270028 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 187394676 := assemble f 4095 341 342 4436 683 98124648 89270028 187394676 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 43033529 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 36723486 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 79757015 := assemble f 4778 170 171 4948 341 43033529 36723486 79757015 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 31860561 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 36181982 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 68042543 := assemble f 5119 171 171 5290 342 31860561 36181982 68042543 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 147799558 := assemble f 4778 341 342 5119 683 79757015 68042543 147799558 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 335194234 := assemble f 4095 683 683 4778 1366 187394676 147799558 335194234 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 839985712 := assemble f 2730 1365 1366 4095 2731 504791478 335194234 839985712 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 18967079611 := assemble f 0 2730 2731 2730 5461 18127093899 839985712 18967079611 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 33862007 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 25161561 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 59023568 := assemble f 5461 170 171 5631 341 33862007 25161561 59023568 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 31266425 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 29361803 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 60628228 := assemble f 5802 170 171 5972 341 31266425 29361803 60628228 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 119651796 := assemble f 5461 341 341 5802 682 59023568 60628228 119651796 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 28256623 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 24033381 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 52290004 := assemble f 6143 170 171 6313 341 28256623 24033381 52290004 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 24344811 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 23504613 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 47849424 := assemble f 6484 171 171 6655 342 24344811 23504613 47849424 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 100139428 := assemble f 6143 341 342 6484 683 52290004 47849424 100139428 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 219791224 := assemble f 5461 682 683 6143 1365 119651796 100139428 219791224 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 23749824 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 18570821 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 42320645 := assemble f 6826 170 171 6996 341 23749824 18570821 42320645 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 23774517 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 21896129 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 45670646 := assemble f 7167 171 171 7338 342 23774517 21896129 45670646 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 87991291 := assemble f 6826 341 342 7167 683 42320645 45670646 87991291 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 19670195 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 20453930 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 40124125 := assemble f 7509 170 171 7679 341 19670195 20453930 40124125 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 20673119 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 16883301 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 37556420 := assemble f 7850 171 171 8021 342 20673119 16883301 37556420 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 77680545 := assemble f 7509 341 342 7850 683 40124125 37556420 77680545 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 165671836 := assemble f 6826 683 683 7509 1366 87991291 77680545 165671836 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 385463060 := assemble f 5461 1365 1366 6826 2731 219791224 165671836 385463060 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 17605400 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 19109287 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 36714687 := assemble f 8192 170 171 8362 341 17605400 19109287 36714687 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 14075864 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 15555775 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 29631639 := assemble f 8533 170 171 8703 341 14075864 15555775 29631639 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 66346326 := assemble f 8192 341 341 8533 682 36714687 29631639 66346326 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 15480960 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 12792931 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 28273891 := assemble f 8874 170 171 9044 341 15480960 12792931 28273891 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 13436605 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 11285696 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 24722301 := assemble f 9215 171 171 9386 342 13436605 11285696 24722301 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 52996192 := assemble f 8874 341 342 9215 683 28273891 24722301 52996192 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 119342518 := assemble f 8192 682 683 8874 1365 66346326 52996192 119342518 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 12946324 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 13498130 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 26444454 := assemble f 9557 170 171 9727 341 12946324 13498130 26444454 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 11832712 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 11772726 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 23605438 := assemble f 9898 171 171 10069 342 11832712 11772726 23605438 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 50049892 := assemble f 9557 341 342 9898 683 26444454 23605438 50049892 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 11992593 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 11617626 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 23610219 := assemble f 10240 170 171 10410 341 11992593 11617626 23610219 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 10704348 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 11729350 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 22433698 := assemble f 10581 171 171 10752 342 10704348 11729350 22433698 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 46043917 := assemble f 10240 341 342 10581 683 23610219 22433698 46043917 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 96093809 := assemble f 9557 683 683 10240 1366 50049892 46043917 96093809 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 215436327 := assemble f 8192 1365 1366 9557 2731 119342518 96093809 215436327 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 600899387 := assemble f 5461 2731 2731 8192 5462 385463060 215436327 600899387 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 19567978998 := assemble f 0 5461 5462 5461 10923 18967079611 600899387 19567978998 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 10322761 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 8018951 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 18341712 := assemble f 10923 170 171 11093 341 10322761 8018951 18341712 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 12126697 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 7284653 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 19411350 := assemble f 11264 170 171 11434 341 12126697 7284653 19411350 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 37753062 := assemble f 10923 341 341 11264 682 18341712 19411350 37753062 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 11157299 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 8604555 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 19761854 := assemble f 11605 170 171 11775 341 11157299 8604555 19761854 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8566906 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 8290709 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 16857615 := assemble f 11946 171 171 12117 342 8566906 8290709 16857615 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 36619469 := assemble f 11605 341 342 11946 683 19761854 16857615 36619469 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 74372531 := assemble f 10923 682 683 11605 1365 37753062 36619469 74372531 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 8234682 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 6991002 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 15225684 := assemble f 12288 170 171 12458 341 8234682 6991002 15225684 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 7919983 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 7466700 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 15386683 := assemble f 12629 170 171 12799 341 7919983 7466700 15386683 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 30612367 := assemble f 12288 341 341 12629 682 15225684 15386683 30612367 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 6713074 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 6311733 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 13024807 := assemble f 12970 170 171 13140 341 6713074 6311733 13024807 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 5785892 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 5904030 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 11689922 := assemble f 13311 171 171 13482 342 5785892 5904030 11689922 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 24714729 := assemble f 12970 341 342 13311 683 13024807 11689922 24714729 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 55327096 := assemble f 12288 682 683 12970 1365 30612367 24714729 55327096 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 129699627 := assemble f 10923 1365 1365 12288 2730 74372531 55327096 129699627 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6340978 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6288137 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 12629115 := assemble f 13653 170 171 13823 341 6340978 6288137 12629115 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5200436 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5308699 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 10509135 := assemble f 13994 170 171 14164 341 5200436 5308699 10509135 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 23138250 := assemble f 13653 341 341 13994 682 12629115 10509135 23138250 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 4597980 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4692217 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 9290197 := assemble f 14335 170 171 14505 341 4597980 4692217 9290197 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5163417 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 5587331 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 10750748 := assemble f 14676 171 171 14847 342 5163417 5587331 10750748 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 20040945 := assemble f 14335 341 342 14676 683 9290197 10750748 20040945 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 43179195 := assemble f 13653 682 683 14335 1365 23138250 20040945 43179195 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 3495807 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 3835220 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 7331027 := assemble f 15018 170 171 15188 341 3495807 3835220 7331027 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 5001327 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 3973983 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 8975310 := assemble f 15359 171 171 15530 342 5001327 3973983 8975310 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 16306337 := assemble f 15018 341 342 15359 683 7331027 8975310 16306337 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 4017252 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3485611 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 7502863 := assemble f 15701 170 171 15871 341 4017252 3485611 7502863 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 4095382 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3301192 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7396574 := assemble f 16042 171 171 16213 342 4095382 3301192 7396574 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 14899437 := assemble f 15701 341 342 16042 683 7502863 7396574 14899437 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 31205774 := assemble f 15018 683 683 15701 1366 16306337 14899437 31205774 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 74384969 := assemble f 13653 1365 1366 15018 2731 43179195 31205774 74384969 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 204084596 := assemble f 10923 2730 2731 13653 5461 129699627 74384969 204084596 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3504538 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3367120 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 6871658 := assemble f 16384 170 171 16554 341 3504538 3367120 6871658 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 2825454 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 2779687 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 5605141 := assemble f 16725 170 171 16895 341 2825454 2779687 5605141 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 12476799 := assemble f 16384 341 341 16725 682 6871658 5605141 12476799 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2516795 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2672957 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5189752 := assemble f 17066 170 171 17236 341 2516795 2672957 5189752 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2546945 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2174574 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 4721519 := assemble f 17407 171 171 17578 342 2546945 2174574 4721519 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 9911271 := assemble f 17066 341 342 17407 683 5189752 4721519 9911271 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 22388070 := assemble f 16384 682 683 17066 1365 12476799 9911271 22388070 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2248758 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2231474 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4480232 := assemble f 17749 170 171 17919 341 2248758 2231474 4480232 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 2006027 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1754346 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 3760373 := assemble f 18090 171 171 18261 342 2006027 1754346 3760373 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 8240605 := assemble f 17749 341 342 18090 683 4480232 3760373 8240605 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1658027 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1724632 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3382659 := assemble f 18432 170 171 18602 341 1658027 1724632 3382659 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1579448 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1662510 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3241958 := assemble f 18773 171 171 18944 342 1579448 1662510 3241958 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 6624617 := assemble f 18432 341 342 18773 683 3382659 3241958 6624617 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 14865222 := assemble f 17749 683 683 18432 1366 8240605 6624617 14865222 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 37253292 := assemble f 16384 1365 1366 17749 2731 22388070 14865222 37253292 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1445822 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1238751 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2684573 := assemble f 19115 170 171 19285 341 1445822 1238751 2684573 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 895106 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 906179 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 1801285 := assemble f 19456 170 171 19626 341 895106 906179 1801285 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4485858 := assemble f 19115 341 341 19456 682 2684573 1801285 4485858 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 881028 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 860719 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1741747 := assemble f 19797 170 171 19967 341 881028 860719 1741747 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 753294 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 785320 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1538614 := assemble f 20138 171 171 20309 342 753294 785320 1538614 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3280361 := assemble f 19797 341 342 20138 683 1741747 1538614 3280361 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 7766219 := assemble f 19115 682 683 19797 1365 4485858 3280361 7766219 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 637430 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 580320 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1217750 := assemble f 20480 170 171 20650 341 637430 580320 1217750 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 371374 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 383801 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 755175 := assemble f 20821 171 171 20992 342 371374 383801 755175 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 1972925 := assemble f 20480 341 342 20821 683 1217750 755175 1972925 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 330793 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 172395 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 503188 := assemble f 21163 170 171 21333 341 330793 172395 503188 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 114930 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 36136 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 151066 := assemble f 21504 171 171 21675 342 114930 36136 151066 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 654254 := assemble f 21163 341 342 21504 683 503188 151066 654254 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2627179 := assemble f 20480 683 683 21163 1366 1972925 654254 2627179 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 10393398 := assemble f 19115 1365 1366 20480 2731 7766219 2627179 10393398 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 47646690 := assemble f 16384 2731 2731 19115 5462 37253292 10393398 47646690 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 251731286 := assemble f 10923 5461 5462 16384 10923 204084596 47646690 251731286 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 19819710284 := assemble f 0 10923 10923 10923 21846 19567978998 251731286 19819710284 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false true false false) 0 length = 19819710284 := part_0_21846
+
+end ChebThreeTable1
+
+namespace ChebThreeTable2
+
+open ChebThree
+
+private def f := score false false true false
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 9969457886 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1366258948 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 11335716834 := assemble f 0 170 171 170 341 9969457886 1366258948 11335716834 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 695710633 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 547857565 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1243568198 := assemble f 341 170 171 511 341 695710633 547857565 1243568198 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 12579285032 := assemble f 0 341 341 341 682 11335716834 1243568198 12579285032 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 408185608 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 264398818 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 672584426 := assemble f 682 170 171 852 341 408185608 264398818 672584426 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 268483042 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 215900245 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 484383287 := assemble f 1023 171 171 1194 342 268483042 215900245 484383287 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1156967713 := assemble f 682 341 342 1023 683 672584426 484383287 1156967713 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 13736252745 := assemble f 0 682 683 682 1365 12579285032 1156967713 13736252745 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 198622898 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 167224617 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 365847515 := assemble f 1365 170 171 1535 341 198622898 167224617 365847515 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 138163395 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 135207512 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 273370907 := assemble f 1706 170 171 1876 341 138163395 135207512 273370907 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 639218422 := assemble f 1365 341 341 1706 682 365847515 273370907 639218422 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 113903905 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 100006170 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 213910075 := assemble f 2047 170 171 2217 341 113903905 100006170 213910075 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 100601779 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 89631398 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 190233177 := assemble f 2388 171 171 2559 342 100601779 89631398 190233177 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 404143252 := assemble f 2047 341 342 2388 683 213910075 190233177 404143252 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 1043361674 := assemble f 1365 682 683 2047 1365 639218422 404143252 1043361674 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 14779614419 := assemble f 0 1365 1365 1365 2730 13736252745 1043361674 14779614419 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 83434455 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 77674540 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 161108995 := assemble f 2730 170 171 2900 341 83434455 77674540 161108995 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 77679802 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 61411472 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 139091274 := assemble f 3071 170 171 3241 341 77679802 61411472 139091274 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 300200269 := assemble f 2730 341 341 3071 682 161108995 139091274 300200269 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 66016683 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 57176863 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 123193546 := assemble f 3412 170 171 3582 341 66016683 57176863 123193546 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 49172431 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 60621476 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 109793907 := assemble f 3753 171 171 3924 342 49172431 60621476 109793907 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 232987453 := assemble f 3412 341 342 3753 683 123193546 109793907 232987453 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 533187722 := assemble f 2730 682 683 3412 1365 300200269 232987453 533187722 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 48793785 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 53759467 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 102553252 := assemble f 4095 170 171 4265 341 48793785 53759467 102553252 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 48210362 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 45969393 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 94179755 := assemble f 4436 171 171 4607 342 48210362 45969393 94179755 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 196733007 := assemble f 4095 341 342 4436 683 102553252 94179755 196733007 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 43913689 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 37608812 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 81522501 := assemble f 4778 170 171 4948 341 43913689 37608812 81522501 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 32676848 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 37779825 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 70456673 := assemble f 5119 171 171 5290 342 32676848 37779825 70456673 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 151979174 := assemble f 4778 341 342 5119 683 81522501 70456673 151979174 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 348712181 := assemble f 4095 683 683 4778 1366 196733007 151979174 348712181 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 881899903 := assemble f 2730 1365 1366 4095 2731 533187722 348712181 881899903 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 15661514322 := assemble f 0 2730 2731 2730 5461 14779614419 881899903 15661514322 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 36946049 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 25175012 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 62121061 := assemble f 5461 170 171 5631 341 36946049 25175012 62121061 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 35504875 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 30739966 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 66244841 := assemble f 5802 170 171 5972 341 35504875 30739966 66244841 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 128365902 := assemble f 5461 341 341 5802 682 62121061 66244841 128365902 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 27607900 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 24654036 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 52261936 := assemble f 6143 170 171 6313 341 27607900 24654036 52261936 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 24959424 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 26444710 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 51404134 := assemble f 6484 171 171 6655 342 24959424 26444710 51404134 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 103666070 := assemble f 6143 341 342 6484 683 52261936 51404134 103666070 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 232031972 := assemble f 5461 682 683 6143 1365 128365902 103666070 232031972 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 24890958 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 20748580 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 45639538 := assemble f 6826 170 171 6996 341 24890958 20748580 45639538 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 25350914 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 22921065 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 48271979 := assemble f 7167 171 171 7338 342 25350914 22921065 48271979 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 93911517 := assemble f 6826 341 342 7167 683 45639538 48271979 93911517 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 21134507 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 22364879 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 43499386 := assemble f 7509 170 171 7679 341 21134507 22364879 43499386 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 20671988 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 18220992 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 38892980 := assemble f 7850 171 171 8021 342 20671988 18220992 38892980 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 82392366 := assemble f 7509 341 342 7850 683 43499386 38892980 82392366 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 176303883 := assemble f 6826 683 683 7509 1366 93911517 82392366 176303883 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 408335855 := assemble f 5461 1365 1366 6826 2731 232031972 176303883 408335855 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 19318012 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 20357139 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 39675151 := assemble f 8192 170 171 8362 341 19318012 20357139 39675151 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 15291620 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 16333146 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 31624766 := assemble f 8533 170 171 8703 341 15291620 16333146 31624766 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 71299917 := assemble f 8192 341 341 8533 682 39675151 31624766 71299917 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 16229745 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 13152605 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 29382350 := assemble f 8874 170 171 9044 341 16229745 13152605 29382350 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 14848473 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 12658695 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 27507168 := assemble f 9215 171 171 9386 342 14848473 12658695 27507168 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 56889518 := assemble f 8874 341 342 9215 683 29382350 27507168 56889518 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 128189435 := assemble f 8192 682 683 8874 1365 71299917 56889518 128189435 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 14609260 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 13817950 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 28427210 := assemble f 9557 170 171 9727 341 14609260 13817950 28427210 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 11841234 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 12078132 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 23919366 := assemble f 9898 171 171 10069 342 11841234 12078132 23919366 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 52346576 := assemble f 9557 341 342 9898 683 28427210 23919366 52346576 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 13161435 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 12187890 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 25349325 := assemble f 10240 170 171 10410 341 13161435 12187890 25349325 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 10984235 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 12000109 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 22984344 := assemble f 10581 171 171 10752 342 10984235 12000109 22984344 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 48333669 := assemble f 10240 341 342 10581 683 25349325 22984344 48333669 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 100680245 := assemble f 9557 683 683 10240 1366 52346576 48333669 100680245 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 228869680 := assemble f 8192 1365 1366 9557 2731 128189435 100680245 228869680 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 637205535 := assemble f 5461 2731 2731 8192 5462 408335855 228869680 637205535 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 16298719857 := assemble f 0 5461 5462 5461 10923 15661514322 637205535 16298719857 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 11095306 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 8022735 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 19118041 := assemble f 10923 170 171 11093 341 11095306 8022735 19118041 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 13101522 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 7511268 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 20612790 := assemble f 11264 170 171 11434 341 13101522 7511268 20612790 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 39730831 := assemble f 10923 341 341 11264 682 19118041 20612790 39730831 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 12071136 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 9264919 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 21336055 := assemble f 11605 170 171 11775 341 12071136 9264919 21336055 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8997557 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 9118866 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 18116423 := assemble f 11946 171 171 12117 342 8997557 9118866 18116423 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 39452478 := assemble f 11605 341 342 11946 683 21336055 18116423 39452478 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 79183309 := assemble f 10923 682 683 11605 1365 39730831 39452478 79183309 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 8632664 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 7384279 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 16016943 := assemble f 12288 170 171 12458 341 8632664 7384279 16016943 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 8298440 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 8382444 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 16680884 := assemble f 12629 170 171 12799 341 8298440 8382444 16680884 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 32697827 := assemble f 12288 341 341 12629 682 16016943 16680884 32697827 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 7061870 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 6485859 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 13547729 := assemble f 12970 170 171 13140 341 7061870 6485859 13547729 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 6447292 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 6066138 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 12513430 := assemble f 13311 171 171 13482 342 6447292 6066138 12513430 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 26061159 := assemble f 12970 341 342 13311 683 13547729 12513430 26061159 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 58758986 := assemble f 12288 682 683 12970 1365 32697827 26061159 58758986 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 137942295 := assemble f 10923 1365 1365 12288 2730 79183309 58758986 137942295 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6803266 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6287164 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 13090430 := assemble f 13653 170 171 13823 341 6803266 6287164 13090430 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5779982 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5725317 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 11505299 := assemble f 13994 170 171 14164 341 5779982 5725317 11505299 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 24595729 := assemble f 13653 341 341 13994 682 13090430 11505299 24595729 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 5140912 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4821910 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 9962822 := assemble f 14335 170 171 14505 341 5140912 4821910 9962822 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5415806 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 6072586 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 11488392 := assemble f 14676 171 171 14847 342 5415806 6072586 11488392 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 21451214 := assemble f 14335 341 342 14676 683 9962822 11488392 21451214 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 46046943 := assemble f 13653 682 683 14335 1365 24595729 21451214 46046943 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 3844961 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 4401009 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 8245970 := assemble f 15018 170 171 15188 341 3844961 4401009 8245970 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 4890198 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 4289426 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 9179624 := assemble f 15359 171 171 15530 342 4890198 4289426 9179624 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 17425594 := assemble f 15018 341 342 15359 683 8245970 9179624 17425594 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 4321839 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3872334 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 8194173 := assemble f 15701 170 171 15871 341 4321839 3872334 8194173 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 4191907 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3657525 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7849432 := assemble f 16042 171 171 16213 342 4191907 3657525 7849432 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 16043605 := assemble f 15701 341 342 16042 683 8194173 7849432 16043605 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 33469199 := assemble f 15018 683 683 15701 1366 17425594 16043605 33469199 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 79516142 := assemble f 13653 1365 1366 15018 2731 46046943 33469199 79516142 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 217458437 := assemble f 10923 2730 2731 13653 5461 137942295 79516142 217458437 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3759292 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3531947 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 7291239 := assemble f 16384 170 171 16554 341 3759292 3531947 7291239 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 3217715 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 2931383 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 6149098 := assemble f 16725 170 171 16895 341 3217715 2931383 6149098 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 13440337 := assemble f 16384 341 341 16725 682 7291239 6149098 13440337 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2659166 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2947616 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5606782 := assemble f 17066 170 171 17236 341 2659166 2947616 5606782 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2743925 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2362132 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 5106057 := assemble f 17407 171 171 17578 342 2743925 2362132 5106057 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 10712839 := assemble f 17066 341 342 17407 683 5606782 5106057 10712839 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 24153176 := assemble f 16384 682 683 17066 1365 13440337 10712839 24153176 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2363911 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2399235 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4763146 := assemble f 17749 170 171 17919 341 2363911 2399235 4763146 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 2060619 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1954495 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 4015114 := assemble f 18090 171 171 18261 342 2060619 1954495 4015114 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 8778260 := assemble f 17749 341 342 18090 683 4763146 4015114 8778260 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1705504 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1811509 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3517013 := assemble f 18432 170 171 18602 341 1705504 1811509 3517013 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1706209 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1819465 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3525674 := assemble f 18773 171 171 18944 342 1706209 1819465 3525674 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 7042687 := assemble f 18432 341 342 18773 683 3517013 3525674 7042687 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 15820947 := assemble f 17749 683 683 18432 1366 8778260 7042687 15820947 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 39974123 := assemble f 16384 1365 1366 17749 2731 24153176 15820947 39974123 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1518974 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1341052 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2860026 := assemble f 19115 170 171 19285 341 1518974 1341052 2860026 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 1048776 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 991381 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 2040157 := assemble f 19456 170 171 19626 341 1048776 991381 2040157 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4900183 := assemble f 19115 341 341 19456 682 2860026 2040157 4900183 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 959268 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 978790 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1938058 := assemble f 19797 170 171 19967 341 959268 978790 1938058 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 817001 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 821927 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1638928 := assemble f 20138 171 171 20309 342 817001 821927 1638928 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3576986 := assemble f 19797 341 342 20138 683 1938058 1638928 3576986 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 8477169 := assemble f 19115 682 683 19797 1365 4900183 3576986 8477169 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 672359 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 594677 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1267036 := assemble f 20480 170 171 20650 341 672359 594677 1267036 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 380865 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 402697 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 783562 := assemble f 20821 171 171 20992 342 380865 402697 783562 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 2050598 := assemble f 20480 341 342 20821 683 1267036 783562 2050598 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 352941 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 199514 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 552455 := assemble f 21163 170 171 21333 341 352941 199514 552455 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 118815 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 40053 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 158868 := assemble f 21504 171 171 21675 342 118815 40053 158868 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 711323 := assemble f 21163 341 342 21504 683 552455 158868 711323 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2761921 := assemble f 20480 683 683 21163 1366 2050598 711323 2761921 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 11239090 := assemble f 19115 1365 1366 20480 2731 8477169 2761921 11239090 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 51213213 := assemble f 16384 2731 2731 19115 5462 39974123 11239090 51213213 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 268671650 := assemble f 10923 5461 5462 16384 10923 217458437 51213213 268671650 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 16567391507 := assemble f 0 10923 10923 10923 21846 16298719857 268671650 16567391507 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false false true false) 0 length = 16567391507 := part_0_21846
+
+end ChebThreeTable2
+
+namespace ChebThreeTable3
+
+open ChebThree
+
+private def f := score false true true false
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 14523957137 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1179748444 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 15703705581 := assemble f 0 170 171 170 341 14523957137 1179748444 15703705581 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 643789988 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 518532558 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1162322546 := assemble f 341 170 171 511 341 643789988 518532558 1162322546 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 16866028127 := assemble f 0 341 341 341 682 15703705581 1162322546 16866028127 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 379151503 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 234309216 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 613460719 := assemble f 682 170 171 852 341 379151503 234309216 613460719 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 249235554 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 199191553 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 448427107 := assemble f 1023 171 171 1194 342 249235554 199191553 448427107 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1061887826 := assemble f 682 341 342 1023 683 613460719 448427107 1061887826 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 17927915953 := assemble f 0 682 683 682 1365 16866028127 1061887826 17927915953 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 180066111 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 150891142 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 330957253 := assemble f 1365 170 171 1535 341 180066111 150891142 330957253 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 129146612 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 124709569 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 253856181 := assemble f 1706 170 171 1876 341 129146612 124709569 253856181 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 584813434 := assemble f 1365 341 341 1706 682 330957253 253856181 584813434 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 109044923 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 91102864 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 200147787 := assemble f 2047 170 171 2217 341 109044923 91102864 200147787 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 96453538 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 83814057 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 180267595 := assemble f 2388 171 171 2559 342 96453538 83814057 180267595 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 380415382 := assemble f 2047 341 342 2388 683 200147787 180267595 380415382 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 965228816 := assemble f 1365 682 683 2047 1365 584813434 380415382 965228816 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 18893144769 := assemble f 0 1365 1365 1365 2730 17927915953 965228816 18893144769 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 74553222 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 67786811 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 142340033 := assemble f 2730 170 171 2900 341 74553222 67786811 142340033 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 71471659 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 57063941 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 128535600 := assemble f 3071 170 171 3241 341 71471659 57063941 128535600 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 270875633 := assemble f 2730 341 341 3071 682 142340033 128535600 270875633 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 63267350 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 50734913 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 114002263 := assemble f 3412 170 171 3582 341 63267350 50734913 114002263 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 49172431 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 54797638 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 103970069 := assemble f 3753 171 171 3924 342 49172431 54797638 103970069 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 217972332 := assemble f 3412 341 342 3753 683 114002263 103970069 217972332 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 488847965 := assemble f 2730 682 683 3412 1365 270875633 217972332 488847965 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 44317056 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 49478988 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 93796044 := assemble f 4095 170 171 4265 341 44317056 49478988 93796044 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 44193501 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 44050655 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 88244156 := assemble f 4436 171 171 4607 342 44193501 44050655 88244156 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 182040200 := assemble f 4095 341 342 4436 683 93796044 88244156 182040200 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 40252632 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 34099793 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 74352425 := assemble f 4778 170 171 4948 341 40252632 34099793 74352425 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 31018476 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 36181982 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 67200458 := assemble f 5119 171 171 5290 342 31018476 36181982 67200458 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 141552883 := assemble f 4778 341 342 5119 683 74352425 67200458 141552883 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 323593083 := assemble f 4095 683 683 4778 1366 182040200 141552883 323593083 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 812441048 := assemble f 2730 1365 1366 4095 2731 488847965 323593083 812441048 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 19705585817 := assemble f 0 2730 2731 2730 5461 18893144769 812441048 19705585817 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 33862007 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 23690803 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 57552810 := assemble f 5461 170 171 5631 341 33862007 23690803 57552810 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 31266425 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 28681150 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 59947575 := assemble f 5802 170 171 5972 341 31266425 28681150 59947575 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 117500385 := assemble f 5461 341 341 5802 682 57552810 59947575 117500385 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 26956427 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 22775090 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 49731517 := assemble f 6143 170 171 6313 341 26956427 22775090 49731517 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 23743091 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 23504613 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 47247704 := assemble f 6484 171 171 6655 342 23743091 23504613 47247704 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 96979221 := assemble f 6143 341 342 6484 683 49731517 47247704 96979221 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 214479606 := assemble f 5461 682 683 6143 1365 117500385 96979221 214479606 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 22615790 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 18570821 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 41186611 := assemble f 6826 170 171 6996 341 22615790 18570821 41186611 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 23239534 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 20877795 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 44117329 := assemble f 7167 171 171 7338 342 23239534 20877795 44117329 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 85303940 := assemble f 6826 341 342 7167 683 41186611 44117329 85303940 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 19670195 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 20453930 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 40124125 := assemble f 7509 170 171 7679 341 19670195 20453930 40124125 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 19745222 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 16883301 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 36628523 := assemble f 7850 171 171 8021 342 19745222 16883301 36628523 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 76752648 := assemble f 7509 341 342 7850 683 40124125 36628523 76752648 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 162056588 := assemble f 6826 683 683 7509 1366 85303940 76752648 162056588 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 376536194 := assemble f 5461 1365 1366 6826 2731 214479606 162056588 376536194 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 16742578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 18273850 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 35016428 := assemble f 8192 170 171 8362 341 16742578 18273850 35016428 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 13677046 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 15170775 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 28847821 := assemble f 8533 170 171 8703 341 13677046 15170775 28847821 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 63864249 := assemble f 8192 341 341 8533 682 35016428 28847821 63864249 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 15101327 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 12062281 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 27163608 := assemble f 8874 170 171 9044 341 15101327 12062281 27163608 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 13436605 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 11285696 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 24722301 := assemble f 9215 171 171 9386 342 13436605 11285696 24722301 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 51885909 := assemble f 8874 341 342 9215 683 27163608 24722301 51885909 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 115750158 := assemble f 8192 682 683 8874 1365 63864249 51885909 115750158 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 12613561 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 13180954 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 25794515 := assemble f 9557 170 171 9727 341 12613561 13180954 25794515 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 11213339 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 11772726 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 22986065 := assemble f 9898 171 171 10069 342 11213339 11772726 22986065 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 48780580 := assemble f 9557 341 342 9898 683 25794515 22986065 48780580 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 11992593 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 11337017 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 23329610 := assemble f 10240 170 171 10410 341 11992593 11337017 23329610 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 10159991 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 11459926 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 21619917 := assemble f 10581 171 171 10752 342 10159991 11459926 21619917 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 44949527 := assemble f 10240 341 342 10581 683 23329610 21619917 44949527 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 93730107 := assemble f 9557 683 683 10240 1366 48780580 44949527 93730107 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 209480265 := assemble f 8192 1365 1366 9557 2731 115750158 93730107 209480265 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 586016459 := assemble f 5461 2731 2731 8192 5462 376536194 209480265 586016459 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 20291602276 := assemble f 0 5461 5462 5461 10923 19705585817 586016459 20291602276 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 9803620 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 7522173 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 17325793 := assemble f 10923 170 171 11093 341 9803620 7522173 17325793 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 11883316 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 6812533 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 18695849 := assemble f 11264 170 171 11434 341 11883316 6812533 18695849 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 36021642 := assemble f 10923 341 341 11264 682 17325793 18695849 36021642 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 11157299 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 8381765 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 19539064 := assemble f 11605 170 171 11775 341 11157299 8381765 19539064 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8354523 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 8290709 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 16645232 := assemble f 11946 171 171 12117 342 8354523 8290709 16645232 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 36184296 := assemble f 11605 341 342 11946 683 19539064 16645232 36184296 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 72205938 := assemble f 10923 682 683 11605 1365 36021642 36184296 72205938 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 7832604 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 6605289 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 14437893 := assemble f 12288 170 171 12458 341 7832604 6605289 14437893 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 7732418 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 7286841 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 15019259 := assemble f 12629 170 171 12799 341 7732418 7286841 15019259 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 29457152 := assemble f 12288 341 341 12629 682 14437893 15019259 29457152 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 6535725 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 5971754 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 12507479 := assemble f 12970 170 171 13140 341 6535725 5971754 12507479 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 5619495 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 5744636 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 11364131 := assemble f 13311 171 171 13482 342 5619495 5744636 11364131 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 23871610 := assemble f 12970 341 342 13311 683 12507479 11364131 23871610 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 53328762 := assemble f 12288 682 683 12970 1365 29457152 23871610 53328762 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 125534700 := assemble f 10923 1365 1365 12288 2730 72205938 53328762 125534700 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6183868 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6138829 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 12322697 := assemble f 13653 170 171 13823 341 6183868 6138829 12322697 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5057587 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5308699 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 10366286 := assemble f 13994 170 171 14164 341 5057587 5308699 10366286 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 22688983 := assemble f 13653 341 341 13994 682 12322697 10366286 22688983 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 4597980 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4434155 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 9032135 := assemble f 14335 170 171 14505 341 4597980 4434155 9032135 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5039750 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 5464623 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 10504373 := assemble f 14676 171 171 14847 342 5039750 5464623 10504373 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 19536508 := assemble f 14335 341 342 14676 683 9032135 10504373 19536508 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 42225491 := assemble f 13653 682 683 14335 1365 22688983 19536508 42225491 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 3260765 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 3835220 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 7095985 := assemble f 15018 170 171 15188 341 3260765 3835220 7095985 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 4672039 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 3869507 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 8541546 := assemble f 15359 171 171 15530 342 4672039 3869507 8541546 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 15637531 := assemble f 15018 341 342 15359 683 7095985 8541546 15637531 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 3917068 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3485611 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 7402679 := assemble f 15701 170 171 15871 341 3917068 3485611 7402679 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 4003486 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3210908 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7214394 := assemble f 16042 171 171 16213 342 4003486 3210908 7214394 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 14617073 := assemble f 15701 341 342 16042 683 7402679 7214394 14617073 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 30254604 := assemble f 15018 683 683 15701 1366 15637531 14617073 30254604 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 72480095 := assemble f 13653 1365 1366 15018 2731 42225491 30254604 72480095 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 198014795 := assemble f 10923 2730 2731 13653 5461 125534700 72480095 198014795 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3419783 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3203010 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 6622793 := assemble f 16384 170 171 16554 341 3419783 3203010 6622793 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 2825454 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 2704754 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 5530208 := assemble f 16725 170 171 16895 341 2825454 2704754 5530208 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 12153001 := assemble f 16384 341 341 16725 682 6622793 5530208 12153001 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2444050 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2605208 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5049258 := assemble f 17066 170 171 17236 341 2444050 2605208 5049258 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2546945 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2174574 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 4721519 := assemble f 17407 171 171 17578 342 2546945 2174574 4721519 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 9770777 := assemble f 17066 341 342 17407 683 5049258 4721519 9770777 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 21923778 := assemble f 16384 682 683 17066 1365 12153001 9770777 21923778 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2129046 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2175261 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4304307 := assemble f 17749 170 171 17919 341 2129046 2175261 4304307 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 1900723 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1703287 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 3604010 := assemble f 18090 171 171 18261 342 1900723 1703287 3604010 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 7908317 := assemble f 17749 341 342 18090 683 4304307 3604010 7908317 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1610725 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1636151 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3246876 := assemble f 18432 170 171 18602 341 1610725 1636151 3246876 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1579448 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1624218 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3203666 := assemble f 18773 171 171 18944 342 1579448 1624218 3203666 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 6450542 := assemble f 18432 341 342 18773 683 3246876 3203666 6450542 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 14358859 := assemble f 17749 683 683 18432 1366 7908317 6450542 14358859 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 36282637 := assemble f 16384 1365 1366 17749 2731 21923778 14358859 36282637 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1445822 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1206180 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2652002 := assemble f 19115 170 171 19285 341 1445822 1206180 2652002 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 863095 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 906179 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 1769274 := assemble f 19456 170 171 19626 341 863095 906179 1769274 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4421276 := assemble f 19115 341 341 19456 682 2652002 1769274 4421276 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 856110 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 860719 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1716829 := assemble f 19797 170 171 19967 341 856110 860719 1716829 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 753294 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 765629 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1518923 := assemble f 20138 171 171 20309 342 753294 765629 1518923 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3235752 := assemble f 19797 341 342 20138 683 1716829 1518923 3235752 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 7657028 := assemble f 19115 682 683 19797 1365 4421276 3235752 7657028 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 588493 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 580320 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1168813 := assemble f 20480 170 171 20650 341 588493 580320 1168813 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 359176 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 364702 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 723878 := assemble f 20821 171 171 20992 342 359176 364702 723878 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 1892691 := assemble f 20480 341 342 20821 683 1168813 723878 1892691 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 322431 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 172395 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 494826 := assemble f 21163 170 171 21333 341 322431 172395 494826 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 112578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 36136 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 148714 := assemble f 21504 171 171 21675 342 112578 36136 148714 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 643540 := assemble f 21163 341 342 21504 683 494826 148714 643540 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2536231 := assemble f 20480 683 683 21163 1366 1892691 643540 2536231 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 10193259 := assemble f 19115 1365 1366 20480 2731 7657028 2536231 10193259 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 46475896 := assemble f 16384 2731 2731 19115 5462 36282637 10193259 46475896 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 244490691 := assemble f 10923 5461 5462 16384 10923 198014795 46475896 244490691 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 20536092967 := assemble f 0 10923 10923 10923 21846 20291602276 244490691 20536092967 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false true true false) 0 length = 20536092967 := part_0_21846
+
+end ChebThreeTable3
+
+namespace ChebThreeTable4
+
+open ChebThree
+
+private def f := score false false false true
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 10099524118 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1395030788 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 11494554906 := assemble f 0 170 171 170 341 10099524118 1395030788 11494554906 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 709311608 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 565888846 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1275200454 := assemble f 341 170 171 511 341 709311608 565888846 1275200454 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 12769755360 := assemble f 0 341 341 341 682 11494554906 1275200454 12769755360 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 415236381 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 270172774 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 685409155 := assemble f 682 170 171 852 341 415236381 270172774 685409155 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 263490706 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 215744448 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 479235154 := assemble f 1023 171 171 1194 342 263490706 215744448 479235154 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1164644309 := assemble f 682 341 342 1023 683 685409155 479235154 1164644309 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 13934399669 := assemble f 0 682 683 682 1365 12769755360 1164644309 13934399669 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 202312648 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 170466960 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 372779608 := assemble f 1365 170 171 1535 341 202312648 170466960 372779608 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 140986578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 140565727 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 281552305 := assemble f 1706 170 171 1876 341 140986578 140565727 281552305 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 654331913 := assemble f 1365 341 341 1706 682 372779608 281552305 654331913 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 111496398 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 102316537 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 213812935 := assemble f 2047 170 171 2217 341 111496398 102316537 213812935 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 96486339 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 91575125 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 188061464 := assemble f 2388 171 171 2559 342 96486339 91575125 188061464 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 401874399 := assemble f 2047 341 342 2388 683 213812935 188061464 401874399 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 1056206312 := assemble f 1365 682 683 2047 1365 654331913 401874399 1056206312 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 14990605981 := assemble f 0 1365 1365 1365 2730 13934399669 1056206312 14990605981 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 85178075 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 79384608 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 164562683 := assemble f 2730 170 171 2900 341 85178075 79384608 164562683 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 80811809 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 59907820 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 140719629 := assemble f 3071 170 171 3241 341 80811809 59907820 140719629 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 305282312 := assemble f 2730 341 341 3071 682 164562683 140719629 305282312 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 65984321 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 57172368 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 123156689 := assemble f 3412 170 171 3582 341 65984321 57172368 123156689 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 49201133 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 61820832 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 111021965 := assemble f 3753 171 171 3924 342 49201133 61820832 111021965 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 234178654 := assemble f 3412 341 342 3753 683 123156689 111021965 234178654 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 539460966 := assemble f 2730 682 683 3412 1365 305282312 234178654 539460966 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 50993315 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 54812715 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 105806030 := assemble f 4095 170 171 4265 341 50993315 54812715 105806030 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 48249409 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 45969393 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 94218802 := assemble f 4436 171 171 4607 342 48249409 45969393 94218802 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 200024832 := assemble f 4095 341 342 4436 683 105806030 94218802 200024832 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 46694586 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 40232505 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 86927091 := assemble f 4778 170 171 4948 341 46694586 40232505 86927091 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 31838285 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 37793155 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 69631440 := assemble f 5119 171 171 5290 342 31838285 37793155 69631440 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 156558531 := assemble f 4778 341 342 5119 683 86927091 69631440 156558531 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 356583363 := assemble f 4095 683 683 4778 1366 200024832 156558531 356583363 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 896044329 := assemble f 2730 1365 1366 4095 2731 539460966 356583363 896044329 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 15886650310 := assemble f 0 2730 2731 2730 5461 14990605981 896044329 15886650310 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 36178425 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 26645770 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 62824195 := assemble f 5461 170 171 5631 341 36178425 26645770 62824195 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 34066452 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 31420619 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 65487071 := assemble f 5802 170 171 5972 341 34066452 31420619 65487071 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 128311266 := assemble f 5461 341 341 5802 682 62824195 65487071 128311266 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 28908096 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 25293187 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 54201283 := assemble f 6143 170 171 6313 341 28908096 25293187 54201283 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 25561144 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 26440620 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 52001764 := assemble f 6484 171 171 6655 342 25561144 26440620 52001764 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 106203047 := assemble f 6143 341 342 6484 683 54201283 52001764 106203047 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 234514313 := assemble f 5461 682 683 6143 1365 128311266 106203047 234514313 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 25457561 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 20748580 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 46206141 := assemble f 6826 170 171 6996 341 25457561 20748580 46206141 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 25889645 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 23939399 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 49829044 := assemble f 7167 171 171 7338 342 25889645 23939399 49829044 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 96035185 := assemble f 6826 341 342 7167 683 46206141 49829044 96035185 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 20646610 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 21882927 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 42529537 := assemble f 7509 170 171 7679 341 20646610 21882927 42529537 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 21146298 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 18220992 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 39367290 := assemble f 7850 171 171 8021 342 21146298 18220992 39367290 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 81896827 := assemble f 7509 341 342 7850 683 42529537 39367290 81896827 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 177932012 := assemble f 6826 683 683 7509 1366 96035185 81896827 177932012 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 412446325 := assemble f 5461 1365 1366 6826 2731 234514313 177932012 412446325 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 20180834 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 20780133 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 40960967 := assemble f 8192 170 171 8362 341 20180834 20780133 40960967 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 15287552 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 15944538 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 31232090 := assemble f 8533 170 171 8703 341 15287552 15944538 31232090 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 72193057 := assemble f 8192 341 341 8533 682 40960967 31232090 72193057 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 15857774 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 13883255 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 29741029 := assemble f 8874 170 171 9044 341 15857774 13883255 29741029 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 15207500 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 12658695 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 27866195 := assemble f 9215 171 171 9386 342 15207500 12658695 27866195 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 57607224 := assemble f 8874 341 342 9215 683 29741029 27866195 57607224 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 129800281 := assemble f 8192 682 683 8874 1365 72193057 57607224 129800281 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 14610616 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 13490773 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 28101389 := assemble f 9557 170 171 9727 341 14610616 13490773 28101389 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 12460607 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 12075635 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 24536242 := assemble f 9898 171 171 10069 342 12460607 12075635 24536242 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 52637631 := assemble f 9557 341 342 9898 683 28101389 24536242 52637631 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 12579074 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 12188507 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 24767581 := assemble f 10240 170 171 10410 341 12579074 12188507 24767581 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 11254790 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 12269533 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 23524323 := assemble f 10581 171 171 10752 342 11254790 12269533 23524323 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 48291904 := assemble f 10240 341 342 10581 683 24767581 23524323 48291904 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 100929535 := assemble f 9557 683 683 10240 1366 52637631 48291904 100929535 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 230729816 := assemble f 8192 1365 1366 9557 2731 129800281 100929535 230729816 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 643176141 := assemble f 5461 2731 2731 8192 5462 412446325 230729816 643176141 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 16529826451 := assemble f 0 5461 5462 5461 10923 15886650310 643176141 16529826451 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 11352610 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 8520893 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 19873503 := assemble f 10923 170 171 11093 341 11352610 8520893 19873503 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 13102768 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 7280949 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 20383717 := assemble f 11264 170 171 11434 341 13102768 7280949 20383717 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 40257220 := assemble f 10923 341 341 11264 682 19873503 20383717 40257220 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 12071136 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 9263849 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 21334985 := assemble f 11605 170 171 11775 341 12071136 9263849 21334985 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8993512 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 8707469 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 17700981 := assemble f 11946 171 171 12117 342 8993512 8707469 17700981 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 39035966 := assemble f 11605 341 342 11946 683 21334985 17700981 39035966 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 79293186 := assemble f 10923 682 683 11605 1365 40257220 39035966 79293186 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 9034742 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 7769992 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 16804734 := assemble f 12288 170 171 12458 341 9034742 7769992 16804734 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 8297165 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 8195322 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 16492487 := assemble f 12629 170 171 12799 341 8297165 8195322 16492487 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 33297221 := assemble f 12288 341 341 12629 682 16804734 16492487 33297221 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 7239219 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 6485521 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 13724740 := assemble f 12970 170 171 13140 341 7239219 6485521 13724740 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 6613689 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 6386077 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 12999766 := assemble f 13311 171 171 13482 342 6613689 6386077 12999766 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 26724506 := assemble f 12970 341 342 13311 683 13724740 12999766 26724506 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 60021727 := assemble f 12288 682 683 12970 1365 33297221 26724506 60021727 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 139314913 := assemble f 10923 1365 1365 12288 2730 79293186 60021727 139314913 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6495989 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6287164 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 12783153 := assemble f 13653 170 171 13823 341 6495989 6287164 12783153 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5777098 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5725317 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 11502415 := assemble f 13994 170 171 14164 341 5777098 5725317 11502415 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 24285568 := assemble f 13653 341 341 13994 682 12783153 11502415 24285568 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 5140912 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4950077 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 10090989 := assemble f 14335 170 171 14505 341 5140912 4950077 10090989 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5539473 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 6074516 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 11613989 := assemble f 14676 171 171 14847 342 5539473 6074516 11613989 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 21704978 := assemble f 14335 341 342 14676 683 10090989 11613989 21704978 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 45990546 := assemble f 13653 682 683 14335 1365 24285568 21704978 45990546 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 4080003 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 4286378 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 8366381 := assemble f 15018 170 171 15188 341 4080003 4286378 8366381 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 5112267 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 4289567 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 9401834 := assemble f 15359 171 171 15530 342 5112267 4289567 9401834 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 17768215 := assemble f 15018 341 342 15359 683 8366381 9401834 17768215 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 4422023 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3775015 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 8197038 := assemble f 15701 170 171 15871 341 4422023 3775015 8197038 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 4097320 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3747809 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7845129 := assemble f 16042 171 171 16213 342 4097320 3747809 7845129 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 16042167 := assemble f 15701 341 342 16042 683 8197038 7845129 16042167 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 33810382 := assemble f 15018 683 683 15701 1366 17768215 16042167 33810382 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 79800928 := assemble f 13653 1365 1366 15018 2731 45990546 33810382 79800928 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 219115841 := assemble f 10923 2730 2731 13653 5461 139314913 79800928 219115841 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3844047 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3615783 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 7459830 := assemble f 16384 170 171 16554 341 3844047 3615783 7459830 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 3217715 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 3007374 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 6225089 := assemble f 16725 170 171 16895 341 3217715 3007374 6225089 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 13684919 := assemble f 16384 341 341 16725 682 7459830 6225089 13684919 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2658970 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2947141 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5606111 := assemble f 17066 170 171 17236 341 2658970 2947141 5606111 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2743925 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2362132 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 5106057 := assemble f 17407 171 171 17578 342 2743925 2362132 5106057 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 10712168 := assemble f 17066 341 342 17407 683 5606111 5106057 10712168 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 24397087 := assemble f 16384 682 683 17066 1365 13684919 10712168 24397087 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2423341 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2342542 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4765883 := assemble f 17749 170 171 17919 341 2423341 2342542 4765883 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 2114263 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1954940 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 4069203 := assemble f 18090 171 171 18261 342 2114263 1954940 4069203 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 8835086 := assemble f 17749 341 342 18090 683 4765883 4069203 8835086 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1752806 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1810015 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3562821 := assemble f 18432 170 171 18602 341 1752806 1810015 3562821 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1706209 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1820126 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3526335 := assemble f 18773 171 171 18944 342 1706209 1820126 3526335 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 7089156 := assemble f 18432 341 342 18773 683 3562821 3526335 7089156 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 15924242 := assemble f 17749 683 683 18432 1366 8835086 7089156 15924242 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 40321329 := assemble f 16384 1365 1366 17749 2731 24397087 15924242 40321329 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1518974 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1373100 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2892074 := assemble f 19115 170 171 19285 341 1518974 1373100 2892074 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 1049710 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 991381 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 2041091 := assemble f 19456 170 171 19626 341 1049710 991381 2041091 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4933165 := assemble f 19115 341 341 19456 682 2892074 2041091 4933165 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 984186 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 978790 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1962976 := assemble f 19797 170 171 19967 341 984186 978790 1962976 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 795664 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 841618 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1637282 := assemble f 20138 171 171 20309 342 795664 841618 1637282 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3600258 := assemble f 19797 341 342 20138 683 1962976 1637282 3600258 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 8533423 := assemble f 19115 682 683 19797 1365 4933165 3600258 8533423 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 704175 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 594677 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1298852 := assemble f 20480 170 171 20650 341 704175 594677 1298852 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 381638 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 421796 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 803434 := assemble f 20821 171 171 20992 342 381638 421796 803434 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 2102286 := assemble f 20480 341 342 20821 683 1298852 803434 2102286 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 354503 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 194322 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 548825 := assemble f 21163 170 171 21333 341 354503 194322 548825 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 121167 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 38614 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 159781 := assemble f 21504 171 171 21675 342 121167 38614 159781 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 708606 := assemble f 21163 341 342 21504 683 548825 159781 708606 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2810892 := assemble f 20480 683 683 21163 1366 2102286 708606 2810892 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 11344315 := assemble f 19115 1365 1366 20480 2731 8533423 2810892 11344315 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 51665644 := assemble f 16384 2731 2731 19115 5462 40321329 11344315 51665644 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 270781485 := assemble f 10923 5461 5462 16384 10923 219115841 51665644 270781485 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 16800607936 := assemble f 0 10923 10923 10923 21846 16529826451 270781485 16800607936 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false false false true) 0 length = 16800607936 := part_0_21846
+
+end ChebThreeTable4
+
+namespace ChebThreeTable5
+
+open ChebThree
+
+private def f := score false true false true
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 14654023369 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1208520284 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 15862543653 := assemble f 0 170 171 170 341 14654023369 1208520284 15862543653 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 657390963 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 526619614 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1184010577 := assemble f 341 170 171 511 341 657390963 526619614 1184010577 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 17046554230 := assemble f 0 341 341 341 682 15862543653 1184010577 17046554230 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 386202276 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 240083172 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 626285448 := assemble f 682 170 171 852 341 386202276 240083172 626285448 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 244243218 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 199035756 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 443278974 := assemble f 1023 171 171 1194 342 244243218 199035756 443278974 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1069564422 := assemble f 682 341 342 1023 683 626285448 443278974 1069564422 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 18116118652 := assemble f 0 682 683 682 1365 17046554230 1069564422 18116118652 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 183755861 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 154133485 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 337889346 := assemble f 1365 170 171 1535 341 183755861 154133485 337889346 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 131969795 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 127472450 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 259442245 := assemble f 1706 170 171 1876 341 131969795 127472450 259442245 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 597331591 := assemble f 1365 341 341 1706 682 337889346 259442245 597331591 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 106637416 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 93413231 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 200050647 := assemble f 2047 170 171 2217 341 106637416 93413231 200050647 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 94356493 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 85757784 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 180114277 := assemble f 2388 171 171 2559 342 94356493 85757784 180114277 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 380164924 := assemble f 2047 341 342 2388 683 200050647 180114277 380164924 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 977496515 := assemble f 1365 682 683 2047 1365 597331591 380164924 977496515 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 19093615167 := assemble f 0 1365 1365 1365 2730 18116118652 977496515 19093615167 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 76296842 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 67828320 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 144125162 := assemble f 2730 170 171 2900 341 76296842 67828320 144125162 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 74603666 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 55560289 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 130163955 := assemble f 3071 170 171 3241 341 74603666 55560289 130163955 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 274289117 := assemble f 2730 341 341 3071 682 144125162 130163955 274289117 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 63234988 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 50730418 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 113965406 := assemble f 3412 170 171 3582 341 63234988 50730418 113965406 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 49201133 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 54801271 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 104002404 := assemble f 3753 171 171 3924 342 49201133 54801271 104002404 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 217967810 := assemble f 3412 341 342 3753 683 113965406 104002404 217967810 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 492256927 := assemble f 2730 682 683 3412 1365 274289117 217967810 492256927 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 46516586 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 50532236 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 97048822 := assemble f 4095 170 171 4265 341 46516586 50532236 97048822 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 44232548 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 44050655 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 88283203 := assemble f 4436 171 171 4607 342 44232548 44050655 88283203 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 185332025 := assemble f 4095 341 342 4436 683 97048822 88283203 185332025 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 43033529 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 36723486 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 79757015 := assemble f 4778 170 171 4948 341 43033529 36723486 79757015 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 30179913 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 35391260 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 65571173 := assemble f 5119 171 171 5290 342 30179913 35391260 65571173 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 145328188 := assemble f 4778 341 342 5119 683 79757015 65571173 145328188 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 330660213 := assemble f 4095 683 683 4778 1366 185332025 145328188 330660213 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 822917140 := assemble f 2730 1365 1366 4095 2731 492256927 330660213 822917140 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 19916532307 := assemble f 0 2730 2731 2730 5461 19093615167 822917140 19916532307 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 33094383 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 25161561 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 58255944 := assemble f 5461 170 171 5631 341 33094383 25161561 58255944 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 29828002 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 29361803 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 59189805 := assemble f 5802 170 171 5972 341 29828002 29361803 59189805 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 117445749 := assemble f 5461 341 341 5802 682 58255944 59189805 117445749 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 28256623 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 23394274 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 51650897 := assemble f 6143 170 171 6313 341 28256623 23394274 51650897 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 24344811 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 22922257 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 47267068 := assemble f 6484 171 171 6655 342 24344811 22922257 47267068 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 98917965 := assemble f 6143 341 342 6484 683 51650897 47267068 98917965 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 216363714 := assemble f 5461 682 683 6143 1365 117445749 98917965 216363714 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 23182393 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 18570821 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 41753214 := assemble f 6826 170 171 6996 341 23182393 18570821 41753214 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 23255411 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 21896129 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 45151540 := assemble f 7167 171 171 7338 342 23255411 21896129 45151540 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 86904754 := assemble f 6826 341 342 7167 683 41753214 45151540 86904754 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 19182298 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 19971978 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 39154276 := assemble f 7509 170 171 7679 341 19182298 19971978 39154276 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 20219532 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 16883301 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 37102833 := assemble f 7850 171 171 8021 342 20219532 16883301 37102833 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 76257109 := assemble f 7509 341 342 7850 683 39154276 37102833 76257109 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 163161863 := assemble f 6826 683 683 7509 1366 86904754 76257109 163161863 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 379525577 := assemble f 5461 1365 1366 6826 2731 216363714 163161863 379525577 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 17605400 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 18696844 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 36302244 := assemble f 8192 170 171 8362 341 17605400 18696844 36302244 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 13672978 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 15166728 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 28839706 := assemble f 8533 170 171 8703 341 13672978 15166728 28839706 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 65141950 := assemble f 8192 341 341 8533 682 36302244 28839706 65141950 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 14729356 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 12792931 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 27522287 := assemble f 8874 170 171 9044 341 14729356 12792931 27522287 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 13436605 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 11285696 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 24722301 := assemble f 9215 171 171 9386 342 13436605 11285696 24722301 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 52244588 := assemble f 8874 341 342 9215 683 27522287 24722301 52244588 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 117386538 := assemble f 8192 682 683 8874 1365 65141950 52244588 117386538 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 12946324 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 12853777 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 25800101 := assemble f 9557 170 171 9727 341 12946324 12853777 25800101 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 11832712 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 11469896 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 23302608 := assemble f 9898 171 171 10069 342 11832712 11469896 23302608 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 49102709 := assemble f 9557 341 342 9898 683 25800101 23302608 49102709 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 11410232 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 11337634 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 22747866 := assemble f 10240 170 171 10410 341 11410232 11337634 22747866 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 10430546 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 11729350 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 22159896 := assemble f 10581 171 171 10752 342 10430546 11729350 22159896 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 44907762 := assemble f 10240 341 342 10581 683 22747866 22159896 44907762 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 94010471 := assemble f 9557 683 683 10240 1366 49102709 44907762 94010471 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 211397009 := assemble f 8192 1365 1366 9557 2731 117386538 94010471 211397009 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 590922586 := assemble f 5461 2731 2731 8192 5462 379525577 211397009 590922586 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 20507454893 := assemble f 0 5461 5462 5461 10923 19916532307 590922586 20507454893 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 10060924 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 7768557 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 17829481 := assemble f 10923 170 171 11093 341 10060924 7768557 17829481 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 11884562 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 6582214 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 18466776 := assemble f 11264 170 171 11434 341 11884562 6582214 18466776 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 36296257 := assemble f 10923 341 341 11264 682 17829481 18466776 36296257 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 11157299 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 8380695 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 19537994 := assemble f 11605 170 171 11775 341 11157299 8380695 19537994 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8350478 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 7879312 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 16229790 := assemble f 11946 171 171 12117 342 8350478 7879312 16229790 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 35767784 := assemble f 11605 341 342 11946 683 19537994 16229790 35767784 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 72064041 := assemble f 10923 682 683 11605 1365 36296257 35767784 72064041 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 8234682 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 6991002 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 15225684 := assemble f 12288 170 171 12458 341 8234682 6991002 15225684 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 7731143 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 7284267 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 15015410 := assemble f 12629 170 171 12799 341 7731143 7284267 15015410 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 30241094 := assemble f 12288 341 341 12629 682 15225684 15015410 30241094 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 6713074 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 5971416 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 12684490 := assemble f 12970 170 171 13140 341 6713074 5971416 12684490 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 5785892 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 5904030 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 11689922 := assemble f 13311 171 171 13482 342 5785892 5904030 11689922 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 24374412 := assemble f 12970 341 342 13311 683 12684490 11689922 24374412 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 54615506 := assemble f 12288 682 683 12970 1365 30241094 24374412 54615506 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 126679547 := assemble f 10923 1365 1365 12288 2730 72064041 54615506 126679547 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 5876591 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6138829 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 12015420 := assemble f 13653 170 171 13823 341 5876591 6138829 12015420 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5054703 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5308699 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 10363402 := assemble f 13994 170 171 14164 341 5054703 5308699 10363402 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 22378822 := assemble f 13653 341 341 13994 682 12015420 10363402 22378822 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 4597980 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4429800 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 9027780 := assemble f 14335 170 171 14505 341 4597980 4429800 9027780 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5163417 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 5466553 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 10629970 := assemble f 14676 171 171 14847 342 5163417 5466553 10629970 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 19657750 := assemble f 14335 341 342 14676 683 9027780 10629970 19657750 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 42036572 := assemble f 13653 682 683 14335 1365 22378822 19657750 42036572 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 3495807 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 3835220 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 7331027 := assemble f 15018 170 171 15188 341 3495807 3835220 7331027 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 4894108 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 3869648 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 8763756 := assemble f 15359 171 171 15530 342 4894108 3869648 8763756 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 16094783 := assemble f 15018 341 342 15359 683 7331027 8763756 16094783 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 4017252 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3388292 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 7405544 := assemble f 15701 170 171 15871 341 4017252 3388292 7405544 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 3908899 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3301192 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7210091 := assemble f 16042 171 171 16213 342 3908899 3301192 7210091 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 14615635 := assemble f 15701 341 342 16042 683 7405544 7210091 14615635 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 30710418 := assemble f 15018 683 683 15701 1366 16094783 14615635 30710418 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 72746990 := assemble f 13653 1365 1366 15018 2731 42036572 30710418 72746990 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 199426537 := assemble f 10923 2730 2731 13653 5461 126679547 72746990 199426537 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3504538 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3286846 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 6791384 := assemble f 16384 170 171 16554 341 3504538 3286846 6791384 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 2825454 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 2704337 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 5529791 := assemble f 16725 170 171 16895 341 2825454 2704337 5529791 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 12321175 := assemble f 16384 341 341 16725 682 6791384 5529791 12321175 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2443854 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2604733 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5048587 := assemble f 17066 170 171 17236 341 2443854 2604733 5048587 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2546945 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2174574 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 4721519 := assemble f 17407 171 171 17578 342 2546945 2174574 4721519 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 9770106 := assemble f 17066 341 342 17407 683 5048587 4721519 9770106 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 22091281 := assemble f 16384 682 683 17066 1365 12321175 9770106 22091281 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2188476 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2118568 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4307044 := assemble f 17749 170 171 17919 341 2188476 2118568 4307044 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 1954367 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1703732 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 3658099 := assemble f 18090 171 171 18261 342 1954367 1703732 3658099 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 7965143 := assemble f 17749 341 342 18090 683 4307044 3658099 7965143 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1658027 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1634657 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3292684 := assemble f 18432 170 171 18602 341 1658027 1634657 3292684 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1579448 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1624879 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3204327 := assemble f 18773 171 171 18944 342 1579448 1624879 3204327 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 6497011 := assemble f 18432 341 342 18773 683 3292684 3204327 6497011 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 14462154 := assemble f 17749 683 683 18432 1366 7965143 6497011 14462154 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 36553435 := assemble f 16384 1365 1366 17749 2731 22091281 14462154 36553435 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1445822 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1203964 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2649786 := assemble f 19115 170 171 19285 341 1445822 1203964 2649786 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 864029 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 906179 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 1770208 := assemble f 19456 170 171 19626 341 864029 906179 1770208 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4419994 := assemble f 19115 341 341 19456 682 2649786 1770208 4419994 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 881028 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 860719 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1741747 := assemble f 19797 170 171 19967 341 881028 860719 1741747 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 731957 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 785320 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1517277 := assemble f 20138 171 171 20309 342 731957 785320 1517277 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3259024 := assemble f 19797 341 342 20138 683 1741747 1517277 3259024 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 7679018 := assemble f 19115 682 683 19797 1365 4419994 3259024 7679018 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 620309 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 580320 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1200629 := assemble f 20480 170 171 20650 341 620309 580320 1200629 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 359949 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 383801 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 743750 := assemble f 20821 171 171 20992 342 359949 383801 743750 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 1944379 := assemble f 20480 341 342 20821 683 1200629 743750 1944379 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 316573 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 167203 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 483776 := assemble f 21163 170 171 21333 341 316573 167203 483776 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 114930 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 34697 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 149627 := assemble f 21504 171 171 21675 342 114930 34697 149627 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 633403 := assemble f 21163 341 342 21504 683 483776 149627 633403 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2577782 := assemble f 20480 683 683 21163 1366 1944379 633403 2577782 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 10256800 := assemble f 19115 1365 1366 20480 2731 7679018 2577782 10256800 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 46810235 := assemble f 16384 2731 2731 19115 5462 36553435 10256800 46810235 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 246236772 := assemble f 10923 5461 5462 16384 10923 199426537 46810235 246236772 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 20753691665 := assemble f 0 10923 10923 10923 21846 20507454893 246236772 20753691665 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false true false true) 0 length = 20753691665 := part_0_21846
+
+end ChebThreeTable5
+
+namespace ChebThreeTable6
+
+open ChebThree
+
+private def f := score false false true true
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 11015444578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1343982726 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 12359427304 := assemble f 0 170 171 170 341 11015444578 1343982726 12359427304 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 695710633 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 537876829 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1233587462 := assemble f 341 170 171 511 341 695710633 537876829 1233587462 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 13593014766 := assemble f 0 341 341 341 682 12359427304 1233587462 13593014766 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 408185608 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 252488265 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 660673873 := assemble f 682 170 171 852 341 408185608 252488265 660673873 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 258940898 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 211726871 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 470667769 := assemble f 1023 171 171 1194 342 258940898 211726871 470667769 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1131341642 := assemble f 682 341 342 1023 683 660673873 470667769 1131341642 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 14724356408 := assemble f 0 682 683 682 1365 13593014766 1131341642 14724356408 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 198622898 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 167224617 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 365847515 := assemble f 1365 170 171 1535 341 198622898 167224617 365847515 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 138163395 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 135207512 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 273370907 := assemble f 1706 170 171 1876 341 138163395 135207512 273370907 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 639218422 := assemble f 1365 341 341 1706 682 365847515 273370907 639218422 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 111496398 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 100006170 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 211502568 := assemble f 2047 170 171 2217 341 111496398 100006170 211502568 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 94373358 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 89631398 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 184004756 := assemble f 2388 171 171 2559 342 94373358 89631398 184004756 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 395507324 := assemble f 2047 341 342 2388 683 211502568 184004756 395507324 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 1034725746 := assemble f 1365 682 683 2047 1365 639218422 395507324 1034725746 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 15759082154 := assemble f 0 1365 1365 1365 2730 14724356408 1034725746 15759082154 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 83434455 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 74378331 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 157812786 := assemble f 2730 170 171 2900 341 83434455 74378331 157812786 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 77679802 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 59907820 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 137587622 := assemble f 3071 170 171 3241 341 77679802 59907820 137587622 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 295400408 := assemble f 2730 341 341 3071 682 157812786 137587622 295400408 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 63255487 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 54605956 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 117861443 := assemble f 3412 170 171 3582 341 63255487 54605956 117861443 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 47948330 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 59442990 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 107391320 := assemble f 3753 171 171 3924 342 47948330 59442990 107391320 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 225252763 := assemble f 3412 341 342 3753 683 117861443 107391320 225252763 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 520653171 := assemble f 2730 682 683 3412 1365 295400408 225252763 520653171 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 48793785 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 52683641 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 101477426 := assemble f 4095 170 171 4265 341 48793785 52683641 101477426 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 47223537 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 45969393 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 93192930 := assemble f 4436 171 171 4607 342 47223537 45969393 93192930 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 194670356 := assemble f 4095 341 342 4436 683 101477426 93192930 194670356 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 43913689 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 37608812 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 81522501 := assemble f 4778 170 171 4948 341 43913689 37608812 81522501 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 30996200 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 36989103 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 67985303 := assemble f 5119 171 171 5290 342 30996200 36989103 67985303 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 149507804 := assemble f 4778 341 342 5119 683 81522501 67985303 149507804 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 344178160 := assemble f 4095 683 683 4778 1366 194670356 149507804 344178160 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 864831331 := assemble f 2730 1365 1366 4095 2731 520653171 344178160 864831331 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 16623913485 := assemble f 0 2730 2731 2730 5461 15759082154 864831331 16623913485 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 36178425 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 25175012 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 61353437 := assemble f 5461 170 171 5631 341 36178425 25175012 61353437 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 34066452 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 30739966 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 64806418 := assemble f 5802 170 171 5972 341 34066452 30739966 64806418 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 126159855 := assemble f 5461 341 341 5802 682 61353437 64806418 126159855 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 27607900 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 23392800 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 51000700 := assemble f 6143 170 171 6313 341 27607900 23392800 51000700 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 24959424 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 25862354 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 50821778 := assemble f 6484 171 171 6655 342 24959424 25862354 50821778 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 101822478 := assemble f 6143 341 342 6484 683 51000700 50821778 101822478 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 227982333 := assemble f 5461 682 683 6143 1365 126159855 101822478 227982333 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 24323527 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 20748580 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 45072107 := assemble f 6826 170 171 6996 341 24323527 20748580 45072107 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 24831808 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 22921065 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 47752873 := assemble f 7167 171 171 7338 342 24831808 22921065 47752873 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 92824980 := assemble f 6826 341 342 7167 683 45072107 47752873 92824980 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 20646610 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 21882927 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 42529537 := assemble f 7509 170 171 7679 341 20646610 21882927 42529537 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 20218401 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 18220992 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 38439393 := assemble f 7850 171 171 8021 342 20218401 18220992 38439393 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 80968930 := assemble f 7509 341 342 7850 683 42529537 38439393 80968930 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 173793910 := assemble f 6826 683 683 7509 1366 92824980 80968930 173793910 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 401776243 := assemble f 5461 1365 1366 6826 2731 227982333 173793910 401776243 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 19318012 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 19944696 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 39262708 := assemble f 8192 170 171 8362 341 19318012 19944696 39262708 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 14888734 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 15559538 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 30448272 := assemble f 8533 170 171 8703 341 14888734 15559538 30448272 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 69710980 := assemble f 8192 341 341 8533 682 39262708 30448272 69710980 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 15478141 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 13152605 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 28630746 := assemble f 8874 170 171 9044 341 15478141 13152605 28630746 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 14848473 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 12658695 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 27507168 := assemble f 9215 171 171 9386 342 14848473 12658695 27507168 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 56137914 := assemble f 8874 341 342 9215 683 28630746 27507168 56137914 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 125848894 := assemble f 8192 682 683 8874 1365 69710980 56137914 125848894 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 14277853 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 13173597 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 27451450 := assemble f 9557 170 171 9727 341 14277853 13173597 27451450 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 11841234 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 11775302 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 23616536 := assemble f 9898 171 171 10069 342 11841234 11775302 23616536 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 51067986 := assemble f 9557 341 342 9898 683 27451450 23616536 51067986 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 12579074 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 11907898 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 24486972 := assemble f 10240 170 171 10410 341 12579074 11907898 24486972 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 10710433 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 12000109 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 22710542 := assemble f 10581 171 171 10752 342 10710433 12000109 22710542 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 47197514 := assemble f 10240 341 342 10581 683 24486972 22710542 47197514 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 98265500 := assemble f 9557 683 683 10240 1366 51067986 47197514 98265500 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 224114394 := assemble f 8192 1365 1366 9557 2731 125848894 98265500 224114394 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 625890637 := assemble f 5461 2731 2731 8192 5462 401776243 224114394 625890637 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 17249804122 := assemble f 0 5461 5462 5461 10923 16623913485 625890637 17249804122 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 10833469 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 7772341 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 18605810 := assemble f 10923 170 171 11093 341 10833469 7772341 18605810 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 12859387 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 6808829 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 19668216 := assemble f 11264 170 171 11434 341 12859387 6808829 19668216 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 38274026 := assemble f 10923 341 341 11264 682 18605810 19668216 38274026 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 12071136 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 9041059 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 21112195 := assemble f 11605 170 171 11775 341 12071136 9041059 21112195 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8781129 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 8707469 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 17488598 := assemble f 11946 171 171 12117 342 8781129 8707469 17488598 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 38600793 := assemble f 11605 341 342 11946 683 21112195 17488598 38600793 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 76874819 := assemble f 10923 682 683 11605 1365 38274026 38600793 76874819 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 8632664 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 7384279 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 16016943 := assemble f 12288 170 171 12458 341 8632664 7384279 16016943 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 8109600 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 8015463 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 16125063 := assemble f 12629 170 171 12799 341 8109600 8015463 16125063 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 32142006 := assemble f 12288 341 341 12629 682 16016943 16125063 32142006 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 7061870 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 6145542 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 13207412 := assemble f 12970 170 171 13140 341 7061870 6145542 13207412 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 6447292 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 6066138 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 12513430 := assemble f 13311 171 171 13482 342 6447292 6066138 12513430 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 25720842 := assemble f 12970 341 342 13311 683 13207412 12513430 25720842 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 57862848 := assemble f 12288 682 683 12970 1365 32142006 25720842 57862848 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 134737667 := assemble f 10923 1365 1365 12288 2730 76874819 57862848 134737667 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6338879 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6287164 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 12626043 := assemble f 13653 170 171 13823 341 6338879 6287164 12626043 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 5634249 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5725317 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 11359566 := assemble f 13994 170 171 14164 341 5634249 5725317 11359566 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 23985609 := assemble f 13653 341 341 13994 682 12626043 11359566 23985609 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 5140912 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4559493 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 9700405 := assemble f 14335 170 171 14505 341 5140912 4559493 9700405 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5415806 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 5951808 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 11367614 := assemble f 14676 171 171 14847 342 5415806 5951808 11367614 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 21068019 := assemble f 14335 341 342 14676 683 9700405 11367614 21068019 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 45053628 := assemble f 13653 682 683 14335 1365 23985609 21068019 45053628 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 3844961 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 4286378 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 8131339 := assemble f 15018 170 171 15188 341 3844961 4286378 8131339 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 4782979 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 4185091 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 8968070 := assemble f 15359 171 171 15530 342 4782979 4185091 8968070 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 17099409 := assemble f 15018 341 342 15359 683 8131339 8968070 17099409 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 4321839 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3775015 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 8096854 := assemble f 15701 170 171 15871 341 4321839 3775015 8096854 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 4097320 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3657525 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7754845 := assemble f 16042 171 171 16213 342 4097320 3657525 7754845 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 15851699 := assemble f 15701 341 342 16042 683 8096854 7754845 15851699 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 32951108 := assemble f 15018 683 683 15701 1366 17099409 15851699 32951108 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 78004736 := assemble f 13653 1365 1366 15018 2731 45053628 32951108 78004736 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 212742403 := assemble f 10923 2730 2731 13653 5461 134737667 78004736 212742403 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3759292 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3451673 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 7210965 := assemble f 16384 170 171 16554 341 3759292 3451673 7210965 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 3217715 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 2856033 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 6073748 := assemble f 16725 170 171 16895 341 3217715 2856033 6073748 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 13284713 := assemble f 16384 341 341 16725 682 7210965 6073748 13284713 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2586225 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2879392 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 5465617 := assemble f 17066 170 171 17236 341 2586225 2879392 5465617 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2743925 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2362132 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 5106057 := assemble f 17407 171 171 17578 342 2743925 2362132 5106057 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 10571674 := assemble f 17066 341 342 17407 683 5465617 5106057 10571674 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 23856387 := assemble f 16384 682 683 17066 1365 13284713 10571674 23856387 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2303629 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2286329 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4589958 := assemble f 17749 170 171 17919 341 2303629 2286329 4589958 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 2008959 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1903881 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 3912840 := assemble f 18090 171 171 18261 342 2008959 1903881 3912840 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 8502798 := assemble f 17749 341 342 18090 683 4589958 3912840 8502798 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1705504 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1721534 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3427038 := assemble f 18432 170 171 18602 341 1705504 1721534 3427038 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1706209 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1781834 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3488043 := assemble f 18773 171 171 18944 342 1706209 1781834 3488043 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 6915081 := assemble f 18432 341 342 18773 683 3427038 3488043 6915081 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 15417879 := assemble f 17749 683 683 18432 1366 8502798 6915081 15417879 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 39274266 := assemble f 16384 1365 1366 17749 2731 23856387 15417879 39274266 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1518974 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1306265 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2825239 := assemble f 19115 170 171 19285 341 1518974 1306265 2825239 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 1017699 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 991381 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 2009080 := assemble f 19456 170 171 19626 341 1017699 991381 2009080 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4834319 := assemble f 19115 341 341 19456 682 2825239 2009080 4834319 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 959268 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 978790 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1938058 := assemble f 19797 170 171 19967 341 959268 978790 1938058 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 795664 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 821927 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1617591 := assemble f 20138 171 171 20309 342 795664 821927 1617591 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3555649 := assemble f 19797 341 342 20138 683 1938058 1617591 3555649 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 8389968 := assemble f 19115 682 683 19797 1365 4834319 3555649 8389968 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 655238 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 594677 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1249915 := assemble f 20480 170 171 20650 341 655238 594677 1249915 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 369440 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 402697 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 772137 := assemble f 20821 171 171 20992 342 369440 402697 772137 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 2022052 := assemble f 20480 341 342 20821 683 1249915 772137 2022052 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 338721 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 194322 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 533043 := assemble f 21163 170 171 21333 341 338721 194322 533043 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 118815 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 38614 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 157429 := assemble f 21504 171 171 21675 342 118815 38614 157429 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 690472 := assemble f 21163 341 342 21504 683 533043 157429 690472 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2712524 := assemble f 20480 683 683 21163 1366 2022052 690472 2712524 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 11102492 := assemble f 19115 1365 1366 20480 2731 8389968 2712524 11102492 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 50376758 := assemble f 16384 2731 2731 19115 5462 39274266 11102492 50376758 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 263119161 := assemble f 10923 5461 5462 16384 10923 212742403 50376758 263119161 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 17512923283 := assemble f 0 10923 10923 10923 21846 17249804122 263119161 17512923283 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false false true true) 0 length = 17512923283 := part_0_21846
+
+end ChebThreeTable6
+
+namespace ChebThreeTable7
+
+open ChebThree
+
+private def f := score false true true true
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 15569943829 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1157472222 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 16727416051 := assemble f 0 170 171 170 341 15569943829 1157472222 16727416051 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 643789988 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 508551822 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1152341810 := assemble f 341 170 171 511 341 643789988 508551822 1152341810 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 17879757861 := assemble f 0 341 341 341 682 16727416051 1152341810 17879757861 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 379151503 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 222398663 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 601550166 := assemble f 682 170 171 852 341 379151503 222398663 601550166 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 239693410 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 195018179 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 434711589 := assemble f 1023 171 171 1194 342 239693410 195018179 434711589 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1036261755 := assemble f 682 341 342 1023 683 601550166 434711589 1036261755 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 18916019616 := assemble f 0 682 683 682 1365 17879757861 1036261755 18916019616 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 180066111 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 150891142 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 330957253 := assemble f 1365 170 171 1535 341 180066111 150891142 330957253 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 129146612 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 124709569 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 253856181 := assemble f 1706 170 171 1876 341 129146612 124709569 253856181 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 584813434 := assemble f 1365 341 341 1706 682 330957253 253856181 584813434 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 106637416 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 91102864 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 197740280 := assemble f 2047 170 171 2217 341 106637416 91102864 197740280 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 92243512 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 83814057 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 176057569 := assemble f 2388 171 171 2559 342 92243512 83814057 176057569 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 373797849 := assemble f 2047 341 342 2388 683 197740280 176057569 373797849 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 958611283 := assemble f 1365 682 683 2047 1365 584813434 373797849 958611283 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 19874630899 := assemble f 0 1365 1365 1365 2730 18916019616 958611283 19874630899 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 74553222 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 64490602 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 139043824 := assemble f 2730 170 171 2900 341 74553222 64490602 139043824 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 71471659 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 55560289 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 127031948 := assemble f 3071 170 171 3241 341 71471659 55560289 127031948 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 266075772 := assemble f 2730 341 341 3071 682 139043824 127031948 266075772 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 60506154 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 48164006 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 108670160 := assemble f 3412 170 171 3582 341 60506154 48164006 108670160 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 47948330 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 53619152 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 101567482 := assemble f 3753 171 171 3924 342 47948330 53619152 101567482 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 210237642 := assemble f 3412 341 342 3753 683 108670160 101567482 210237642 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 476313414 := assemble f 2730 682 683 3412 1365 266075772 210237642 476313414 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 44317056 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 48403162 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 92720218 := assemble f 4095 170 171 4265 341 44317056 48403162 92720218 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 43206676 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 44050655 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 87257331 := assemble f 4436 171 171 4607 342 43206676 44050655 87257331 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 179977549 := assemble f 4095 341 342 4436 683 92720218 87257331 179977549 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 40252632 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 34099793 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 74352425 := assemble f 4778 170 171 4948 341 40252632 34099793 74352425 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 29337828 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 35391260 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 64729088 := assemble f 5119 171 171 5290 342 29337828 35391260 64729088 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 139081513 := assemble f 4778 341 342 5119 683 74352425 64729088 139081513 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 319059062 := assemble f 4095 683 683 4778 1366 179977549 139081513 319059062 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 795372476 := assemble f 2730 1365 1366 4095 2731 476313414 319059062 795372476 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 20670003375 := assemble f 0 2730 2731 2730 5461 19874630899 795372476 20670003375 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 33094383 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 23690803 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 56785186 := assemble f 5461 170 171 5631 341 33094383 23690803 56785186 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 29828002 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 28681150 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 58509152 := assemble f 5802 170 171 5972 341 29828002 28681150 58509152 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 115294338 := assemble f 5461 341 341 5802 682 56785186 58509152 115294338 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 26956427 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 22135983 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 49092410 := assemble f 6143 170 171 6313 341 26956427 22135983 49092410 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 23743091 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 22922257 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 46665348 := assemble f 6484 171 171 6655 342 23743091 22922257 46665348 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 95757758 := assemble f 6143 341 342 6484 683 49092410 46665348 95757758 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 211052096 := assemble f 5461 682 683 6143 1365 115294338 95757758 211052096 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 22048359 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 18570821 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 40619180 := assemble f 6826 170 171 6996 341 22048359 18570821 40619180 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 22720428 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 20877795 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 43598223 := assemble f 7167 171 171 7338 342 22720428 20877795 43598223 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 84217403 := assemble f 6826 341 342 7167 683 40619180 43598223 84217403 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 19182298 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 19971978 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 39154276 := assemble f 7509 170 171 7679 341 19182298 19971978 39154276 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 19291635 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 16883301 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 36174936 := assemble f 7850 171 171 8021 342 19291635 16883301 36174936 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 75329212 := assemble f 7509 341 342 7850 683 39154276 36174936 75329212 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 159546615 := assemble f 6826 683 683 7509 1366 84217403 75329212 159546615 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 370598711 := assemble f 5461 1365 1366 6826 2731 211052096 159546615 370598711 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 16742578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 17861407 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 34603985 := assemble f 8192 170 171 8362 341 16742578 17861407 34603985 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 13274160 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 14781728 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 28055888 := assemble f 8533 170 171 8703 341 13274160 14781728 28055888 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 62659873 := assemble f 8192 341 341 8533 682 34603985 28055888 62659873 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 14349723 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 12062281 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 26412004 := assemble f 8874 170 171 9044 341 14349723 12062281 26412004 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 13436605 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 11285696 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 24722301 := assemble f 9215 171 171 9386 342 13436605 11285696 24722301 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 51134305 := assemble f 8874 341 342 9215 683 26412004 24722301 51134305 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 113794178 := assemble f 8192 682 683 8874 1365 62659873 51134305 113794178 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 12613561 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 12536601 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 25150162 := assemble f 9557 170 171 9727 341 12613561 12536601 25150162 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 11213339 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 11469896 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 22683235 := assemble f 9898 171 171 10069 342 11213339 11469896 22683235 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 47833397 := assemble f 9557 341 342 9898 683 25150162 22683235 47833397 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 11410232 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 11057025 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 22467257 := assemble f 10240 170 171 10410 341 11410232 11057025 22467257 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 9886189 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 11459926 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 21346115 := assemble f 10581 171 171 10752 342 9886189 11459926 21346115 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 43813372 := assemble f 10240 341 342 10581 683 22467257 21346115 43813372 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 91646769 := assemble f 9557 683 683 10240 1366 47833397 43813372 91646769 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 205440947 := assemble f 8192 1365 1366 9557 2731 113794178 91646769 205440947 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 576039658 := assemble f 5461 2731 2731 8192 5462 370598711 205440947 576039658 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 21246043033 := assemble f 0 5461 5462 5461 10923 20670003375 576039658 21246043033 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 9541783 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 7271779 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 16813562 := assemble f 10923 170 171 11093 341 9541783 7271779 16813562 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 11641181 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 6110094 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 17751275 := assemble f 11264 170 171 11434 341 11641181 6110094 17751275 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 34564837 := assemble f 10923 341 341 11264 682 16813562 17751275 34564837 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 11157299 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 8157905 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 19315204 := assemble f 11605 170 171 11775 341 11157299 8157905 19315204 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 8138095 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 7879312 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 16017407 := assemble f 11946 171 171 12117 342 8138095 7879312 16017407 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 35332611 := assemble f 11605 341 342 11946 683 19315204 16017407 35332611 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 69897448 := assemble f 10923 682 683 11605 1365 34564837 35332611 69897448 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 7832604 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 6605289 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 14437893 := assemble f 12288 170 171 12458 341 7832604 6605289 14437893 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 7543578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 7104408 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 14647986 := assemble f 12629 170 171 12799 341 7543578 7104408 14647986 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 29085879 := assemble f 12288 341 341 12629 682 14437893 14647986 29085879 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 6535725 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 5631437 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 12167162 := assemble f 12970 170 171 13140 341 6535725 5631437 12167162 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 5619495 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 5744636 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 11364131 := assemble f 13311 171 171 13482 342 5619495 5744636 11364131 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 23531293 := assemble f 12970 341 342 13311 683 12167162 11364131 23531293 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 52617172 := assemble f 12288 682 683 12970 1365 29085879 23531293 52617172 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 122514620 := assemble f 10923 1365 1365 12288 2730 69897448 52617172 122514620 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 5719481 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6138829 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 11858310 := assemble f 13653 170 171 13823 341 5719481 6138829 11858310 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 4911854 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 5308699 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 10220553 := assemble f 13994 170 171 14164 341 4911854 5308699 10220553 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 22078863 := assemble f 13653 341 341 13994 682 11858310 10220553 22078863 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 4597980 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4171738 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 8769718 := assemble f 14335 170 171 14505 341 4597980 4171738 8769718 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5039750 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 5343845 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 10383595 := assemble f 14676 171 171 14847 342 5039750 5343845 10383595 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 19153313 := assemble f 14335 341 342 14676 683 8769718 10383595 19153313 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 41232176 := assemble f 13653 682 683 14335 1365 22078863 19153313 41232176 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 3260765 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 3835220 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 7095985 := assemble f 15018 170 171 15188 341 3260765 3835220 7095985 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 4564820 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 3765172 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 8329992 := assemble f 15359 171 171 15530 342 4564820 3765172 8329992 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 15425977 := assemble f 15018 341 342 15359 683 7095985 8329992 15425977 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 3917068 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3388292 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 7305360 := assemble f 15701 170 171 15871 341 3917068 3388292 7305360 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 3908899 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3210908 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7119807 := assemble f 16042 171 171 16213 342 3908899 3210908 7119807 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 14425167 := assemble f 15701 341 342 16042 683 7305360 7119807 14425167 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 29851144 := assemble f 15018 683 683 15701 1366 15425977 14425167 29851144 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 71083320 := assemble f 13653 1365 1366 15018 2731 41232176 29851144 71083320 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 193597940 := assemble f 10923 2730 2731 13653 5461 122514620 71083320 193597940 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3419783 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3122736 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 6542519 := assemble f 16384 170 171 16554 341 3419783 3122736 6542519 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 2825454 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 2629404 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 5454858 := assemble f 16725 170 171 16895 341 2825454 2629404 5454858 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 11997377 := assemble f 16384 341 341 16725 682 6542519 5454858 11997377 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 2371109 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2536984 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 4908093 := assemble f 17066 170 171 17236 341 2371109 2536984 4908093 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 2546945 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2174574 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 4721519 := assemble f 17407 171 171 17578 342 2546945 2174574 4721519 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 9629612 := assemble f 17066 341 342 17407 683 4908093 4721519 9629612 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 21626989 := assemble f 16384 682 683 17066 1365 11997377 9629612 21626989 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2068764 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2062355 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4131119 := assemble f 17749 170 171 17919 341 2068764 2062355 4131119 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 1849063 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1652673 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 3501736 := assemble f 18090 171 171 18261 342 1849063 1652673 3501736 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 7632855 := assemble f 17749 341 342 18090 683 4131119 3501736 7632855 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1610725 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1546176 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3156901 := assemble f 18432 170 171 18602 341 1610725 1546176 3156901 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1579448 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1586587 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3166035 := assemble f 18773 171 171 18944 342 1579448 1586587 3166035 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 6322936 := assemble f 18432 341 342 18773 683 3156901 3166035 6322936 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 13955791 := assemble f 17749 683 683 18432 1366 7632855 6322936 13955791 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 35582780 := assemble f 16384 1365 1366 17749 2731 21626989 13955791 35582780 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1445822 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1171393 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2617215 := assemble f 19115 170 171 19285 341 1445822 1171393 2617215 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 832018 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 906179 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 1738197 := assemble f 19456 170 171 19626 341 832018 906179 1738197 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 4355412 := assemble f 19115 341 341 19456 682 2617215 1738197 4355412 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 856110 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 860719 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 1716829 := assemble f 19797 170 171 19967 341 856110 860719 1716829 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 731957 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 765629 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1497586 := assemble f 20138 171 171 20309 342 731957 765629 1497586 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3214415 := assemble f 19797 341 342 20138 683 1716829 1497586 3214415 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 7569827 := assemble f 19115 682 683 19797 1365 4355412 3214415 7569827 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 571372 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 580320 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1151692 := assemble f 20480 170 171 20650 341 571372 580320 1151692 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 347751 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 364702 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 712453 := assemble f 20821 171 171 20992 342 347751 364702 712453 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 1864145 := assemble f 20480 341 342 20821 683 1151692 712453 1864145 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 308211 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 167203 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 475414 := assemble f 21163 170 171 21333 341 308211 167203 475414 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 112578 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 34697 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 147275 := assemble f 21504 171 171 21675 342 112578 34697 147275 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 622689 := assemble f 21163 341 342 21504 683 475414 147275 622689 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2486834 := assemble f 20480 683 683 21163 1366 1864145 622689 2486834 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 10056661 := assemble f 19115 1365 1366 20480 2731 7569827 2486834 10056661 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 45639441 := assemble f 16384 2731 2731 19115 5462 35582780 10056661 45639441 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 239237381 := assemble f 10923 5461 5462 16384 10923 193597940 45639441 239237381 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 21485280414 := assemble f 0 10923 10923 10923 21846 21246043033 239237381 21485280414 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score false true true true) 0 length = 21485280414 := part_0_21846
+
+end ChebThreeTable7
+
+namespace ChebThreeTable8
+
+open ChebThree
+
+private def f := score true false false false
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_0_170 : block f 0 170 = 22118983106 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_170_171 : block f 170 171 = 1468211793 := by decide +kernel
+
+private theorem part_0_341 : block f 0 341 = 23587194899 := assemble f 0 170 171 170 341 22118983106 1468211793 23587194899 (by decide) (by decide) (by decide) part_0_170 part_170_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_341_170 : block f 341 170 = 768399689 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_511_171 : block f 511 171 = 553886191 := by decide +kernel
+
+private theorem part_341_341 : block f 341 341 = 1322285880 := assemble f 341 170 171 511 341 768399689 553886191 1322285880 (by decide) (by decide) (by decide) part_341_170 part_511_171
+
+private theorem part_0_682 : block f 0 682 = 24909480779 := assemble f 0 341 341 341 682 23587194899 1322285880 24909480779 (by decide) (by decide) (by decide) part_0_341 part_341_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_682_170 : block f 682 170 = 408324909 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_852_171 : block f 852 171 = 327740586 := by decide +kernel
+
+private theorem part_682_341 : block f 682 341 = 736065495 := assemble f 682 170 171 852 341 408324909 327740586 736065495 (by decide) (by decide) (by decide) part_682_170 part_852_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1023_171 : block f 1023 171 = 250602620 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1194_171 : block f 1194 171 = 232967327 := by decide +kernel
+
+private theorem part_1023_342 : block f 1023 342 = 483569947 := assemble f 1023 171 171 1194 342 250602620 232967327 483569947 (by decide) (by decide) (by decide) part_1023_171 part_1194_171
+
+private theorem part_682_683 : block f 682 683 = 1219635442 := assemble f 682 341 342 1023 683 736065495 483569947 1219635442 (by decide) (by decide) (by decide) part_682_341 part_1023_342
+
+private theorem part_0_1365 : block f 0 1365 = 26129116221 := assemble f 0 682 683 682 1365 24909480779 1219635442 26129116221 (by decide) (by decide) (by decide) part_0_682 part_682_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1365_170 : block f 1365 170 = 188825739 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1535_171 : block f 1535 171 = 150864804 := by decide +kernel
+
+private theorem part_1365_341 : block f 1365 341 = 339690543 := assemble f 1365 170 171 1535 341 188825739 150864804 339690543 (by decide) (by decide) (by decide) part_1365_170 part_1535_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1706_170 : block f 1706 170 = 161803161 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_1876_171 : block f 1876 171 = 141280346 := by decide +kernel
+
+private theorem part_1706_341 : block f 1706 341 = 303083507 := assemble f 1706 170 171 1876 341 161803161 141280346 303083507 (by decide) (by decide) (by decide) part_1706_170 part_1876_171
+
+private theorem part_1365_682 : block f 1365 682 = 642774050 := assemble f 1365 341 341 1706 682 339690543 303083507 642774050 (by decide) (by decide) (by decide) part_1365_341 part_1706_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2047_170 : block f 2047 170 = 104290450 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2217_171 : block f 2217 171 = 126810351 := by decide +kernel
+
+private theorem part_2047_341 : block f 2047 341 = 231100801 := assemble f 2047 170 171 2217 341 104290450 126810351 231100801 (by decide) (by decide) (by decide) part_2047_170 part_2217_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2388_171 : block f 2388 171 = 90458172 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2559_171 : block f 2559 171 = 95323201 := by decide +kernel
+
+private theorem part_2388_342 : block f 2388 342 = 185781373 := assemble f 2388 171 171 2559 342 90458172 95323201 185781373 (by decide) (by decide) (by decide) part_2388_171 part_2559_171
+
+private theorem part_2047_683 : block f 2047 683 = 416882174 := assemble f 2047 341 342 2388 683 231100801 185781373 416882174 (by decide) (by decide) (by decide) part_2047_341 part_2388_342
+
+private theorem part_1365_1365 : block f 1365 1365 = 1059656224 := assemble f 1365 682 683 2047 1365 642774050 416882174 1059656224 (by decide) (by decide) (by decide) part_1365_682 part_2047_683
+
+private theorem part_0_2730 : block f 0 2730 = 27188772445 := assemble f 0 1365 1365 1365 2730 26129116221 1059656224 27188772445 (by decide) (by decide) (by decide) part_0_1365 part_1365_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2730_170 : block f 2730 170 = 95760413 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_2900_171 : block f 2900 171 = 86151013 := by decide +kernel
+
+private theorem part_2730_341 : block f 2730 341 = 181911426 := assemble f 2730 170 171 2900 341 95760413 86151013 181911426 (by decide) (by decide) (by decide) part_2730_170 part_2900_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3071_170 : block f 3071 170 = 71256666 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3241_171 : block f 3241 171 = 70161339 := by decide +kernel
+
+private theorem part_3071_341 : block f 3071 341 = 141418005 := assemble f 3071 170 171 3241 341 71256666 70161339 141418005 (by decide) (by decide) (by decide) part_3071_170 part_3241_171
+
+private theorem part_2730_682 : block f 2730 682 = 323329431 := assemble f 2730 341 341 3071 682 181911426 141418005 323329431 (by decide) (by decide) (by decide) part_2730_341 part_3071_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3412_170 : block f 3412 170 = 64596889 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3582_171 : block f 3582 171 = 63552291 := by decide +kernel
+
+private theorem part_3412_341 : block f 3412 341 = 128149180 := assemble f 3412 170 171 3582 341 64596889 63552291 128149180 (by decide) (by decide) (by decide) part_3412_170 part_3582_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3753_171 : block f 3753 171 = 51601470 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_3924_171 : block f 3924 171 = 59522794 := by decide +kernel
+
+private theorem part_3753_342 : block f 3753 342 = 111124264 := assemble f 3753 171 171 3924 342 51601470 59522794 111124264 (by decide) (by decide) (by decide) part_3753_171 part_3924_171
+
+private theorem part_3412_683 : block f 3412 683 = 239273444 := assemble f 3412 341 342 3753 683 128149180 111124264 239273444 (by decide) (by decide) (by decide) part_3412_341 part_3753_342
+
+private theorem part_2730_1365 : block f 2730 1365 = 562602875 := assemble f 2730 682 683 3412 1365 323329431 239273444 562602875 (by decide) (by decide) (by decide) part_2730_682 part_3412_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4095_170 : block f 4095 170 = 54399978 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4265_171 : block f 4265 171 = 52840722 := by decide +kernel
+
+private theorem part_4095_341 : block f 4095 341 = 107240700 := assemble f 4095 170 171 4265 341 54399978 52840722 107240700 (by decide) (by decide) (by decide) part_4095_170 part_4265_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4436_171 : block f 4436 171 = 44215756 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4607_171 : block f 4607 171 = 48805006 := by decide +kernel
+
+private theorem part_4436_342 : block f 4436 342 = 93020762 := assemble f 4436 171 171 4607 342 44215756 48805006 93020762 (by decide) (by decide) (by decide) part_4436_171 part_4607_171
+
+private theorem part_4095_683 : block f 4095 683 = 200261462 := assemble f 4095 341 342 4436 683 107240700 93020762 200261462 (by decide) (by decide) (by decide) part_4095_341 part_4436_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4778_170 : block f 4778 170 = 43912868 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_4948_171 : block f 4948 171 = 38510730 := by decide +kernel
+
+private theorem part_4778_341 : block f 4778 341 = 82423598 := assemble f 4778 170 171 4948 341 43912868 38510730 82423598 (by decide) (by decide) (by decide) part_4778_170 part_4948_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5119_171 : block f 5119 171 = 40285987 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5290_171 : block f 5290 171 = 36983159 := by decide +kernel
+
+private theorem part_5119_342 : block f 5119 342 = 77269146 := assemble f 5119 171 171 5290 342 40285987 36983159 77269146 (by decide) (by decide) (by decide) part_5119_171 part_5290_171
+
+private theorem part_4778_683 : block f 4778 683 = 159692744 := assemble f 4778 341 342 5119 683 82423598 77269146 159692744 (by decide) (by decide) (by decide) part_4778_341 part_5119_342
+
+private theorem part_4095_1366 : block f 4095 1366 = 359954206 := assemble f 4095 683 683 4778 1366 200261462 159692744 359954206 (by decide) (by decide) (by decide) part_4095_683 part_4778_683
+
+private theorem part_2730_2731 : block f 2730 2731 = 922557081 := assemble f 2730 1365 1366 4095 2731 562602875 359954206 922557081 (by decide) (by decide) (by decide) part_2730_1365 part_4095_1366
+
+private theorem part_0_5461 : block f 0 5461 = 28111329526 := assemble f 0 2730 2731 2730 5461 27188772445 922557081 28111329526 (by decide) (by decide) (by decide) part_0_2730 part_2730_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5461_170 : block f 5461 170 = 37710651 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5631_171 : block f 5631 171 = 38476459 := by decide +kernel
+
+private theorem part_5461_341 : block f 5461 341 = 76187110 := assemble f 5461 170 171 5631 341 37710651 38476459 76187110 (by decide) (by decide) (by decide) part_5461_170 part_5631_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5802_170 : block f 5802 170 = 27717765 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_5972_171 : block f 5972 171 = 29384362 := by decide +kernel
+
+private theorem part_5802_341 : block f 5802 341 = 57102127 := assemble f 5802 170 171 5972 341 27717765 29384362 57102127 (by decide) (by decide) (by decide) part_5802_170 part_5972_171
+
+private theorem part_5461_682 : block f 5461 682 = 133289237 := assemble f 5461 341 341 5802 682 76187110 57102127 133289237 (by decide) (by decide) (by decide) part_5461_341 part_5802_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6143_170 : block f 6143 170 = 32199529 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6313_171 : block f 6313 171 = 28436119 := by decide +kernel
+
+private theorem part_6143_341 : block f 6143 341 = 60635648 := assemble f 6143 170 171 6313 341 32199529 28436119 60635648 (by decide) (by decide) (by decide) part_6143_170 part_6313_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6484_171 : block f 6484 171 = 23750531 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6655_171 : block f 6655 171 = 26458920 := by decide +kernel
+
+private theorem part_6484_342 : block f 6484 342 = 50209451 := assemble f 6484 171 171 6655 342 23750531 26458920 50209451 (by decide) (by decide) (by decide) part_6484_171 part_6655_171
+
+private theorem part_6143_683 : block f 6143 683 = 110845099 := assemble f 6143 341 342 6484 683 60635648 50209451 110845099 (by decide) (by decide) (by decide) part_6143_341 part_6484_342
+
+private theorem part_5461_1365 : block f 5461 1365 = 244134336 := assemble f 5461 682 683 6143 1365 133289237 110845099 244134336 (by decide) (by decide) (by decide) part_5461_682 part_6143_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6826_170 : block f 6826 170 = 23218557 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_6996_171 : block f 6996 171 = 25157695 := by decide +kernel
+
+private theorem part_6826_341 : block f 6826 341 = 48376252 := assemble f 6826 170 171 6996 341 23218557 25157695 48376252 (by decide) (by decide) (by decide) part_6826_170 part_6996_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7167_171 : block f 7167 171 = 24757082 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7338_171 : block f 7338 171 = 22366992 := by decide +kernel
+
+private theorem part_7167_342 : block f 7167 342 = 47124074 := assemble f 7167 171 171 7338 342 24757082 22366992 47124074 (by decide) (by decide) (by decide) part_7167_171 part_7338_171
+
+private theorem part_6826_683 : block f 6826 683 = 95500326 := assemble f 6826 341 342 7167 683 48376252 47124074 95500326 (by decide) (by decide) (by decide) part_6826_341 part_7167_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7509_170 : block f 7509 170 = 21163525 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7679_171 : block f 7679 171 = 22331424 := by decide +kernel
+
+private theorem part_7509_341 : block f 7509 341 = 43494949 := assemble f 7509 170 171 7679 341 21163525 22331424 43494949 (by decide) (by decide) (by decide) part_7509_170 part_7679_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_7850_171 : block f 7850 171 = 18857431 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8021_171 : block f 8021 171 = 19114088 := by decide +kernel
+
+private theorem part_7850_342 : block f 7850 342 = 37971519 := assemble f 7850 171 171 8021 342 18857431 19114088 37971519 (by decide) (by decide) (by decide) part_7850_171 part_8021_171
+
+private theorem part_7509_683 : block f 7509 683 = 81466468 := assemble f 7509 341 342 7850 683 43494949 37971519 81466468 (by decide) (by decide) (by decide) part_7509_341 part_7850_342
+
+private theorem part_6826_1366 : block f 6826 1366 = 176966794 := assemble f 6826 683 683 7509 1366 95500326 81466468 176966794 (by decide) (by decide) (by decide) part_6826_683 part_7509_683
+
+private theorem part_5461_2731 : block f 5461 2731 = 421101130 := assemble f 5461 1365 1366 6826 2731 244134336 176966794 421101130 (by decide) (by decide) (by decide) part_5461_1365 part_6826_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8192_170 : block f 8192 170 = 18499950 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8362_171 : block f 8362 171 = 21618742 := by decide +kernel
+
+private theorem part_8192_341 : block f 8192 341 = 40118692 := assemble f 8192 170 171 8362 341 18499950 21618742 40118692 (by decide) (by decide) (by decide) part_8192_170 part_8362_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8533_170 : block f 8533 170 = 16082937 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8703_171 : block f 8703 171 = 19474744 := by decide +kernel
+
+private theorem part_8533_341 : block f 8533 341 = 35557681 := assemble f 8533 170 171 8703 341 16082937 19474744 35557681 (by decide) (by decide) (by decide) part_8533_170 part_8703_171
+
+private theorem part_8192_682 : block f 8192 682 = 75676373 := assemble f 8192 341 341 8533 682 40118692 35557681 75676373 (by decide) (by decide) (by decide) part_8192_341 part_8533_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_8874_170 : block f 8874 170 = 15828036 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9044_171 : block f 9044 171 = 13885191 := by decide +kernel
+
+private theorem part_8874_341 : block f 8874 341 = 29713227 := assemble f 8874 170 171 9044 341 15828036 13885191 29713227 (by decide) (by decide) (by decide) part_8874_170 part_9044_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9215_171 : block f 9215 171 = 16622683 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9386_171 : block f 9386 171 = 15076652 := by decide +kernel
+
+private theorem part_9215_342 : block f 9215 342 = 31699335 := assemble f 9215 171 171 9386 342 16622683 15076652 31699335 (by decide) (by decide) (by decide) part_9215_171 part_9386_171
+
+private theorem part_8874_683 : block f 8874 683 = 61412562 := assemble f 8874 341 342 9215 683 29713227 31699335 61412562 (by decide) (by decide) (by decide) part_8874_341 part_9215_342
+
+private theorem part_8192_1365 : block f 8192 1365 = 137088935 := assemble f 8192 682 683 8874 1365 75676373 61412562 137088935 (by decide) (by decide) (by decide) part_8192_682 part_8874_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9557_170 : block f 9557 170 = 15568011 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9727_171 : block f 9727 171 = 13507012 := by decide +kernel
+
+private theorem part_9557_341 : block f 9557 341 = 29075023 := assemble f 9557 170 171 9727 341 15568011 13507012 29075023 (by decide) (by decide) (by decide) part_9557_170 part_9727_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_9898_171 : block f 9898 171 = 14018923 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10069_171 : block f 10069 171 = 15109116 := by decide +kernel
+
+private theorem part_9898_342 : block f 9898 342 = 29128039 := assemble f 9898 171 171 10069 342 14018923 15109116 29128039 (by decide) (by decide) (by decide) part_9898_171 part_10069_171
+
+private theorem part_9557_683 : block f 9557 683 = 58203062 := assemble f 9557 341 342 9898 683 29075023 29128039 58203062 (by decide) (by decide) (by decide) part_9557_341 part_9898_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10240_170 : block f 10240 170 = 12877955 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10410_171 : block f 10410 171 = 12767955 := by decide +kernel
+
+private theorem part_10240_341 : block f 10240 341 = 25645910 := assemble f 10240 170 171 10410 341 12877955 12767955 25645910 (by decide) (by decide) (by decide) part_10240_170 part_10410_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10581_171 : block f 10581 171 = 13174579 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10752_171 : block f 10752 171 = 10387378 := by decide +kernel
+
+private theorem part_10581_342 : block f 10581 342 = 23561957 := assemble f 10581 171 171 10752 342 13174579 10387378 23561957 (by decide) (by decide) (by decide) part_10581_171 part_10752_171
+
+private theorem part_10240_683 : block f 10240 683 = 49207867 := assemble f 10240 341 342 10581 683 25645910 23561957 49207867 (by decide) (by decide) (by decide) part_10240_341 part_10581_342
+
+private theorem part_9557_1366 : block f 9557 1366 = 107410929 := assemble f 9557 683 683 10240 1366 58203062 49207867 107410929 (by decide) (by decide) (by decide) part_9557_683 part_10240_683
+
+private theorem part_8192_2731 : block f 8192 2731 = 244499864 := assemble f 8192 1365 1366 9557 2731 137088935 107410929 244499864 (by decide) (by decide) (by decide) part_8192_1365 part_9557_1366
+
+private theorem part_5461_5462 : block f 5461 5462 = 665600994 := assemble f 5461 2731 2731 8192 5462 421101130 244499864 665600994 (by decide) (by decide) (by decide) part_5461_2731 part_8192_2731
+
+private theorem part_0_10923 : block f 0 10923 = 28776930520 := assemble f 0 5461 5462 5461 10923 28111329526 665600994 28776930520 (by decide) (by decide) (by decide) part_0_5461 part_5461_5462
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_10923_170 : block f 10923 170 = 11102103 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11093_171 : block f 11093 171 = 10514560 := by decide +kernel
+
+private theorem part_10923_341 : block f 10923 341 = 21616663 := assemble f 10923 170 171 11093 341 11102103 10514560 21616663 (by decide) (by decide) (by decide) part_10923_170 part_11093_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11264_170 : block f 11264 170 = 10653061 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11434_171 : block f 11434 171 = 11058925 := by decide +kernel
+
+private theorem part_11264_341 : block f 11264 341 = 21711986 := assemble f 11264 170 171 11434 341 10653061 11058925 21711986 (by decide) (by decide) (by decide) part_11264_170 part_11434_171
+
+private theorem part_10923_682 : block f 10923 682 = 43328649 := assemble f 10923 341 341 11264 682 21616663 21711986 43328649 (by decide) (by decide) (by decide) part_10923_341 part_11264_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11605_170 : block f 11605 170 = 9342927 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11775_171 : block f 11775 171 = 9948180 := by decide +kernel
+
+private theorem part_11605_341 : block f 11605 341 = 19291107 := assemble f 11605 170 171 11775 341 9342927 9948180 19291107 (by decide) (by decide) (by decide) part_11605_170 part_11775_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_11946_171 : block f 11946 171 = 9185492 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12117_171 : block f 12117 171 = 7870578 := by decide +kernel
+
+private theorem part_11946_342 : block f 11946 342 = 17056070 := assemble f 11946 171 171 12117 342 9185492 7870578 17056070 (by decide) (by decide) (by decide) part_11946_171 part_12117_171
+
+private theorem part_11605_683 : block f 11605 683 = 36347177 := assemble f 11605 341 342 11946 683 19291107 17056070 36347177 (by decide) (by decide) (by decide) part_11605_341 part_11946_342
+
+private theorem part_10923_1365 : block f 10923 1365 = 79675826 := assemble f 10923 682 683 11605 1365 43328649 36347177 79675826 (by decide) (by decide) (by decide) part_10923_682 part_11605_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12288_170 : block f 12288 170 = 7016711 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12458_171 : block f 12458 171 = 8755982 := by decide +kernel
+
+private theorem part_12288_341 : block f 12288 341 = 15772693 := assemble f 12288 170 171 12458 341 7016711 8755982 15772693 (by decide) (by decide) (by decide) part_12288_170 part_12458_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12629_170 : block f 12629 170 = 8488615 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12799_171 : block f 12799 171 = 7833036 := by decide +kernel
+
+private theorem part_12629_341 : block f 12629 341 = 16321651 := assemble f 12629 170 171 12799 341 8488615 7833036 16321651 (by decide) (by decide) (by decide) part_12629_170 part_12799_171
+
+private theorem part_12288_682 : block f 12288 682 = 32094344 := assemble f 12288 341 341 12629 682 15772693 16321651 32094344 (by decide) (by decide) (by decide) part_12288_341 part_12629_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_12970_170 : block f 12970 170 = 7586463 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13140_171 : block f 13140 171 = 7502596 := by decide +kernel
+
+private theorem part_12970_341 : block f 12970 341 = 15089059 := assemble f 12970 170 171 13140 341 7586463 7502596 15089059 (by decide) (by decide) (by decide) part_12970_170 part_13140_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13311_171 : block f 13311 171 = 6934631 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13482_171 : block f 13482 171 = 6244452 := by decide +kernel
+
+private theorem part_13311_342 : block f 13311 342 = 13179083 := assemble f 13311 171 171 13482 342 6934631 6244452 13179083 (by decide) (by decide) (by decide) part_13311_171 part_13482_171
+
+private theorem part_12970_683 : block f 12970 683 = 28268142 := assemble f 12970 341 342 13311 683 15089059 13179083 28268142 (by decide) (by decide) (by decide) part_12970_341 part_13311_342
+
+private theorem part_12288_1365 : block f 12288 1365 = 60362486 := assemble f 12288 682 683 12970 1365 32094344 28268142 60362486 (by decide) (by decide) (by decide) part_12288_682 part_12970_683
+
+private theorem part_10923_2730 : block f 10923 2730 = 140038312 := assemble f 10923 1365 1365 12288 2730 79675826 60362486 140038312 (by decide) (by decide) (by decide) part_10923_1365 part_12288_1365
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13653_170 : block f 13653 170 = 6508398 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13823_171 : block f 13823 171 = 6879816 := by decide +kernel
+
+private theorem part_13653_341 : block f 13653 341 = 13388214 := assemble f 13653 170 171 13823 341 6508398 6879816 13388214 (by decide) (by decide) (by decide) part_13653_170 part_13823_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_13994_170 : block f 13994 170 = 6069812 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14164_171 : block f 14164 171 = 6434523 := by decide +kernel
+
+private theorem part_13994_341 : block f 13994 341 = 12504335 := assemble f 13994 170 171 14164 341 6069812 6434523 12504335 (by decide) (by decide) (by decide) part_13994_170 part_14164_171
+
+private theorem part_13653_682 : block f 13653 682 = 25892549 := assemble f 13653 341 341 13994 682 13388214 12504335 25892549 (by decide) (by decide) (by decide) part_13653_341 part_13994_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14335_170 : block f 14335 170 = 5541068 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14505_171 : block f 14505 171 = 4822113 := by decide +kernel
+
+private theorem part_14335_341 : block f 14335 341 = 10363181 := assemble f 14335 170 171 14505 341 5541068 4822113 10363181 (by decide) (by decide) (by decide) part_14335_170 part_14505_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14676_171 : block f 14676 171 = 5033812 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_14847_171 : block f 14847 171 = 4854931 := by decide +kernel
+
+private theorem part_14676_342 : block f 14676 342 = 9888743 := assemble f 14676 171 171 14847 342 5033812 4854931 9888743 (by decide) (by decide) (by decide) part_14676_171 part_14847_171
+
+private theorem part_14335_683 : block f 14335 683 = 20251924 := assemble f 14335 341 342 14676 683 10363181 9888743 20251924 (by decide) (by decide) (by decide) part_14335_341 part_14676_342
+
+private theorem part_13653_1365 : block f 13653 1365 = 46144473 := assemble f 13653 682 683 14335 1365 25892549 20251924 46144473 (by decide) (by decide) (by decide) part_13653_682 part_14335_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15018_170 : block f 15018 170 = 4913928 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15188_171 : block f 15188 171 = 4853088 := by decide +kernel
+
+private theorem part_15018_341 : block f 15018 341 = 9767016 := assemble f 15018 170 171 15188 341 4913928 4853088 9767016 (by decide) (by decide) (by decide) part_15018_170 part_15188_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15359_171 : block f 15359 171 = 5318397 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15530_171 : block f 15530 171 = 3973923 := by decide +kernel
+
+private theorem part_15359_342 : block f 15359 342 = 9292320 := assemble f 15359 171 171 15530 342 5318397 3973923 9292320 (by decide) (by decide) (by decide) part_15359_171 part_15530_171
+
+private theorem part_15018_683 : block f 15018 683 = 19059336 := assemble f 15018 341 342 15359 683 9767016 9292320 19059336 (by decide) (by decide) (by decide) part_15018_341 part_15359_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15701_170 : block f 15701 170 = 3725050 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_15871_171 : block f 15871 171 = 3771093 := by decide +kernel
+
+private theorem part_15701_341 : block f 15701 341 = 7496143 := assemble f 15701 170 171 15871 341 3725050 3771093 7496143 (by decide) (by decide) (by decide) part_15701_170 part_15871_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16042_171 : block f 16042 171 = 3995879 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16213_171 : block f 16213 171 = 3567371 := by decide +kernel
+
+private theorem part_16042_342 : block f 16042 342 = 7563250 := assemble f 16042 171 171 16213 342 3995879 3567371 7563250 (by decide) (by decide) (by decide) part_16042_171 part_16213_171
+
+private theorem part_15701_683 : block f 15701 683 = 15059393 := assemble f 15701 341 342 16042 683 7496143 7563250 15059393 (by decide) (by decide) (by decide) part_15701_341 part_16042_342
+
+private theorem part_15018_1366 : block f 15018 1366 = 34118729 := assemble f 15018 683 683 15701 1366 19059336 15059393 34118729 (by decide) (by decide) (by decide) part_15018_683 part_15701_683
+
+private theorem part_13653_2731 : block f 13653 2731 = 80263202 := assemble f 13653 1365 1366 15018 2731 46144473 34118729 80263202 (by decide) (by decide) (by decide) part_13653_1365 part_15018_1366
+
+private theorem part_10923_5461 : block f 10923 5461 = 220301514 := assemble f 10923 2730 2731 13653 5461 140038312 80263202 220301514 (by decide) (by decide) (by decide) part_10923_2730 part_13653_2731
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16384_170 : block f 16384 170 = 3596447 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16554_171 : block f 16554 171 = 3362976 := by decide +kernel
+
+private theorem part_16384_341 : block f 16384 341 = 6959423 := assemble f 16384 170 171 16554 341 3596447 3362976 6959423 (by decide) (by decide) (by decide) part_16384_170 part_16554_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16725_170 : block f 16725 170 = 2995824 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_16895_171 : block f 16895 171 = 3379683 := by decide +kernel
+
+private theorem part_16725_341 : block f 16725 341 = 6375507 := assemble f 16725 170 171 16895 341 2995824 3379683 6375507 (by decide) (by decide) (by decide) part_16725_170 part_16895_171
+
+private theorem part_16384_682 : block f 16384 682 = 13334930 := assemble f 16384 341 341 16725 682 6959423 6375507 13334930 (by decide) (by decide) (by decide) part_16384_341 part_16725_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17066_170 : block f 17066 170 = 3728735 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17236_171 : block f 17236 171 = 2393449 := by decide +kernel
+
+private theorem part_17066_341 : block f 17066 341 = 6122184 := assemble f 17066 170 171 17236 341 3728735 2393449 6122184 (by decide) (by decide) (by decide) part_17066_170 part_17236_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17407_171 : block f 17407 171 = 3061682 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17578_171 : block f 17578 171 = 2548240 := by decide +kernel
+
+private theorem part_17407_342 : block f 17407 342 = 5609922 := assemble f 17407 171 171 17578 342 3061682 2548240 5609922 (by decide) (by decide) (by decide) part_17407_171 part_17578_171
+
+private theorem part_17066_683 : block f 17066 683 = 11732106 := assemble f 17066 341 342 17407 683 6122184 5609922 11732106 (by decide) (by decide) (by decide) part_17066_341 part_17407_342
+
+private theorem part_16384_1365 : block f 16384 1365 = 25067036 := assemble f 16384 682 683 17066 1365 13334930 11732106 25067036 (by decide) (by decide) (by decide) part_16384_682 part_17066_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17749_170 : block f 17749 170 = 2653621 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_17919_171 : block f 17919 171 = 2295304 := by decide +kernel
+
+private theorem part_17749_341 : block f 17749 341 = 4948925 := assemble f 17749 170 171 17919 341 2653621 2295304 4948925 (by decide) (by decide) (by decide) part_17749_170 part_17919_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18090_171 : block f 18090 171 = 2433357 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18261_171 : block f 18261 171 = 1903825 := by decide +kernel
+
+private theorem part_18090_342 : block f 18090 342 = 4337182 := assemble f 18090 171 171 18261 342 2433357 1903825 4337182 (by decide) (by decide) (by decide) part_18090_171 part_18261_171
+
+private theorem part_17749_683 : block f 17749 683 = 9286107 := assemble f 17749 341 342 18090 683 4948925 4337182 9286107 (by decide) (by decide) (by decide) part_17749_341 part_18090_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18432_170 : block f 18432 170 = 1931313 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18602_171 : block f 18602 171 = 1727929 := by decide +kernel
+
+private theorem part_18432_341 : block f 18432 341 = 3659242 := assemble f 18432 170 171 18602 341 1931313 1727929 3659242 (by decide) (by decide) (by decide) part_18432_170 part_18602_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18773_171 : block f 18773 171 = 1990978 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_18944_171 : block f 18944 171 = 1669386 := by decide +kernel
+
+private theorem part_18773_342 : block f 18773 342 = 3660364 := assemble f 18773 171 171 18944 342 1990978 1669386 3660364 (by decide) (by decide) (by decide) part_18773_171 part_18944_171
+
+private theorem part_18432_683 : block f 18432 683 = 7319606 := assemble f 18432 341 342 18773 683 3659242 3660364 7319606 (by decide) (by decide) (by decide) part_18432_341 part_18773_342
+
+private theorem part_17749_1366 : block f 17749 1366 = 16605713 := assemble f 17749 683 683 18432 1366 9286107 7319606 16605713 (by decide) (by decide) (by decide) part_17749_683 part_18432_683
+
+private theorem part_16384_2731 : block f 16384 2731 = 41672749 := assemble f 16384 1365 1366 17749 2731 25067036 16605713 41672749 (by decide) (by decide) (by decide) part_16384_1365 part_17749_1366
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19115_170 : block f 19115 170 = 1411136 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19285_171 : block f 19285 171 = 1512409 := by decide +kernel
+
+private theorem part_19115_341 : block f 19115 341 = 2923545 := assemble f 19115 170 171 19285 341 1411136 1512409 2923545 (by decide) (by decide) (by decide) part_19115_170 part_19285_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19456_170 : block f 19456 170 = 1174354 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19626_171 : block f 19626 171 = 1139570 := by decide +kernel
+
+private theorem part_19456_341 : block f 19456 341 = 2313924 := assemble f 19456 170 171 19626 341 1174354 1139570 2313924 (by decide) (by decide) (by decide) part_19456_170 part_19626_171
+
+private theorem part_19115_682 : block f 19115 682 = 5237469 := assemble f 19115 341 341 19456 682 2923545 2313924 5237469 (by decide) (by decide) (by decide) part_19115_341 part_19456_341
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19797_170 : block f 19797 170 = 1138361 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_19967_171 : block f 19967 171 = 988017 := by decide +kernel
+
+private theorem part_19797_341 : block f 19797 341 = 2126378 := assemble f 19797 170 171 19967 341 1138361 988017 2126378 (by decide) (by decide) (by decide) part_19797_170 part_19967_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20138_171 : block f 20138 171 = 989374 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20309_171 : block f 20309 171 = 722257 := by decide +kernel
+
+private theorem part_20138_342 : block f 20138 342 = 1711631 := assemble f 20138 171 171 20309 342 989374 722257 1711631 (by decide) (by decide) (by decide) part_20138_171 part_20309_171
+
+private theorem part_19797_683 : block f 19797 683 = 3838009 := assemble f 19797 341 342 20138 683 2126378 1711631 3838009 (by decide) (by decide) (by decide) part_19797_341 part_20138_342
+
+private theorem part_19115_1365 : block f 19115 1365 = 9075478 := assemble f 19115 682 683 19797 1365 5237469 3838009 9075478 (by decide) (by decide) (by decide) part_19115_682 part_19797_683
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20480_170 : block f 20480 170 = 618035 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20650_171 : block f 20650 171 = 575682 := by decide +kernel
+
+private theorem part_20480_341 : block f 20480 341 = 1193717 := assemble f 20480 170 171 20650 341 618035 575682 1193717 (by decide) (by decide) (by decide) part_20480_170 part_20650_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20821_171 : block f 20821 171 = 590807 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_20992_171 : block f 20992 171 = 337218 := by decide +kernel
+
+private theorem part_20821_342 : block f 20821 342 = 928025 := assemble f 20821 171 171 20992 342 590807 337218 928025 (by decide) (by decide) (by decide) part_20821_171 part_20992_171
+
+private theorem part_20480_683 : block f 20480 683 = 2121742 := assemble f 20480 341 342 20821 683 1193717 928025 2121742 (by decide) (by decide) (by decide) part_20480_341 part_20821_342
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21163_170 : block f 21163 170 = 326003 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21333_171 : block f 21333 171 = 185584 := by decide +kernel
+
+private theorem part_21163_341 : block f 21163 341 = 511587 := assemble f 21163 170 171 21333 341 326003 185584 511587 (by decide) (by decide) (by decide) part_21163_170 part_21333_171
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21504_171 : block f 21504 171 = 143612 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private theorem part_21675_171 : block f 21675 171 = 42474 := by decide +kernel
+
+private theorem part_21504_342 : block f 21504 342 = 186086 := assemble f 21504 171 171 21675 342 143612 42474 186086 (by decide) (by decide) (by decide) part_21504_171 part_21675_171
+
+private theorem part_21163_683 : block f 21163 683 = 697673 := assemble f 21163 341 342 21504 683 511587 186086 697673 (by decide) (by decide) (by decide) part_21163_341 part_21504_342
+
+private theorem part_20480_1366 : block f 20480 1366 = 2819415 := assemble f 20480 683 683 21163 1366 2121742 697673 2819415 (by decide) (by decide) (by decide) part_20480_683 part_21163_683
+
+private theorem part_19115_2731 : block f 19115 2731 = 11894893 := assemble f 19115 1365 1366 20480 2731 9075478 2819415 11894893 (by decide) (by decide) (by decide) part_19115_1365 part_20480_1366
+
+private theorem part_16384_5462 : block f 16384 5462 = 53567642 := assemble f 16384 2731 2731 19115 5462 41672749 11894893 53567642 (by decide) (by decide) (by decide) part_16384_2731 part_19115_2731
+
+private theorem part_10923_10923 : block f 10923 10923 = 273869156 := assemble f 10923 5461 5462 16384 10923 220301514 53567642 273869156 (by decide) (by decide) (by decide) part_10923_5461 part_16384_5462
+
+private theorem part_0_21846 : block f 0 21846 = 29050799676 := assemble f 0 10923 10923 10923 21846 28776930520 273869156 29050799676 (by decide) (by decide) (by decide) part_0_10923 part_10923_10923
+
+theorem total : block (score true false false false) 0 length = 29050799676 := part_0_21846
+
+end ChebThreeTable8
+
+namespace ChebThree
+theorem table (x y z : Bool) : block (score false x y z) 0 length ≤ 21485280414 := by
+  cases x <;> cases y <;> cases z
+  · rw [ChebThreeTable0.total]; decide
+  · rw [ChebThreeTable4.total]; decide
+  · rw [ChebThreeTable2.total]; decide
+  · rw [ChebThreeTable6.total]; decide
+  · rw [ChebThreeTable1.total]; decide
+  · rw [ChebThreeTable5.total]; decide
+  · rw [ChebThreeTable3.total]; decide
+  · rw [ChebThreeTable7.total]
+end ChebThree
+
+namespace ChebThree
+open Finset
+
+theorem cofactor_bound {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n)
+    (hc : Cond n) (pos : Bool) (cap : ℕ)
+    (cert : block (score pos (mask n 13) (mask n 37) (mask n 61)) 0 length ≤ cap) :
+    scale * (∑ p ∈ (part n pos).erase 3, n/p) ≤ n*(n.primeFactors.card*baseline+cap) := by
+  let S := (part n pos).erase 3
+  have point (p : ℕ) (hp : p ∈ S) : scale*(n/p) ≤ n*(baseline+excess p) := by
+    have pm := (mem_filter.mp (mem_erase.mp hp).2).1
+    have pp := (Nat.prime_of_mem_primeFactors pm).pos
+    have he := Nat.mod_add_div (scale+p-1) p
+    have hr := Nat.mod_lt (scale+p-1) pp
+    have upper : scale ≤ p*((scale+p-1)/p) := by omega
+    have ceil : (scale+p-1)/p ≤ baseline+excess p := by unfold excess; omega
+    calc
+      _ ≤ (p*(baseline+excess p))*(n/p) :=
+        Nat.mul_le_mul_right _ (upper.trans (Nat.mul_le_mul_left _ ceil))
+      _ = _ := by rw [mul_right_comm,Nat.mul_div_cancel' (Nat.dvd_of_mem_primeFactors pm)]
+  have hsum := (progression hn odd three hc pos).trans cert
+  have hcard : S.card ≤ n.primeFactors.card := (card_erase_le).trans (card_filter_le ..)
+  change scale*(∑ p ∈ S, n/p) ≤ _
+  calc
+    _ ≤ ∑ p ∈ S, n*(baseline+excess p) := by rw [mul_sum]; exact sum_le_sum point
+    _ = n*(S.card*baseline + ∑ p ∈ S, excess p) := by rw [← mul_sum,sum_add_distrib]; simp
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.add_le_add (Nat.mul_le_mul_right _ hcard) hsum)
+
+theorem large_support {n : ℕ} (hn : 1<n) (sq : Squarefree n) (odd : Odd n)
+    (three : 3 ∣ n) (least : 5 ≤ n.primeFactors.card) (hc : Cond n)
+    (negTable : ∀ x y z, block (score false x y z) 0 length ≤ 21485280414)
+    (posTable : block (score true false false false) 0 length = 29050799676) :
+    5421 < n.primeFactors.card := by
+  by_contra! small
+  let P := ∑ p ∈ part n true, n/p
+  let N := ∑ p ∈ part n false, n/p
+  let R := ∑ p ∈ (part n true).erase 3, n/p
+  have split : (∑ p ∈ n.primeFactors, sign n p*(n/p:ℕ)) = (P:ℤ)-N := by
+    dsimp only [P,N,part]
+    rw [Nat.cast_sum,Nat.cast_sum,sum_filter,sum_filter,← sum_sub_distrib]
+    apply sum_congr rfl
+    intro p _
+    by_cases h : p-1 ∣ n-1 <;> simp [h,sign]
+  have d := integral sq hc
+  rw [split] at d
+  have hthree := (basic hn odd three hc).1
+  have add : P = n/3+R := (add_sum_erase _ _ hthree).symm
+  have hfalse : 3 ∉ part n false := by
+    intro mem
+    have h := (mem_filter.mp mem).2
+    rw [(mem_filter.mp hthree).2] at h
+    exact Bool.noConfusion h
+  have allpos : score true (mask n 13) (mask n 37) (mask n 61) = score true false false false := by
+    funext j; simp [score]
+  have pbound := cofactor_bound hn odd three hc true 29050799676 (by rw [allpos,posTable])
+  change scale*R ≤ _ at pbound
+  have nbound := cofactor_bound hn odd three hc false 21485280414 (negTable _ _ _)
+  rw [erase_eq_of_notMem hfalse] at nbound
+  change scale*N ≤ _ at nbound
+  have limitN := nbound.trans (Nat.mul_le_mul_left n (Nat.add_le_add_right
+    (Nat.mul_le_mul_right baseline small) 21485280414))
+  have limitP := pbound.trans (Nat.mul_le_mul_left n (Nat.add_le_add_right
+    (Nat.mul_le_mul_right baseline small) 29050799676))
+  have triple : 3*(n/3)=n := Nat.mul_div_cancel' three
+  have psmall : P < n := by norm_num only [scale,baseline,Nat.reduceMul,Nat.reduceAdd] at limitP; omega
+  have prodMin : 3^n.primeFactors.card ≤ n := by
+    have lower (p : ℕ) (h : p ∈ n.primeFactors) : 3 ≤ p := by
+      have pp := Nat.prime_of_mem_primeFactors h
+      have op := (Nat.odd_mul.mp ((Nat.div_mul_cancel (Nat.dvd_of_mem_primeFactors h)).symm ▸ odd)).2
+      have lb := pp.two_le
+      rw [Nat.odd_iff] at op
+      omega
+    have prod := Finset.prod_le_prod' lower
+    simpa only [prod_const,Nat.prod_primeFactors_of_squarefree sq] using prod
+  have gap : N+1 < n/3 := by
+    by_cases big : 13 ≤ n.primeFactors.card
+    · have size := (Nat.pow_le_pow_right (by decide : 0<3) big).trans prodMin
+      norm_num only [scale,baseline,Nat.reduceMul,Nat.reduceAdd] at limitN
+      norm_num at size
+      omega
+    · have mid : n.primeFactors.card ≤ 12 := by omega
+      have ls := nbound.trans (Nat.mul_le_mul_left n (Nat.add_le_add_right
+        (Nat.mul_le_mul_right baseline mid) 21485280414))
+      have size := (Nat.pow_le_pow_right (by decide : 0<3) least).trans prodMin
+      norm_num only [scale,baseline,Nat.reduceMul,Nat.reduceAdd] at ls
+      norm_num at size
+      omega
+  have hab : 0 < (P:ℤ)-N-1 := by omega
+  have hle := Int.le_of_dvd hab d
+  omega
+
+end ChebThree
+
 namespace SignedGiuga
 
 theorem pair_insert {s : Finset ℕ} {a : ℕ} (ha : a ∉ s) (f : ℕ → ℕ → ℤ) :
@@ -1907,6 +9205,7 @@ def H1 : Prop :=
         (n % 4 = 3 → (n.primeFactors.filter (fun q => q % 4 = 3)).card % 4 = 1) ∧
         ∀ q ∈ m.primeFactors, if q ∈ s then (q-1) ∣ (n-1) ∧ ¬(q+1) ∣ (n-1)
           else (q+1) ∣ (n-1) ∧ ¬(q-1) ∣ (n-1)) →
+      (3 ∣ n → 5421 < n.primeFactors.card) →
       (n.primeFactors.card ≤ 650 → Odd n.primeFactors.card ∧
         (n%4=3 → n.primeFactors.card%4=1) ∧
         (p:ℤ)*d + (if p-1 ∣ n-1 then (1:ℤ) else -1)*m=1 ∧
@@ -1924,6 +9223,7 @@ def H2 : Prop :=
         (n % 4 = 3 → (n.primeFactors.filter (fun q => q % 4 = 3)).card % 4 = 1) ∧
         ∀ q ∈ m.primeFactors, if q ∈ s then (q-1) ∣ (n-1) ∧ ¬(q+1) ∣ (n-1)
           else (q+1) ∣ (n-1) ∧ ¬(q-1) ∣ (n-1)) →
+      (3 ∣ n → 5421 < n.primeFactors.card) →
       (n.primeFactors.card ≤ 650 → Odd n.primeFactors.card ∧
         (n%4=3 → n.primeFactors.card%4=1) ∧
         (p:ℤ)*d + (if p-1 ∣ n-1 then (1:ℤ) else -1)*m=1 ∧
@@ -2042,8 +9342,12 @@ theorem main : H1 → H2 → OMA.R_mse_2615963_R3.H2 := by
     · simp only [if_neg neg.2.1,neg_one_mul,← sub_eq_add_neg,sub_neg_eq_add] at filterEq ⊢
       exact (ChebyshevSupport.signed_period pnz).2 filterEq
         (negative_lift (negativePeriod.mp neg.1) neg.2.2)
+  have threeRule : 3 ∣ recover m s * m → 5421 < (recover m s * m).primeFactors.card := by
+    rw [recov,prod]
+    intro three
+    exact ChebThree.large_support hn sq odd three hc cond ChebThree.table ChebThreeTable8.total
   rcases last with h | h
-  · exact h₁ m hm square om cm s spos good shortRule (by rw [← recov] at h; exact h)
-  · exact h₂ m hm square om cm s spos good shortRule (by rw [← recov] at h; exact h)
+  · exact h₁ m hm square om cm s spos good threeRule shortRule (by rw [← recov] at h; exact h)
+  · exact h₂ m hm square om cm s spos good threeRule shortRule (by rw [← recov] at h; exact h)
 
 end OMA.R_mse_2615963_R3_H2_R3
