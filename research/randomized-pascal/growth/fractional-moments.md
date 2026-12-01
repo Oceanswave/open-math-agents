@@ -11,6 +11,8 @@ For every fixed $0<s\le1$ with $R(p)>2^{1-s}$, the mean of the $s$-th powers in 
 
 At $p=1/2$, for example, $R=(1+\sqrt{17})/4$, which proves divergence already at $s=2/3$ since $(1+\sqrt{17})^3>128$. For every $p\ge9/50$ it suffices that $s>1-\log_2(10001/10000)$. For the ordinary arithmetic mean the sufficient condition extends to $p>(9/50)(10000/10001)^{1/4}$, approximately $0.179995500281$. For the first moment, the row-mass comparison further lowers the sufficient threshold to approximately $0.179977776178$. [Sharper first-moment bound](four-sites/coupling.md) [Original question](https://mathoverflow.net/questions/479618) · [Four-site interval certificate](four-sites/interval-180.md)
 
+For $1/2\le p\le1$, a depth-nine bound improves the sufficient exponent to $s>1-\log_2(16970742016419/1099511627776)/9$, which includes $s=9/16$. More generally, the same argument applies whenever $2^{1-s}<\gamma_1(p)$, where $\gamma_1$ is the limiting expected mass growth rate. [Sharp block bounds and proof](growth-rate.md)
+
 ## Two bounds for the mass of an arbitrary finite row
 
 Start with any nonnegative finitely supported row, extend it by zeros, and update all adjacent pairs with independent $p$-coins. Index a child at $j$ by its parents $j-1,j$. Denote total mass by $M$ and total variation by $V=\sum_j|x_j-x_{j-1}|$.
