@@ -3,11 +3,12 @@ import OMAStatements.S_mo_479618
 /-!
 # Residue frequencies and potential functions for the randomized Pascal triangle
 
-The first step computes a positive density of entries congruent to two modulo
-four. The second asks for a potential on finite rows. Its one-step drift plus
-the row sum pays for those entries at an arbitrarily large rate. The potential
-has a linear bound in the width of the row, so its telescoped boundary cost
-vanishes in the prefix average. At p=1 the ordinary binomial row sums suffice.
+Every fixed finite pattern of zeros and twos modulo four has limiting expected
+frequency 2 to the minus the number of offsets. The second step may choose
+a pattern depending on the bias and the target lower bound. Its potential
+inequality pays in proportion to the number of occurrences. A linear bound
+in the row width makes the telescoping boundary vanish. At p=1 the ordinary
+binomial row sums suffice.
 
 Source https://mathoverflow.net/questions/479618
 Credit @Oceanswave
@@ -236,7 +237,7 @@ namespace PascalDrift
 private def advance (n : ℕ) (l : List ℕ) (s : Fin (n+2) → Bool) := List.ofFn fun j : Fin (n+2) =>
   if j.val=0 ∨ j.val=n+1 then 1 else combine (s j) (l.getD (j.val-1) 0) (l.getD j.val 0)
 
-private noncomputable def hits (n : ℕ) (l : List ℕ) : ℝ := ∑ j ∈ range (n+1), if l.getD j 0 % 4=2 then (1:ℝ) else 0
+private noncomputable def hits (T : Finset ℕ) (v : ℕ → Bool) (n : ℕ) (l : List ℕ) : ℝ := ∑ j ∈ range (n+1), if ∀ d ∈ T, l.getD (j+d) 0 % 4 = (if v d then 2 else 0) then (1:ℝ) else 0
 
 theorem transfer {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (C : ℕ × ℕ → Ω → Bool)
@@ -272,18 +273,18 @@ theorem transfer {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabili
   simp only [f,eq] at hv
   exact hv
 
-theorem telescope (S W V : ℕ → ℝ) (B L : ℝ) (hB : 0 ≤ B)
+theorem telescope (S W V : ℕ → ℝ) (B L u : ℝ) (hB : 0 ≤ B)
     (bounded : ∀ n, |V n| ≤ B*(n+1))
     (step : ∀ n, L*W n ≤ S n + V (n+1)-V n+B)
-    (freq : Tendsto (fun N => (∑ n ∈ range N,W n)/((N:ℝ)*(N+1)/2)) atTop (𝓝 (1/2))) :
-    ∀ t < L/2, ∀ᶠ N : ℕ in atTop, t ≤ (∑ n ∈ range N,S n)/((N:ℝ)*(N+1)/2) := by
+    (freq : Tendsto (fun N => (∑ n ∈ range N,W n)/((N:ℝ)*(N+1)/2)) atTop (𝓝 u)) :
+    ∀ t < L*u, ∀ᶠ N : ℕ in atTop, t ≤ (∑ n ∈ range N,S n)/((N:ℝ)*(N+1)/2) := by
   intro t ht
   have freq' := freq.const_mul L
   have eps := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜:=ℝ)).const_mul (8*B)
   have lim := freq'.sub eps
   simp only [mul_zero,sub_zero] at lim
   have ev : ∀ᶠ N : ℕ in atTop, t < L*((∑ n ∈ range N,W n)/((N:ℝ)*(N+1)/2)) -
-      (8*B)*(1/((N:ℝ)+1)) := lim (Ioi_mem_nhds (by linarith : t < L*(1/2)))
+      (8*B)*(1/((N:ℝ)+1)) := lim (Ioi_mem_nhds ht)
   filter_upwards [ev,eventually_ge_atTop 1] with N he hn
   have hN : (1:ℝ) ≤ N := by exact_mod_cast hn
   have hn' : 0 < N := by omega
@@ -311,29 +312,31 @@ open Filter Finset MeasureTheory ProbabilityTheory OMA.S_mo_479618 PascalDrift D
 open scoped Topology
 namespace OMA.R_mo_479618_R2
 
-/-- The limiting expected frequency of residue two in the first N rows. -/
+/-- The limiting expected frequency of any finite pattern of even residues modulo four. -/
 def H1 : Prop :=
   ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (p : ℝ) (C : ℕ × ℕ → Ω → Bool), 0 < p → p < 1 →
     (∀ i, Measurable (C i)) → iIndepFun C μ →
     (∀ i, μ {ω | C i ω = true} = ENNReal.ofReal p) →
-    let hits (n : ℕ) (l : List ℕ) : ℝ := ∑ j ∈ range (n+1), if l.getD j 0 % 4=2 then (1:ℝ) else 0
+    ∀ (T : Finset ℕ) (v : ℕ → Bool),
+    let hits (n : ℕ) (l : List ℕ) : ℝ := ∑ j ∈ range (n+1), if ∀ d ∈ T, l.getD (j+d) 0 % 4 = (if v d then 2 else 0) then (1:ℝ) else 0
     Tendsto (fun N : ℕ =>
       (∑ n ∈ range N, ∫ ω, hits n (row (fun i => C i ω) n) ∂μ) / ((N:ℝ)*(N+1)/2))
-      atTop (𝓝 (1/2))
+      atTop (𝓝 (1/(2:ℝ)^T.card))
 
 /-- Find a potential on finite rows. Its variation over a whole prefix telescopes
 to a boundary term. The one-row inequality only involves a finite Bernoulli sum. -/
 def H2 : Prop :=
   ∀ p : ℝ, 0 < p → p < 1 → ∀ L : ℝ, 0 < L →
-    let hits (n : ℕ) (l : List ℕ) : ℝ := ∑ j ∈ range (n+1), if l.getD j 0 % 4=2 then (1:ℝ) else 0
+    ∃ (T : Finset ℕ) (v : ℕ → Bool),
+    let hits (n : ℕ) (l : List ℕ) : ℝ := ∑ j ∈ range (n+1), if ∀ d ∈ T, l.getD (j+d) 0 % 4 = (if v d then 2 else 0) then (1:ℝ) else 0
     let advance (n : ℕ) (l : List ℕ) (s : Fin (n+2) → Bool) := List.ofFn fun j : Fin (n+2) =>
       if j.val=0 ∨ j.val=n+1 then 1 else combine (s j) (l.getD (j.val-1) 0) (l.getD j.val 0)
   ∃ B : ℝ, 0 ≤ B ∧ ∃ V : List ℕ → ℝ,
     (∀ l, |V l| ≤ B*l.length) ∧
     ∀ (n : ℕ) (l : List ℕ), l.length=n+1 → l.getD 0 0=1 → l.getD n 0=1 →
       (∀ j ≤ n, l.getD j 0 % 2 = n.choose j % 2) →
-      L*hits n l ≤ (l.sum:ℝ) +
+      (L*(2:ℝ)^T.card)*hits n l ≤ (l.sum:ℝ) +
         (∑ s : Fin (n+2) → Bool, (∏ i, if s i then p else 1-p) * V (advance n l s)) - V l + B
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_479618.main := by
@@ -344,14 +347,15 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_479618.main := by
     exact PascalAlways.endpoint μ C hm h
   let R (n : ℕ) (ω : Ω) := row (fun i => C i ω) n
   let S (n : ℕ) := ∫ ω, ((R n ω).sum:ℝ) ∂μ
-  let W (n : ℕ) := ∫ ω, hits n (R n ω) ∂μ
   have avg (N : ℕ) : (∫ ω, mean (fun i => C i ω) N ∂μ) = (∑ n ∈ range N,S n)/((N:ℝ)*(N+1)/2) := by
     simp only [mean,integral_div,integral_finsetSum _ (fun n _ => integrable_row μ C hm n (fun l => (l.sum:ℝ))),S,R]
   apply tendsto_atTop.2
   intro t
-  let L : ℝ := 2*|t|+2
-  have hL : 0 < L := by dsimp [L]; positivity
-  obtain ⟨B,b,V,vbound,vstep⟩ := cert p hp high L hL
+  let threshold : ℝ := |t|+1
+  have positive : 0 < threshold := by dsimp [threshold]; positivity
+  obtain ⟨T,v,B,b,V,vbound,vstep⟩ := cert p hp high threshold positive
+  let L := threshold*(2:ℝ)^T.card
+  let W (n : ℕ) := ∫ ω, hits T v n (R n ω) ∂μ
   let U (n : ℕ) := ∫ ω, V (R n ω) ∂μ
   have ub (n : ℕ) : |U n| ≤ B*(n+1) := by
     have ib : Integrable (fun ω => V (R n ω)) μ := integrable_row μ C hm n V
@@ -363,7 +367,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_479618.main := by
         simpa only [R,DriftBoundary.row_length,Nat.cast_add,Nat.cast_one] using vbound (R n ω)
       _ = _ := by simp
   have ss (n : ℕ) : L*W n ≤ S n + U (n+1)-U n+B := by
-    let G (a d : List ℕ) := (a.sum:ℝ)+V d-V a+B-L*hits n a
+    let G (a d : List ℕ) := (a.sum:ℝ)+V d-V a+B-L*hits T v n a
     have hv := transfer μ p hp.le hp' C hm hi h n G (by
       intro l len le re par
       have m := vstep n l len le re par
@@ -372,22 +376,22 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_479618.main := by
         dsimp [wt]
         rw [← Fintype.prod_sum (fun (_ : Fin (n+2)) (v : Bool) => if v then p else 1-p)]
         simp [Fintype.sum_bool]
-      change 0 ≤ ∑ s, wt s * ((l.sum:ℝ)+V (advance n l s)-V l+B-L*hits n l)
+      change 0 ≤ ∑ s, wt s * ((l.sum:ℝ)+V (advance n l s)-V l+B-L*hits T v n l)
       simp only [mul_sub,mul_add,sum_sub_distrib,sum_add_distrib,←sum_mul,total,one_mul]
-      change L*hits n l ≤ (l.sum:ℝ)+(∑ s, wt s*V (advance n l s))-V l+B at m
+      change L*hits T v n l ≤ (l.sum:ℝ)+(∑ s, wt s*V (advance n l s))-V l+B at m
       linarith)
     have iS := integrable_row μ C hm n (fun l => (l.sum:ℝ))
     have iU := integrable_row μ C hm n V
     have iU' := integrable_row μ C hm (n+1) V
-    have iW := integrable_row μ C hm n (hits n)
+    have iW := integrable_row μ C hm n (hits T v n)
     dsimp only [G] at hv
     rw [integral_sub,integral_add,integral_sub,integral_add,integral_const_mul,integral_const] at hv
     · simp only [probReal_univ,smul_eq_mul,one_mul] at hv
       dsimp only [W,S,U,R]
       linarith
     all_goals first | assumption | exact iS.add iU' | exact (iS.add iU').sub iU | exact ((iS.add iU').sub iU).add (integrable_const B) | exact iW.const_mul L | exact integrable_const _
-  have result := telescope S W U B L b ub ss (freq Ω μ p C hp high hm hi h) t
-    (by dsimp [L]; linarith [le_abs_self t])
+  have result := telescope S W U B L (1/(2:ℝ)^T.card) b ub ss (freq Ω μ p C hp high hm hi h T v) t
+    (by dsimp [L]; rw [mul_assoc,mul_one_div_cancel (by positivity),mul_one]; dsimp [threshold]; linarith [le_abs_self t])
   simpa only [avg] using result
 
 end OMA.R_mo_479618_R2
