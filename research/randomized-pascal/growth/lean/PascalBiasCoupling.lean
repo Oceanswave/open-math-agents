@@ -69,6 +69,19 @@ theorem certified_rate {p : ℝ} (lo : 12888394348/70629888123 < p) (hi : p≤73
   apply rate_gt_one _ hA
   linarith only [hA]
 
+/-- At these exact constants the corrected potential grows strictly below 9/50. -/
+theorem certified_rate_018 {p : ℝ} (lo : 1737590360661/9654471777361 < p) (hi : p≤9/50) :
+    let A := (9/50-p)*203257546/(1-p)
+    1 < ((10001/10000)*(1046630556/19)-2*A)/((1046630556/19)-A) := by
+  dsimp only
+  have hp : 0<1-p := by linarith
+  have hA : (9/50-p)*203257546/(1-p)<(1046630556/19)*((10001/10000:ℝ)-1) := by
+    apply (div_lt_iff₀ hp).mpr
+    linarith only [lo]
+  apply rate_gt_one _ hA
+  linarith only [hA]
+
+#print axioms certified_rate_018
 #print axioms compare
 #print axioms corrected_step
 #print axioms certified_rate

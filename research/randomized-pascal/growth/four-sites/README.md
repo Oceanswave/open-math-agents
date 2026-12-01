@@ -1,5 +1,7 @@
 # Divergence for sum probabilities of at least 37/200
 
+The interval from $9/50$ extends divergence of the ordinary arithmetic mean to every fixed $p>1737590360661/9654471777361$. [Certificate and proof](interval-180.md)
+
 A second four-site certificate extends this range to $73/400$ and gives an explicit bound for the additional interval. [Extended range and certificate](interval-1825.md)
 
 For the randomized Pascal triangle with independent sum probability $37/200\le p\le1$, let $S_n$ be the sum of row $n$, starting in row zero. Then
