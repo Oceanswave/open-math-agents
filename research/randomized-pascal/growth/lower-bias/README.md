@@ -6,7 +6,7 @@ $$
 \mathbb E S_n\ \ge\ (1999998/3144394)(10001/10000)^n.
 $$
 
-Here $S_n$ denotes the sum of row $n$, starting with a single one in row zero. The first-moment question remains open below $199/1000$ in this argument. [Original question](https://mathoverflow.net/questions/479618)
+Here $S_n$ denotes the sum of row $n$, starting with a single one in row zero. A four-site certificate extends the argument to $19/100\le p\le1$. [Four-site proof](../four-sites/README.md) [Original question](https://mathoverflow.net/questions/479618)
 
 ## Certificate and proof
 
