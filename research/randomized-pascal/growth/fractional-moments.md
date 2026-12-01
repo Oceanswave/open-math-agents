@@ -13,6 +13,8 @@ At $p=1/2$, for example, $R=(1+\sqrt{17})/4$, which proves divergence already at
 
 For $1/2\le p\le1$, a depth-nine bound improves the sufficient exponent to $s>1-\log_2(16970742016419/1099511627776)/9$, which includes $s=9/16$. More generally, the same argument applies whenever $2^{1-s}<\gamma_1(p)$, where $\gamma_1$ is the limiting expected mass growth rate. [Sharp block bounds and proof](growth-rate.md)
 
+A second-moment estimate sharpens this to every $s\ge1/4$ for every $p\ge1/2$. At the fair coin it suffices that $s>0.208148$, which includes $5/24$. [Proof and exact polynomial certificate](quarter-moment.md)
+
 ## Two bounds for the mass of an arbitrary finite row
 
 Start with any nonnegative finitely supported row, extend it by zeros, and update all adjacent pairs with independent $p$-coins. Index a child at $j$ by its parents $j-1,j$. Denote total mass by $M$ and total variation by $V=\sum_j|x_j-x_{j-1}|$.

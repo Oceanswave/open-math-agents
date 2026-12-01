@@ -14,7 +14,7 @@ The average also diverges almost surely over the same range of biases. The proof
 
 The four-site certificates and bias comparison prove divergence for $1737590360661/9654471777361<p\le1$. [Certificate at 9/50 and bias comparison](four-sites/interval-180.md) A second Lean-checked certificate proves expected divergence for $199/1000\le p\le1$. [Four-site proof](four-sites/interval-1825.md) · [Lean extension](lower-bias/README.md)
 
-For biases at least one half, the expected row power sums have a continuous exponential growth rate for every real exponent at least one. The sharp finite-block bounds for expected mass also give almost-sure divergence of the prefix mean at exponent $9/16$. [Growth rates and exact computation](growth-rate.md)
+For biases at least one half, the expected row power sums have a continuous exponential growth rate for every real exponent at least one. The sharp finite-block bounds and a second-moment estimate give almost-sure divergence of the prefix mean at exponent $1/4$ throughout this bias range and at $5/24$ for a fair coin. [Growth rates](growth-rate.md) · [Fractional-moment proof and certificate](quarter-moment.md)
 
 ## A local inequality
 

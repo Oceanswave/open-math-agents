@@ -6,7 +6,7 @@ For every real $s\ge1$ and $1/2\le p\le1$, the limit
 $$
 \gamma_s(p)=\lim_{n\to\infty} U_{n,s}(p)^{1/n}
 $$
-exists and is continuous and nondecreasing in $p$. A calculation to finite depth $t$ brackets the rate with an upper-to-lower ratio at most $(t+1)^{s/t}$. For $s=1$ we can use the **sharp finite-block bounds over all initial rows**. At $p=1/2$, depth nine gives $1.35536<\gamma_1(1/2)<1.51909$. It also proves almost-sure divergence of the mean of the $9/16$-th powers of entries in a triangular prefix at every bias $p\ge1/2$. [Fractional moments](fractional-moments.md) · [Original problem](https://mathoverflow.net/questions/479618)
+exists and is continuous and nondecreasing in $p$. A calculation to finite depth $t$ brackets the rate with an upper-to-lower ratio at most $(t+1)^{s/t}$. For $s=1$ we can use the **sharp finite-block bounds over all initial rows**. At $p=1/2$, depth ten and the exact second moment give $1.35840<\gamma_1(1/2)\le\sqrt2$. Combining the mass bounds with second-moment interpolation proves almost-sure divergence of the mean of the quarter powers of entries in a triangular prefix at every bias $p\ge1/2$. [Second-moment proof](quarter-moment.md) [Fractional moments](fractional-moments.md) · [Original problem](https://mathoverflow.net/questions/479618)
 
 ## One descendant and its parents
 
