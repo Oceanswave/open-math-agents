@@ -1,6 +1,8 @@
-# A Lean proof for sum biases from one fifth to one
+# Lean proofs of growth in the randomized Pascal triangle
 
 `RandomizedPascal.expected_row_mass` bounds the expected sum in row $n$ below by $(2000010/3004850)(10001/10000)^n$. The theorem covers every $1/5\le p\le1$ on an arbitrary probability space with independent Bernoulli coins of bias $p$. `RandomizedPascal.expected_mean_diverges` proves that the expected average entry in the first $N$ rows tends to infinity. [Theorem statements](PascalAtOneFifth.lean) · [Mathematical argument](../README.md)
+
+The second certificate covers every $199/1000\le p\le1$. Its Lean theorems give the expected-row lower bound $(1999998/3144394)(10001/10000)^n$, divergence of the expected prefix mean, and a zero first-parent mean when a finite-mean law has the same frequencies for every exact left, right, and updated triple. [Theorem statements](PascalAt199.lean) · [Exact certificate and proof](../lower-bias/README.md)
 
 ## Build
 
@@ -16,6 +18,18 @@ lake build +PascalAtOneFifth
 ```
 
 The loop checks one ordering and control at a time and retains Lake's build cache between runs. The final build prints the axioms for both theorems. Each uses `propext`, `Classical.choice` and `Quot.sound`.
+
+For the extended range, use the same checkout and cache. The 96 local checks and their identifications with the parent and child observables use the shared cone checker. Building them in succession bounds memory use.
+
+```sh
+for file in cases/Pascal199Wiring_*.lean; do
+  target=$(basename "$file" .lean)
+  lake build "+$target" || exit 1
+done
+lake build +PascalAt199
+```
+
+The extended local lower bound is $P(x,y,z)\ge30000(x+y+z)$ for nonnegative arguments. Combined with the transition inequality, it shows that any distribution of four parents with finite coordinate means, equal expected potential and flux on the two neighboring triples, and the same expected potential after updating must have zero first-parent mean. [Lower bound](Pascal199Coercive.lean) · [Stationary-law proof](Pascal199Stationarity.lean)
 
 ## How to read the proof
 

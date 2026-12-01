@@ -31,7 +31,7 @@ On the normalized triangle, every cell of linearity has its vertices at intersec
 
 ## Reproduce the finite checks
 
-From this directory, run the command below with Python 3 and NumPy installed. It prints the coercive lower bound, each ordering's ray count and minimum, and the final comparison count. The finite checks for this extended interval use exact integer and rational arithmetic in Python. The one-fifth package separately verifies its original certificate in Lean. [Verifier](../verify.py) · [Lean package](../lean/README.md)
+From this directory, run the command below with Python 3 and NumPy installed. It prints the coercive lower bound, each ordering's ray count and minimum, and the final comparison count. The Python verifier uses exact integer and rational arithmetic. A separate Lean proof verifies the same transition inequality by 7,452 cone subdivisions and 7,548 leaf checks. It derives the expected-row estimate, divergence of the expected mean, and zero first-parent mean for a finite-mean law whose left, right, and updated triples have matching probabilities on each exact triple. The empirical compactness step in the almost-sure proof is given in the linked mathematical argument. [Verifier](../verify.py) · [Lean theorems](../lean/PascalAt199.lean) · [Lean build instructions](../lean/README.md)
 
 ```sh
 python3 ../verify.py certificate.json
