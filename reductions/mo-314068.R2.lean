@@ -5,6 +5,7 @@ The proof recovers the element-order distribution from the one-loss column
 and the entry at (3,2), then uses the finite abelian structure theorem.
 For arbitrary finite groups, the two-vertex and three-vertex entries force numerical
 constraints on involutions, commuting pairs and elements of orders three and four.
+The one-loss entry before the least prime divisor recovers its element-order count.
 The orbit-segment lemmas incorporate the earlier proof of hypothesis H3.
 Credit: @Oceanswave. -/
 
@@ -1052,9 +1053,10 @@ private theorem tail_total (X : Type) [Group X] [Fintype X] (m : ℕ) :
 
 /-- With the smaller element orders known, the next one is forced by a
 single entry of the one-loss column. -/
-theorem recover_next {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Fintype Y]
+private theorem recover_given_short {X Y : Type} [Group X] [Group Y] [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] {m : ℕ} (hm : 3 ≤ m)
     (size : Fintype.card X=Fintype.card Y) (entry : goodCount X m 1=goodCount Y m 1)
+    (short : shortCount X m=shortCount Y m)
     (old : ∀ d : ℕ, d ≤ m → exactCount X d=exactCount Y d) :
     exactCount X (m+1)=exactCount Y (m+1) := by
   let n := Fintype.card X
@@ -1067,8 +1069,6 @@ theorem recover_next {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Finty
   have total : tail X m+exactCount X (m+1)=tail Y m+exactCount Y (m+1) := by
     have v := tail_total Y m
     omega
-  have short := short_of_orders (X := X) (Y := Y) (by omega : 2 ≤ m)
-    (by simpa [Nat.card_eq_fintype_card] using size) (fun r h => old r h.le)
   rw [counts_partition hm,counts_partition hm,short] at entry
   have lx : 2*longCount X m=n*tail X m := long_count (by omega)
   have ly : 2*longCount Y m=n*tail Y m := by change _=Fintype.card X*_;rw [size];exact long_count (by omega)
@@ -1098,6 +1098,14 @@ theorem recover_next {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Finty
     rw [e] at lx
     have h := Nat.eq_of_mul_eq_mul_left np (lx.symm.trans ly)
     omega
+
+theorem recover_next {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X] [Fintype Y]
+    [DecidableEq X] [DecidableEq Y] {m : ℕ} (hm : 3 ≤ m)
+    (size : Fintype.card X=Fintype.card Y) (entry : goodCount X m 1=goodCount Y m 1)
+    (old : ∀ d : ℕ, d ≤ m → exactCount X d=exactCount Y d) :
+    exactCount X (m+1)=exactCount Y (m+1) := by
+  exact recover_given_short hm size entry (short_of_orders (X := X) (Y := Y) (by omega)
+    (by simpa [Nat.card_eq_fintype_card] using size) (fun r h => old r h.le)) old
 
 private theorem low_exact (X : Type) [Group X] [Fintype X] [DecidableEq X] :
     exactCount X 0=0 ∧ exactCount X 1=1 ∧ rootCount X 2=1+exactCount X 2 := by
@@ -1723,6 +1731,128 @@ theorem same_triple_signature {G H : Type} [Group G] [Group H] [Fintype G] [Fint
   rw [size,single,triple_singletons] at eq
   exact Nat.eq_of_mul_eq_mul_left Fintype.card_pos eq.symm
 
+
+private theorem no_small_order (X : Type) [Group X] [Fintype X] {k : ℕ}
+    (two : 2  ≤  k) (small : k < (Fintype.card X).minFac) (x : X) : orderOf x  ≠  k := by
+  rintro e
+  have d := orderOf_dvd_card (x := x)
+  rw [e] at d
+  exact (Nat.not_le_of_gt small) (Nat.minFac_le_of_dvd two d)
+
+private theorem short_zero (X : Type) [Group X] [Fintype X] [DecidableEq X] {m : ℕ}
+    (small : m  ≤  (Fintype.card X).minFac) : shortCount X m=0 := by
+  classical
+  apply Finset.card_eq_zero.mpr
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro A mem
+  obtain ⟨_,g,lt,loss⟩ := (Finset.mem_filter.mp mem).2
+  have one : orderOf g=1 := by
+    have pos := orderOf_pos g
+    by_contra ne
+    exact no_small_order X (by omega : 2  ≤  orderOf g) (lt.trans_le small) g rfl
+  exact (order_not_dvd_of_one_loss g A loss) (one ▸ one_dvd _)
+
+/-- Exact one-loss entry just before the least prime divisor, for least prime at least five. -/
+theorem least_prime_entry (X : Type) [Group X] [Fintype X] [DecidableEq X] (m : ℕ)
+    (hm : 3 ≤ m) (least : m+1=(Fintype.card X).minFac) (prime : (m+1).Prime) :
+    2*m*goodCount X m 1 + Fintype.card X*(m-2)*exactCount X (m+1) =
+      Fintype.card X*m*(Fintype.card X-1) := by
+  classical
+  let n := Fintype.card X
+  let a := exactCount X (m+1)
+  let b := tail X m
+  let l := longCount X m
+  let c := middleCount X m
+  have cut : goodCount X m 1=l+c := by
+    rw [counts_partition hm,short_zero X (by omega),if_pos prime,zero_add]
+  have hl : 2*l=n*b := long_count (by omega)
+  have hc : m*c=n*a := middle_count (by omega) prime
+  have sz : b+a=n-1 := by
+    have split := (Finset.univ : Finset X).card_filter_add_card_filter_not (fun x : X => m+2 ≤ orderOf x)
+    have total : ((Finset.univ : Finset X).filter (fun x => ¬m+2 ≤ orderOf x)) =
+        insert 1 (Finset.univ.filter (fun x : X => orderOf x=m+1)) := by
+      ext x
+      simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert]
+      constructor
+      · intro small
+        by_cases e : x=1
+        · exact Or.inl e
+        · right
+          have pos := orderOf_pos x
+          have ne := mt orderOf_eq_one_iff.mp e
+          have bound := Nat.minFac_le_of_dvd (by omega : 2 ≤ orderOf x) (orderOf_dvd_card (x := x))
+          omega
+      · rintro (rfl|h)
+        · simp
+        · omega
+    rw [total,Finset.card_insert_of_notMem (by simp [show m≠0 by omega]),Finset.card_univ] at split
+    change b+(a+1)=n at split
+    omega
+  change 2*m*goodCount X m 1 + n*(m-2)*a=n*m*(n-1)
+  rw [cut,← sz]
+  have md : m-2+2=m := by omega
+  calc
+    _ = m*(2*l)+2*(m*c)+n*(m-2)*a := by ring
+    _ = n*m*b+n*((m-2)+2)*a := by rw [hl,hc];ring
+    _ = _ := by rw [md];ring
+
+/-- The overlap profile determines the number of elements of the least prime order
+dividing the group order, even for noncommutative groups. -/
+theorem least_prime_count {X Y : Type} [Group X] [Group Y] [Fintype X] [Fintype Y]
+    [DecidableEq X] [DecidableEq Y] (size : Fintype.card X=Fintype.card Y)
+    (squares : (Finset.univ.filter (fun g : X => g*g ≠ 1)).card =
+      (Finset.univ.filter (fun h : Y => h*h ≠ 1)).card)
+    (single : goodCount X 3 2=goodCount Y 3 2)
+    (column : ∀ m : ℕ, 3 ≤ m → goodCount X m 1 = goodCount Y m 1) :
+    exactCount X (Fintype.card X).minFac = exactCount Y (Fintype.card X).minFac := by
+  classical
+  let p := (Fintype.card X).minFac
+  have px : p=(Fintype.card X).minFac := rfl
+  have py : p=(Fintype.card Y).minFac := congrArg Nat.minFac size
+  change exactCount X p=exactCount Y p
+  have lowX := low_exact X
+  have lowY := low_exact Y
+  by_cases one : p ≤ 1
+  · interval_cases p <;> omega
+  by_cases two : p=2
+  · rw [two]
+    have split (Z : Type) [Group Z] [Fintype Z] [DecidableEq Z] :
+        rootCount Z 2+(Finset.univ.filter (fun z : Z => z*z ≠ 1)).card=Fintype.card Z := by
+      rw [root_filter]
+      simp only [pow_two]
+      exact ((Finset.univ : Finset Z).card_filter_add_card_filter_not (fun z : Z => z*z=1)).trans Finset.card_univ
+    have a := split X
+    have b := split Y
+    omega
+  by_cases three : p=3
+  · rw [three]
+    have simplifySig (Z : Type) [Group Z] [Fintype Z] [DecidableEq Z]
+        (three : 3=(Fintype.card Z).minFac) : tripleSignature Z=exactCount Z 3 := by
+      have noTwo := no_small_order Z (by decide : 2 ≤ 2) (by omega : 2<(Fintype.card Z).minFac)
+      have noFour (x : Z) : orderOf x ≠ 4 := by
+        intro e
+        have d := orderOf_dvd_card (x := x)
+        rw [e] at d
+        have h := Nat.minFac_le_of_dvd (by decide : 2 ≤ 2) (dvd_trans (by decide : 2∣4) d)
+        omega
+      simp [tripleSignature,involutionPairs,exactCount,noTwo,noFour]
+    have h := same_triple_signature size single
+    simpa only [simplifySig X (three ▸ px),simplifySig Y (three ▸ py)] using h
+  let m := p-1
+  have hm : 3 ≤ m := by dsimp [m];omega
+  have suc : m+1=p := by dsimp [m];omega
+  rw [← suc]
+  apply recover_given_short hm size (column m hm)
+  · rw [short_zero X (by omega),short_zero Y (by omega)]
+  · intro d hd
+    by_cases d0 : d=0
+    · subst d;omega
+    by_cases d1 : d=1
+    · subst d;omega
+    have nx := no_small_order X (by omega : 2 ≤ d) (by omega : d<(Fintype.card X).minFac)
+    have ny := no_small_order Y (by omega : 2 ≤ d) (by omega : d<(Fintype.card Y).minFac)
+    simp [exactCount,nx,ny]
+
 end GroupRecognitionProof
 
 open OMA.S_mo_314068
@@ -1862,6 +1992,8 @@ def H1 : Prop := ∀ (G H : Type) [Group G] [Group H] [Fintype G] [Fintype H] [D
   (Finset.univ.filter (fun g : G => g*g≠1)).card=(Finset.univ.filter (fun h : H => h*h≠1)).card →
   (((Finset.univ.filter (fun a : G => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : G => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : G => orderOf a=4)).card =
   (((Finset.univ.filter (fun a : H => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : H => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : H => orderOf a=4)).card →
+  (Finset.univ.filter (fun x : G => orderOf x=(Fintype.card G).minFac)).card =
+  (Finset.univ.filter (fun x : H => orderOf x=(Fintype.card G).minFac)).card →
   (∀ x y : G, x*y=y*x) → (∃ x y : H, x*y≠y*x) →
   (∀ m i : ℕ, 1 ≤ m → i ≤ m → goodCount G m i=goodCount H m i) → False
 
@@ -1872,6 +2004,8 @@ def H2 : Prop := ∀ (G H : Type) [Group G] [Group H] [Fintype G] [Fintype H] [D
   (Finset.univ.filter (fun g : G => g*g≠1)).card=(Finset.univ.filter (fun h : H => h*h≠1)).card →
   (((Finset.univ.filter (fun a : G => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : G => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : G => orderOf a=4)).card =
   (((Finset.univ.filter (fun a : H => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : H => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : H => orderOf a=4)).card →
+  (Finset.univ.filter (fun x : G => orderOf x=(Fintype.card G).minFac)).card =
+  (Finset.univ.filter (fun x : H => orderOf x=(Fintype.card G).minFac)).card →
   (∃ x y : G, x*y≠y*x) → (∃ x y : H, x*y≠y*x) →
   (∀ m i : ℕ, 1 ≤ m → i ≤ m → goodCount G m i=goodCount H m i) → Nonempty (G ≃* H)
 
@@ -1887,6 +2021,10 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_314068.main := by
     exact (Nat.eq_of_mul_eq_mul_left Fintype.card_pos eq).symm
   have triples := GroupRecognitionProof.same_triple_signature sz (profile 3 2 (by decide) (by decide))
   rw [GroupRecognitionProof.signature_explicit,GroupRecognitionProof.signature_explicit] at triples
+  have least := GroupRecognitionProof.least_prime_count sz squareCounts (profile 3 2 (by decide) (by decide))
+    (fun m hm => profile m 1 (by omega) (by omega))
+  have rev := least.symm
+  rw [sz] at rev
   by_cases g : ∀ x y : G, x*y=y*x
   · by_cases h : ∀ x y : H, x*y=y*x
     · letI : CommGroup G := { ‹Group G› with mul_comm := g }
@@ -1902,11 +2040,11 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_314068.main := by
       have b := split H
       omega
     · push_neg at h
-      exact (mixed G H sz squareCounts triples g h profile).elim
+      exact (mixed G H sz squareCounts triples least g h profile).elim
   · push_neg at g
     by_cases h : ∀ x y : H, x*y=y*x
-    · exact (mixed H G sz.symm squareCounts.symm triples.symm h g (fun m i hm hi => (profile m i hm hi).symm)).elim
+    · exact (mixed H G sz.symm squareCounts.symm triples.symm rev h g (fun m i hm hi => (profile m i hm hi).symm)).elim
     · push_neg at h
-      exact nonabelian G H sz squareCounts triples g h profile
+      exact nonabelian G H sz squareCounts triples least g h profile
 
 end OMA.R_mo_314068_R2
