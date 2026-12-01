@@ -9,7 +9,7 @@ $$
 
 For every fixed $0<s\le1$ with $R(p)>2^{1-s}$, the mean of the $s$-th powers in the first $N$ rows tends to infinity almost surely and in expectation. In fact the expected sum of the $s$-th powers in row $n$ grows at least as fast as a positive constant times $(2^{s-1}R(p))^n$. At $p=1$ both conclusions hold for all $0<s\le1$ by the same finite-row estimate with deterministic mass growth $2$.
 
-At $p=1/2$, for example, $R=(1+\sqrt{17})/4$, which proves divergence already at $s=2/3$ since $(1+\sqrt{17})^3>128$. For every $p\ge73/400$ it suffices that $s>1-\log_2(10001/10000)$. For the ordinary arithmetic mean the sufficient condition extends to $p>(73/400)(10000/10001)^{1/4}$, approximately $0.182495437785$. The strict inequalities matter in this argument. [Original question](https://mathoverflow.net/questions/479618) · [Four-site interval certificate](four-sites/interval-1825.md)
+At $p=1/2$, for example, $R=(1+\sqrt{17})/4$, which proves divergence already at $s=2/3$ since $(1+\sqrt{17})^3>128$. For every $p\ge73/400$ it suffices that $s>1-\log_2(10001/10000)$. For the ordinary arithmetic mean the sufficient condition extends to $p>(73/400)(10000/10001)^{1/4}$, approximately $0.182495437785$. For the first moment, the row-mass comparison further lowers the sufficient threshold to approximately $0.182477909714$. [Sharper first-moment bound](four-sites/coupling.md) [Original question](https://mathoverflow.net/questions/479618) · [Four-site interval certificate](four-sites/interval-1825.md)
 
 ## Two bounds for the mass of an arbitrary finite row
 

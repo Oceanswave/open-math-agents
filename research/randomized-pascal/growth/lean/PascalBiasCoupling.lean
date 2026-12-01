@@ -1,0 +1,75 @@
+import Mathlib
+
+namespace PascalBiasCoupling
+
+/-- Average a function of a finite row of independent Bernoulli coins. -/
+def average (p : ℝ) : ℕ → (List Bool → ℝ) → ℝ
+  | 0, f => f []
+  | n+1, f => p*average p n (fun v => f (true::v)) +
+               (1-p)*average p n (fun v => f (false::v))
+
+/-- Each coordinate change from tails to heads has the indicated upper bound. -/
+def controls : List ℝ → (List Bool → ℝ) → Prop
+  | [], _ => True
+  | d::ds, f => (∀ v : List Bool, v.length=ds.length → f (true::v)-f (false::v) ≤ d) ∧
+      ∀ b, controls ds (fun v => f (b::v))
+
+private theorem average_sub {p d : ℝ} (hp : 0≤p) (hp' : p≤1) (n : ℕ)
+    (f g : List Bool → ℝ) (h : ∀ v : List Bool, v.length=n → f v-g v≤d) :
+    average p n f-average p n g≤d := by
+  induction n generalizing f g with
+  | zero => exact h [] rfl
+  | succ n ih =>
+    have child (b : Bool) := ih (fun v => f (b::v)) (fun v => g (b::v))
+      (fun v hv => h (b::v) (by simp [hv]))
+    simp only [average]
+    linarith only [mul_le_mul_of_nonneg_left (child true) hp,
+      mul_le_mul_of_nonneg_left (child false) (sub_nonneg.mpr hp')]
+
+/-- One-sided comparison for changing all biases, with the sum of coordinate costs. -/
+theorem compare {p q : ℝ} (hp : 0≤p) (hpq : p≤q) (hq : q≤1)
+    (ds : List ℝ) (f : List Bool → ℝ) (h : controls ds f) :
+    average q ds.length f-average p ds.length f ≤ (q-p)*ds.sum := by
+  induction ds generalizing f with
+  | nil => simp [average]
+  | cons d ds ih =>
+    obtain ⟨first,rest⟩ := h
+    have ht (b : Bool) := ih (fun v => f (b::v)) (rest b)
+    have hd := average_sub (hp.trans hpq) hq ds.length
+      (fun v => f (true::v)) (fun v => f (false::v)) first
+    simp only [List.length_cons,average,List.sum_cons]
+    linarith only [mul_le_mul_of_nonneg_left hd (sub_nonneg.mpr hpq),
+      mul_le_mul_of_nonneg_left (ht true) hp,
+      mul_le_mul_of_nonneg_left (ht false) (show 0≤1-p by linarith)]
+
+/-- Paying the bias-change cost with the ordinary row mass gives a corrected potential. -/
+theorem corrected_step {m A r S T P Q : ℝ} (hA : 0≤A) (hm : A < m) (hr : r≤2)
+    (lower : m*S≤P) (drift : r*P ≤ Q+A*(2*S-T)) :
+    ((r*m-2*A)/(m-A))*(P-A*S) ≤ Q-A*T := by
+  have h : 0 ≤ (m-A)*(Q+A*(2*S-T)-r*P) + (2-r)*A*(P-m*S) :=
+    add_nonneg (mul_nonneg (sub_nonneg.mpr hm.le) (sub_nonneg.mpr drift))
+      (mul_nonneg (mul_nonneg (sub_nonneg.mpr hr) hA) (sub_nonneg.mpr lower))
+  rw [div_mul_eq_mul_div,div_le_iff₀ (sub_pos.mpr hm)]
+  linarith only [h]
+
+theorem rate_gt_one {m A r : ℝ} (hm : A < m) (gain : A < m*(r-1)) :
+    1 < (r*m-2*A)/(m-A) := by
+  apply (lt_div_iff₀ (sub_pos.mpr hm)).mpr
+  linarith only [gain]
+
+/-- At these exact constants the corrected potential grows strictly below 73/400. -/
+theorem certified_rate {p : ℝ} (lo : 12888394348/70629888123 < p) (hi : p≤73/400) :
+    let A := (73/400-p)*211895390/(1-p)
+    1 < ((10001/10000)*57256310-2*A)/(57256310-A) := by
+  dsimp only
+  have hp : 0<1-p := by linarith
+  have hA : (73/400-p)*211895390/(1-p)<57256310*((10001/10000:ℝ)-1) := by
+    apply (div_lt_iff₀ hp).mpr
+    linarith only [lo]
+  apply rate_gt_one _ hA
+  linarith only [hA]
+
+#print axioms compare
+#print axioms corrected_step
+#print axioms certified_rate
+end PascalBiasCoupling

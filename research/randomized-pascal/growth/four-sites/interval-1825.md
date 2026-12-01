@@ -7,7 +7,7 @@ $$
 \left(\frac{10001}{10000}\right)^n .
 $$
 
-The arithmetic mean of the first $N$ rows, taken over all their entries, diverges both in expectation and almost surely. A likelihood comparison extends both conclusions to $p>(73/400)(10000/10001)^{1/4}$, approximately $0.182495437785$. This is a sufficient condition. The question for all $p>0$ remains open. [Original question](https://mathoverflow.net/questions/479618) · [Likelihood comparison and fractional moments](../fractional-moments.md)
+The arithmetic mean of the first $N$ rows, taken over all their entries, diverges both in expectation and almost surely. A likelihood comparison extends both conclusions to $p>(73/400)(10000/10001)^{1/4}$, approximately $0.182495437785$. A row-mass comparison improves the sufficient condition to $p>12888394348/70629888123$. [Sharper bias comparison](coupling.md) The question for all $p>0$ remains open. [Original question](https://mathoverflow.net/questions/479618) · [Likelihood comparison and fractional moments](../fractional-moments.md)
 
 ## The interval between the two certificates
 
