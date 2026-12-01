@@ -3,6 +3,8 @@ import OMAStatements.S_mo_314068
 /-! The translate-intersection counts determine every finite abelian group.
 The proof recovers the element-order distribution from the one-loss column
 and the entry at (3,2), then uses the finite abelian structure theorem.
+For arbitrary finite groups, the two-vertex and three-vertex entries force numerical
+constraints on involutions, commuting pairs and elements of orders three and four.
 The orbit-segment lemmas incorporate the earlier proof of hypothesis H3.
 Credit: @Oceanswave. -/
 
@@ -1213,7 +1215,7 @@ private theorem hits_inv {X : Type} [Group X] [DecidableEq X] (q : X) (A : Finse
 private theorem tri_card {X : Type} [Group X] [DecidableEq X] {a b : X} (ha : a≠1) (hb : b≠1) (hab : a≠b) :
     (tri a b).card=3 := by simp [tri,Ne.symm ha,Ne.symm hb,hab]
 
-private theorem edge_first {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
+private theorem edge_first {X : Type} [Group X] [DecidableEq X] {a b : X}
     (ha : a≠1) (hb : b≠1) (hab : a≠b) :
     hits a (tri a b)≠1 ↔ (a^2=1 ∨ a*b=1 ∨ a^2=b) := by
   rw [extra_iff (x := 1) (by simp [tri]) (by simp [tri])]
@@ -1224,11 +1226,65 @@ private theorem edge_first {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
   rw [sq]
   aesop
 
-private theorem edge_last {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
-    (ha : a≠1) (hb : b≠1) (hab : a≠b) :
+
+/-- A normalized triple that has no singleton intersection with any left translate
+has commuting nonidentity entries. -/
+theorem commute_of_no_singleton {G : Type} [Group G] [DecidableEq G] {a b : G}
+    (ha : a ≠ 1) (hb : b ≠ 1) (hab : a ≠ b)
+    (h : ¬ IsGood ({1,a,b} : Finset G) 3 2) : Commute a b := by
+  have hn (g : G) : hits g (tri a b) ≠ 1 := by
+    intro he
+    exact h ⟨tri_card ha hb hab,g,by change hits g (tri a b)+2=3; omega⟩
+  have A := (edge_first ha hb hab).mp (hn a)
+  have B := hn b
+  rw [show tri a b=tri b a by ext; simp [tri,or_comm,or_left_comm]] at B
+  have C := (edge_first hb ha hab.symm).mp B
+  rcases A with aa|ab|aa
+  · rcases C with bb|ba|bb
+    · have ai : a⁻¹=a := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using aa : a*a=1)
+      have bi : b⁻¹=b := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using bb : b*b=1)
+      let g := b*a
+      have ga : g*a=b := by simp [g,mul_assoc,← pow_two,aa]
+      have gn : g≠1 := by
+        intro he
+        rw [he,one_mul] at ga
+        exact hab ga
+      have ex := (extra_iff (q:=g) (x:=a) (A:=tri a b) (by simp [tri]) (by simp [tri,ga])).mp (hn g)
+      obtain ⟨x,hx,hxa,hgx⟩ := ex
+      simp only [tri,Finset.mem_insert,Finset.mem_singleton] at hx hgx
+      rcases hx with h1|h2|h3
+      · rw [h1,mul_one] at hgx
+        rcases hgx with e|e|e
+        · exact (gn e).elim
+        · exact (hb (mul_right_cancel (show b*a=1*a from e.trans (one_mul a).symm))).elim
+        · exact (ha (mul_left_cancel (show b*a=b*1 from e.trans (mul_one b).symm))).elim
+      · exact (hxa h2).elim
+      · rw [h3] at hgx
+        rcases hgx with e|e|e
+        · have z : g=b := by simpa only [bi] using (eq_inv_of_mul_eq_one_left e)
+          exact (ha (mul_left_cancel (show b*a=b*1 from z.trans (mul_one b).symm))).elim
+        · change a*b=b*a
+          calc
+            a*b = (g*b)*b := by rw [e]
+            _ = b*a := by simp [g,mul_assoc,← pow_two,bb]
+        · exact (gn (mul_right_cancel (e.trans (one_mul b).symm))).elim
+    · have eq := inv_eq_of_mul_eq_one_right ba
+      rw [← eq]
+      show b⁻¹*b=b*b⁻¹; simp
+    · rw [← bb]
+      exact (Commute.refl b).pow_left 2
+  · have eq := inv_eq_of_mul_eq_one_right ab
+    rw [← eq]
+    show a*a⁻¹=a⁻¹*a; simp
+  · rw [← aa]
+    exact (Commute.refl a).pow_right 2
+
+
+private theorem edge_last {X : Type} [Group X] [DecidableEq X] {a b : X}
+    (ha : a≠1) (hb : b≠1) (hab : a≠b) (hc : Commute a b) :
     hits (b/a) (tri a b)≠1 ↔ (b^2=a^2 ∨ a^2=b ∨ b^2=a) := by
   rw [extra_iff (x := a) (by simp [tri]) (by simp [tri])]
-  have prod : b/a*b=b^2/a := by simp only [sq,div_eq_mul_inv];ac_rfl
+  have prod : b/a*b=b^2/a := by rw [div_eq_mul_inv, mul_assoc, hc.inv_left.eq, ← mul_assoc,sq,div_eq_mul_inv]
   have v1 : b^2≠b*a := by rw [sq];exact fun h => hab (mul_left_cancel h).symm
   have v2 : b≠b*a := fun h => ha (mul_left_cancel ((mul_one b).trans h)).symm
   simp only [tri,Finset.mem_insert,Finset.mem_singleton]
@@ -1250,8 +1306,8 @@ private theorem edge_last {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
     · refine ⟨b,by simp,Ne.symm hab,Or.inl ?_⟩
       rw [prod,div_eq_iff_eq_mul,h,one_mul]
 
-private theorem tri_no_single {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
-    (ha : a≠1) (hb : b≠1) (hab : a≠b) :
+private theorem tri_no_single {X : Type} [Group X] [DecidableEq X] {a b : X}
+    (ha : a≠1) (hb : b≠1) (hab : a≠b) (hc : Commute a b) :
     (¬ IsGood (tri a b) 3 2) ↔
       (a^2=1 ∨ a*b=1 ∨ a^2=b) ∧ (b^2=1 ∨ a*b=1 ∨ b^2=a) ∧ (b^2=a^2 ∨ a^2=b ∨ b^2=a) := by
   let T := tri a b
@@ -1266,8 +1322,8 @@ private theorem tri_no_single {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
   have perm : tri a b = tri b a := by ext;simp [tri,or_comm,or_left_comm]
   have A := edge_first ha hb hab
   have B := edge_first hb ha (Ne.symm hab)
-  rw [← perm,mul_comm b a] at B
-  have C := edge_last ha hb hab
+  rw [← perm,hc.eq.symm] at B
+  have C := edge_last ha hb hab hc
   rw [complete,← A,← B,← C]
   constructor
   · exact fun h => ⟨h a,h b,h (b/a)⟩
@@ -1281,9 +1337,13 @@ private theorem tri_no_single {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
     have ib : hits b⁻¹ T≠1 := (hits_inv b T).symm ▸ hB
     have ic : hits (a/b) T≠1 := by rw [← inv_div];simpa only [hits_inv] using hC
     have id : hits (1:X) T≠1 := by simp only [hits,shift,one_mul,Finset.image_id',Finset.inter_self];rw [tri_card ha hb hab];decide
+    clear A B C
+    change hits a T ≠ 1 at hA
+    change hits b T ≠ 1 at hB
+    change hits (b/a) T ≠ 1 at hC
     rw [qeq] at one
     simp only [T,tri,Finset.mem_insert,Finset.mem_singleton] at hz hy
-    rcases hz with rfl|rfl|rfl <;> rcases hy with rfl|rfl|rfl <;> (try simp only [div_self',one_div,div_one] at one) <;> first | exact hA one | exact hB one | exact hC one | exact ia one | exact ib one | exact ic one | exact id one
+    rcases hz with rfl|rfl|rfl <;> rcases hy with rfl|rfl|rfl <;> simp_all only [div_self',one_div,div_one]
 
 private theorem ord_three {X : Type} [Group X] {a : X} (ne : a≠1) (pow : a^3=1) : orderOf a=3 := by
   have d := orderOf_dvd_of_pow_eq_one pow
@@ -1296,19 +1356,19 @@ private theorem ord_four {X : Type} [Group X] {a : X} (ne : a^2≠1) (pow : a^4=
   generalize h : orderOf a=k at *
   interval_cases k <;> norm_num at *
 
-private theorem tri_classes {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
-    (ha : a≠1) (hb : b≠1) (hab : a≠b) :
+private theorem tri_classes {X : Type} [Group X] [DecidableEq X] {a b : X}
+    (ha : a≠1) (hb : b≠1) (hab : a≠b) (hc : Commute a b) :
     (¬ IsGood (tri a b) 3 2) ↔
     (a^2=1 ∧ b^2=1) ∨ (orderOf a=3 ∧ b=a⁻¹) ∨ (orderOf a=4 ∧ b=a⁻¹) ∨
     (orderOf a=4 ∧ b=a^2) ∨ (orderOf b=4 ∧ a=b^2) := by
-  rw [tri_no_single ha hb hab]
+  rw [tri_no_single ha hb hab hc]
   have fourth {v : X} : v^2*v^2=v^4 := by rw [← pow_add]
   have cube {v : X} : v^2*v=v^3 := by rw [← pow_succ]
   constructor
   · rintro ⟨A,B,C⟩
     by_cases inverse : a*b=1
     · have inv : b=a⁻¹ := (inv_eq_of_mul_eq_one_right inverse).symm
-      have ab : b*a=1 := by rwa [mul_comm]
+      have ab : b*a=1 := by rwa [hc.eq.symm]
       have sa : a^2≠1 := by
         intro sq
         have self : a=a⁻¹ := (inv_eq_of_mul_eq_one_right (by simpa [pow_two] using sq : a*a=1)).symm
@@ -1317,7 +1377,7 @@ private theorem tri_classes {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
       rcases C with same|s|s
       · exact Or.inr (Or.inr (Or.inl ⟨ord_four sa (by rw [← fourth,← same];simpa only [same] using d),inv⟩))
       · exact Or.inr (Or.inl ⟨ord_three ha (by rw [← cube,s,ab]),inv⟩)
-      · exact Or.inr (Or.inl ⟨ord_three ha (by rw [← cube,mul_comm,← s];simpa only [s] using d),inv⟩)
+      · exact Or.inr (Or.inl ⟨ord_three ha (by rw [← cube,((Commute.refl a).pow_left 2).eq,← s];simpa only [s] using d),inv⟩)
     · rcases A with s|contra|s
       · rcases B with t|contra'|t
         · exact Or.inl ⟨s,t⟩
@@ -1331,7 +1391,7 @@ private theorem tri_classes {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
           apply inverse
           have eq : a^3*a=1*a := by rw [← pow_succ,← fourth,s,← sq,t,one_mul]
           have z := mul_right_cancel eq
-          rw [← s,mul_comm,cube,z]
+          rw [← s,((Commute.refl a).pow_right 2).eq,cube,z]
   · rintro (⟨s,t⟩|⟨e,inv⟩|⟨e,inv⟩|⟨e,s⟩|⟨e,s⟩)
     · exact ⟨Or.inl s,Or.inl t,Or.inl (t.trans s.symm)⟩
     · have p : a^3=1 := e ▸ pow_orderOf_eq_one a
@@ -1349,16 +1409,45 @@ private theorem tri_classes {X : Type} [CommGroup X] [DecidableEq X] {a b : X}
       have t : a^2=1 := by rw [s,sq,fourth,p]
       exact ⟨Or.inl t,Or.inr (Or.inr s.symm),Or.inr (Or.inr s.symm)⟩
 
+/-- Complete classification of normalized triples without a singleton translate intersection. -/
+theorem exceptional_triple {G : Type} [Group G] [DecidableEq G] {a b : G}
+    (ha : a≠1) (hb : b≠1) (hab : a≠b) :
+    (¬IsGood ({1,a,b} : Finset G) 3 2) ↔
+    (a^2=1 ∧ b^2=1 ∧ Commute a b) ∨ (orderOf a=3 ∧ b=a⁻¹) ∨
+    (orderOf a=4 ∧ b=a⁻¹) ∨ (orderOf a=4 ∧ b=a^2) ∨ (orderOf b=4 ∧ a=b^2) := by
+  constructor
+  · intro h
+    have hc := commute_of_no_singleton ha hb hab h
+    have cases := (tri_classes ha hb hab hc).mp h
+    tauto
+  · intro cases
+    have hc : Commute a b := by
+      rcases cases with h|⟨_,rfl⟩|⟨_,rfl⟩|⟨_,rfl⟩|⟨_,rfl⟩
+      · exact h.2.2
+      · show a*a⁻¹=a⁻¹*a; simp
+      · show a*a⁻¹=a⁻¹*a; simp
+      · exact (Commute.refl a).pow_right 2
+      · exact (Commute.refl b).pow_left 2
+    apply (tri_classes ha hb hab hc).mpr
+    tauto
 
-private noncomputable def badPairs (X : Type) [CommGroup X] [DecidableEq X] [Fintype X] : Finset (X × X) := by
+
+/-- Ordered pairs of distinct commuting involutions; the identity is excluded. -/
+private noncomputable def involutionPairs (X : Type) [Group X] [Fintype X] : Finset (X × X) := by
+  classical
+  exact ((Finset.univ.filter (fun a : X => orderOf a=2)).offDiag).filter
+    (fun pair => Commute pair.1 pair.2)
+
+
+private noncomputable def badPairs (X : Type) [Group X] [DecidableEq X] [Fintype X] : Finset (X × X) := by
   classical
   exact Finset.univ.filter (fun p : X × X => p.1≠1 ∧ p.2≠1 ∧ p.1≠p.2 ∧ ¬IsGood (tri p.1 p.2) 3 2)
 
-private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq X] :
-    (badPairs X).card = (exactCount X 2*exactCount X 2-exactCount X 2)+exactCount X 3+3*exactCount X 4 := by
+private theorem badPairs_card (X : Type) [Group X] [Fintype X] [DecidableEq X] :
+    (badPairs X).card = (involutionPairs X).card+exactCount X 3+3*exactCount X 4 := by
   classical
   let E (k : ℕ) := Finset.univ.filter (fun x : X => orderOf x=k)
-  let D : Fin 5 → Finset (X × X) := ![(E 2).offDiag,(E 3).image (fun a => (a,a⁻¹)),
+  let D : Fin 5 → Finset (X × X) := ![involutionPairs X,(E 3).image (fun a => (a,a⁻¹)),
     (E 4).image (fun a => (a,a⁻¹)),(E 4).image (fun a => (a,a^2)),(E 4).image (fun a => (a^2,a))]
   let tag : Fin 5 → ℕ × ℕ := ![(2,2),(3,3),(4,4),(4,2),(2,4)]
   have mem (a : X) (k : ℕ) : a ∈ E k ↔ orderOf a=k := by simp [E]
@@ -1380,7 +1469,7 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
     omega
   have colors (i : Fin 5) (u : X×X) (h : u ∈ D i) : (orderOf u.1,orderOf u.2)=tag i := by
     fin_cases i
-    · obtain ⟨a,b,_⟩ := Finset.mem_offDiag.mp h
+    · obtain ⟨a,b,_⟩ := Finset.mem_offDiag.mp (Finset.mem_filter.mp h).1
       exact Prod.ext ((mem _ _).mp a) ((mem _ _).mp b)
     all_goals obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp h
     all_goals first | exact Prod.ext ((mem _ _).mp ha) ((orderOf_inv a).trans ((mem _ _).mp ha))
@@ -1396,9 +1485,9 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
     constructor
     · intro h
       obtain ⟨ha,hb,diff,bad⟩ := (Finset.mem_filter.mp h).2
-      rcases (tri_classes ha hb diff).mp bad with h|h|h|h|h
-      · exact Finset.mem_biUnion.mpr ⟨0,Finset.mem_univ _,Finset.mem_offDiag.mpr
-          ⟨(mem _ _).mpr (s2.mpr ⟨ha,h.1⟩),(mem _ _).mpr (s2.mpr ⟨hb,h.2⟩),diff⟩⟩
+      rcases (exceptional_triple ha hb diff).mp bad with h|h|h|h|h
+      · exact Finset.mem_biUnion.mpr ⟨0,Finset.mem_univ _,Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr
+          ⟨(mem _ _).mpr (s2.mpr ⟨ha,h.1⟩),(mem _ _).mpr (s2.mpr ⟨hb,h.2.1⟩),diff⟩,h.2.2⟩⟩
       · exact Finset.mem_biUnion.mpr ⟨1,Finset.mem_univ _,Finset.mem_image.mpr ⟨a,(mem _ _).mpr h.1,Prod.ext rfl h.2.symm⟩⟩
       · exact Finset.mem_biUnion.mpr ⟨2,Finset.mem_univ _,Finset.mem_image.mpr ⟨a,(mem _ _).mpr h.1,Prod.ext rfl h.2.symm⟩⟩
       · exact Finset.mem_biUnion.mpr ⟨3,Finset.mem_univ _,Finset.mem_image.mpr ⟨a,(mem _ _).mpr h.1,Prod.ext rfl h.2.symm⟩⟩
@@ -1409,10 +1498,10 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
       apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_univ _,?_⟩
       fin_cases i
-      · obtain ⟨ma,mb,ne⟩ := Finset.mem_offDiag.mp h
+      · obtain ⟨ma,mb,ne⟩ := Finset.mem_offDiag.mp (Finset.mem_filter.mp h).1
         have A := s2.mp ((mem _ _).mp ma)
         have B := s2.mp ((mem _ _).mp mb)
-        exact ⟨A.1,B.1,ne,(tri_classes A.1 B.1 ne).mpr (Or.inl ⟨A.2,B.2⟩)⟩
+        exact ⟨A.1,B.1,ne,(exceptional_triple A.1 B.1 ne).mpr (Or.inl ⟨A.2,B.2,(Finset.mem_filter.mp h).2⟩)⟩
       all_goals obtain ⟨t,ht,he⟩ := Finset.mem_image.mp h
       all_goals have org := (mem _ _).mp ht
       · have fEq : a=t := (congrArg Prod.fst he).symm
@@ -1420,13 +1509,13 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
         subst a
         subst b
         obtain ⟨A,B,diff⟩ := valid ht (by decide)
-        exact ⟨A,B,diff,(tri_classes A B diff).mpr (Or.inr (Or.inl ⟨org,rfl⟩))⟩
+        exact ⟨A,B,diff,(exceptional_triple A B diff).mpr (Or.inr (Or.inl ⟨org,rfl⟩))⟩
       · have fEq : a=t := (congrArg Prod.fst he).symm
         have sEq : b=t⁻¹ := (congrArg Prod.snd he).symm
         subst a
         subst b
         obtain ⟨A,B,diff⟩ := valid ht (by decide)
-        exact ⟨A,B,diff,(tri_classes A B diff).mpr (Or.inr (Or.inr (Or.inl ⟨org,rfl⟩)))⟩
+        exact ⟨A,B,diff,(exceptional_triple A B diff).mpr (Or.inr (Or.inr (Or.inl ⟨org,rfl⟩)))⟩
       · have fEq : a=t := (congrArg Prod.fst he).symm
         have sEq : b=t^2 := (congrArg Prod.snd he).symm
         subst a
@@ -1434,7 +1523,7 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
         have A := (valid ht (by decide)).1
         have B := (s2.mp (fourth org)).1
         have diff : t≠t^2 := by intro e;have N := congrArg orderOf e;rw [fourth org,org] at N;omega
-        exact ⟨A,B,diff,(tri_classes A B diff).mpr (Or.inr (Or.inr (Or.inr (Or.inl ⟨org,rfl⟩))))⟩
+        exact ⟨A,B,diff,(exceptional_triple A B diff).mpr (Or.inr (Or.inr (Or.inr (Or.inl ⟨org,rfl⟩))))⟩
       · have fEq : a=t^2 := (congrArg Prod.fst he).symm
         have sEq : b=t := (congrArg Prod.snd he).symm
         subst a
@@ -1442,7 +1531,7 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
         have B := (valid ht (by decide)).1
         have A := (s2.mp (fourth org)).1
         have diff : t^2≠t := by intro e;have N := congrArg orderOf e;rw [fourth org,org] at N;omega
-        exact ⟨A,B,diff,(tri_classes A B diff).mpr (Or.inr (Or.inr (Or.inr (Or.inr ⟨org,rfl⟩))))⟩
+        exact ⟨A,B,diff,(exceptional_triple A B diff).mpr (Or.inr (Or.inr (Or.inr (Or.inr ⟨org,rfl⟩))))⟩
   have i1 : Function.Injective (fun t : X => (t,t⁻¹)) := fun _ _ h => congrArg Prod.fst h
   have i2 : Function.Injective (fun t : X => (t,t^2)) := fun _ _ h => congrArg Prod.fst h
   have i3 : Function.Injective (fun t : X => (t^2,t)) := fun _ _ h => congrArg Prod.snd h
@@ -1450,15 +1539,15 @@ private theorem badPairs_card (X : Type) [CommGroup X] [Fintype X] [DecidableEq 
   simp only [Fin.sum_univ_succ,D,Matrix.cons_val_zero,Matrix.cons_val_succ,Finset.offDiag_card,
     Finset.card_image_of_injective _ i1,Finset.card_image_of_injective _ i2,
     Finset.card_image_of_injective _ i3,Finset.sum_empty,Finset.univ_eq_empty,add_zero]
-  change _=( (E 2).card*(E 2).card-(E 2).card)+(E 3).card+3*(E 4).card
+  change _=(involutionPairs X).card+(E 3).card+3*(E 4).card
   omega
 
 
-private noncomputable def badTriples (X : Type) [CommGroup X] [Fintype X] [DecidableEq X] : Finset (Finset X) := by
+private noncomputable def badTriples (X : Type) [Group X] [Fintype X] [DecidableEq X] : Finset (Finset X) := by
   classical
   exact (Finset.univ.powersetCard 3).filter (fun A : Finset X => ¬ IsGood A 3 2)
 
-private theorem badTriples_good (X : Type) [CommGroup X] [Fintype X] [DecidableEq X] :
+private theorem badTriples_good (X : Type) [Group X] [Fintype X] [DecidableEq X] :
     (badTriples X).card+goodCount X 3 2=(Fintype.card X).choose 3 := by
   classical
   let B := (Finset.univ : Finset X).powersetCard 3
@@ -1473,7 +1562,7 @@ private theorem badTriples_good (X : Type) [CommGroup X] [Fintype X] [DecidableE
 
 private def rightSet {X : Type} [Group X] (x : X) (A : Finset X) := A.map (Equiv.mulRight x).toEmbedding
 
-private theorem right_good {X : Type} [CommGroup X] [DecidableEq X] (x : X) (A : Finset X) (m i : ℕ) :
+private theorem right_good {X : Type} [Group X] [DecidableEq X] (x : X) (A : Finset X) (m i : ℕ) :
     IsGood (rightSet x A) m i ↔ IsGood A m i := by
   have E (g : X) : shift g (rightSet x A)=(shift g A).map (Equiv.mulRight x).toEmbedding := by
     simp only [shift,rightSet,Finset.map_eq_image,Finset.image_image,Function.comp_def,Equiv.coe_toEmbedding,Equiv.coe_mulRight,mul_assoc]
@@ -1487,10 +1576,10 @@ private theorem right_good {X : Type} [CommGroup X] [DecidableEq X] (x : X) (A :
   rw [E,rightSet,← Finset.map_inter,Finset.card_map]
   rfl
 
-private theorem right_tri {X : Type} [CommGroup X] [DecidableEq X] (x a b : X) :
+private theorem right_tri {X : Type} [Group X] [DecidableEq X] (x a b : X) :
     rightSet x (tri a b)={x,a*x,b*x} := by simp [rightSet,tri]
 
-private theorem normalized_triples (X : Type) [CommGroup X] [Fintype X] [DecidableEq X] :
+private theorem normalized_triples (X : Type) [Group X] [Fintype X] [DecidableEq X] :
     6*(badTriples X).card=Fintype.card X*(badPairs X).card := by
   classical
   let B := badTriples X
@@ -1572,6 +1661,13 @@ private theorem normalized_triples (X : Type) [CommGroup X] [Fintype X] [Decidab
         rw [image,ax]
   rw [← mark,← bij,Finset.card_product,Finset.card_univ]
 
+/-- Triple subsets with no singleton intersection with any left translate, in an arbitrary finite group. -/
+theorem triple_singletons (X : Type) [Group X] [Fintype X] [DecidableEq X] :
+    6*((Fintype.card X).choose 3-goodCount X 3 2) =
+      Fintype.card X*((involutionPairs X).card+exactCount X 3+3*exactCount X 4) := by
+  have size := badTriples_good X
+  rw [show (Fintype.card X).choose 3-goodCount X 3 2=(badTriples X).card by omega,
+    normalized_triples,badPairs_card]
 
 /-- The one-loss entries and the exceptional triple entry recover a finite
 abelian group once its order and the number of square roots of one are given. -/
@@ -1589,10 +1685,43 @@ theorem abelian_recognition {X Y : Type} [CommGroup X] [CommGroup Y] [Fintype X]
   have f := normalized_triples X
   rw [b,size,normalized_triples Y] at f
   have pairs := Nat.eq_of_mul_eq_mul_left (Fintype.card_pos (α := Y)) f
-  rw [badPairs_card,badPairs_card,twos] at pairs
+  have allPairs (Z : Type) [CommGroup Z] [Fintype Z] :
+      (involutionPairs Z).card = exactCount Z 2*exactCount Z 2-exactCount Z 2 := by
+    classical
+    have allComm (u : Z×Z) : Commute u.1 u.2 := mul_comm _ _
+    simp [involutionPairs,allComm,Finset.offDiag_card,exactCount]
+  rw [badPairs_card,badPairs_card,allPairs,allPairs,twos] at pairs
   have sum := three_four_sum size squares (column 3 le_rfl)
   apply recognition_from_three size squares _ column
   omega
+
+
+/-- Ordered commuting-involution pairs plus the contributions of elements of order three or four. -/
+private noncomputable def tripleSignature (X : Type) [Group X] [Fintype X] :=
+  (involutionPairs X).card + exactCount X 3 + 3*exactCount X 4
+
+private theorem signature_explicit (X : Type) [Group X] [Fintype X] [DecidableEq X] :
+    tripleSignature X = (((Finset.univ.filter (fun a : X => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : X => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : X => orderOf a=4)).card := by
+  have pairs : involutionPairs X = (((Finset.univ.filter (fun a : X => orderOf a=2)).offDiag).filter
+      (fun v => v.1*v.2=v.2*v.1)) := by
+    classical
+    ext u
+    unfold involutionPairs
+    constructor <;> intro hu <;>
+      obtain ⟨mem,comm⟩ := Finset.mem_filter.mp hu <;>
+      obtain ⟨a,b,ne⟩ := Finset.mem_offDiag.mp mem <;>
+      exact Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr
+        ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp a).2⟩,
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp b).2⟩,ne⟩,comm⟩
+  rw [tripleSignature,pairs]
+  rfl
+
+theorem same_triple_signature {G H : Type} [Group G] [Group H] [Fintype G] [Fintype H]
+    [DecidableEq G] [DecidableEq H] (size : Fintype.card G=Fintype.card H)
+    (single : goodCount G 3 2=goodCount H 3 2) : tripleSignature G=tripleSignature H := by
+  have eq := triple_singletons G
+  rw [size,single,triple_singletons] at eq
+  exact Nat.eq_of_mul_eq_mul_left Fintype.card_pos eq.symm
 
 end GroupRecognitionProof
 
@@ -1727,18 +1856,22 @@ theorem zero_column (m : ℕ) : goodCount G m 0 = (Fintype.card G).choose m := b
 
 
 /-- Distinguish a finite abelian group from a finite nonabelian group of the
-same order with the same count of elements whose square differs from one. -/
+same order and with the same involution count and exceptional-triple signature. -/
 def H1 : Prop := ∀ (G H : Type) [Group G] [Group H] [Fintype G] [Fintype H] [DecidableEq G] [DecidableEq H],
   Fintype.card G=Fintype.card H →
   (Finset.univ.filter (fun g : G => g*g≠1)).card=(Finset.univ.filter (fun h : H => h*h≠1)).card →
+  (((Finset.univ.filter (fun a : G => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : G => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : G => orderOf a=4)).card =
+  (((Finset.univ.filter (fun a : H => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : H => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : H => orderOf a=4)).card →
   (∀ x y : G, x*y=y*x) → (∃ x y : H, x*y≠y*x) →
   (∀ m i : ℕ, 1 ≤ m → i ≤ m → goodCount G m i=goodCount H m i) → False
 
 /-- Recognize two finite nonabelian groups of equal order with matching
-translate-intersection profiles and equal numbers of involutions. -/
+translate-intersection profiles, involution counts and exceptional-triple signatures. -/
 def H2 : Prop := ∀ (G H : Type) [Group G] [Group H] [Fintype G] [Fintype H] [DecidableEq G] [DecidableEq H],
   Fintype.card G=Fintype.card H →
   (Finset.univ.filter (fun g : G => g*g≠1)).card=(Finset.univ.filter (fun h : H => h*h≠1)).card →
+  (((Finset.univ.filter (fun a : G => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : G => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : G => orderOf a=4)).card =
+  (((Finset.univ.filter (fun a : H => orderOf a=2)).offDiag).filter (fun v => v.1*v.2=v.2*v.1)).card + (Finset.univ.filter (fun a : H => orderOf a=3)).card + 3*(Finset.univ.filter (fun a : H => orderOf a=4)).card →
   (∃ x y : G, x*y≠y*x) → (∃ x y : H, x*y≠y*x) →
   (∀ m i : ℕ, 1 ≤ m → i ≤ m → goodCount G m i=goodCount H m i) → Nonempty (G ≃* H)
 
@@ -1752,6 +1885,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_314068.main := by
     have eq := GoodPairs.count_pairs (G := G)
     rw [profile 2 1 (by decide) (by decide),GoodPairs.count_pairs,sz] at eq
     exact (Nat.eq_of_mul_eq_mul_left Fintype.card_pos eq).symm
+  have triples := GroupRecognitionProof.same_triple_signature sz (profile 3 2 (by decide) (by decide))
+  rw [GroupRecognitionProof.signature_explicit,GroupRecognitionProof.signature_explicit] at triples
   by_cases g : ∀ x y : G, x*y=y*x
   · by_cases h : ∀ x y : H, x*y=y*x
     · letI : CommGroup G := { ‹Group G› with mul_comm := g }
@@ -1767,11 +1902,11 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_314068.main := by
       have b := split H
       omega
     · push_neg at h
-      exact (mixed G H sz squareCounts g h profile).elim
+      exact (mixed G H sz squareCounts triples g h profile).elim
   · push_neg at g
     by_cases h : ∀ x y : H, x*y=y*x
-    · exact (mixed H G sz.symm squareCounts.symm h g (fun m i hm hi => (profile m i hm hi).symm)).elim
+    · exact (mixed H G sz.symm squareCounts.symm triples.symm h g (fun m i hm hi => (profile m i hm hi).symm)).elim
     · push_neg at h
-      exact nonabelian G H sz squareCounts g h profile
+      exact nonabelian G H sz squareCounts triples g h profile
 
 end OMA.R_mo_314068_R2
