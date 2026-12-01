@@ -46,13 +46,28 @@ The following probability argument derives the single-realization statement from
 
 A specified odd residue forces an odd entry at one of the offsets. Each possible shift has at most $3^k$ such starts through the first $2^k$ rows, giving zero limiting frequency deterministically. There are countably many finite sets of offsets and residue prescriptions, so all their frequency statements hold on a common event of probability one. The lower bound for the empirical mean follows from $A_{n,j}\ge 2\,\mathbf 1_{A_{n,j}\equiv2\ (4)}$.
 
-For sum probabilities of at least one fifth, the single-realization law also forces the empirical mean to diverge when combined with the growth certificate. [Proof](../growth/sample-paths.md)
+For sum probabilities of at least $37/200$, the single-realization law also forces the empirical mean to diverge when combined with the four-site growth certificate. [Proof](../growth/four-sites/README.md)
+
+## Patterns spanning several rows
+
+A finite collection of sites in different rows has an explicit joint limiting law. Specify each site by $(r,d)$, meaning column $j+d+r$ in row $n+r$ for a start $(n,j)$. Take $w$ large enough that $r+d<w$ for every site. Choose $w$ independent fair bits $b_0,\dots,b_{w-1}$. The limiting residue at $(r,d)$ is twice the bit
+
+$$
+\sum_{k=0}^r \binom rk b_{d+k} \pmod 2.
+$$
+
+This applies in expectation and almost surely for the empirical frequencies of starts. On a base row of even entries, addition and absolute difference give exactly the same second bit, the XOR of the parent bits. Induction gives the binomial formula. The $2^w$ base words of zeros and twos each have limiting frequency $2^{-w}$ and exhaust the starts up to a set of vanishing density. Thus a prescribed even space-time pattern has limiting frequency equal to the fraction of base words producing it. If the binary linear system is consistent and its coefficient matrix has rank $s$, the fraction is $2^{-s}$. Inconsistency gives zero. Prescribing an odd residue also has frequency zero. Arbitrary fixed relative horizontal offsets can be brought into the given indexing by a common horizontal shift, costing only $O(1/N)$ in a prefix of $N$ rows.
+
+For a pair of adjacent parents and their common child, the four triples $(0,0,0),(0,2,2),(2,0,2),(2,2,0)$ each occupy one quarter of starts. Along the diagonal sites $(0,0),(1,0),\dots,(h-1,0)$, each new equation introduces its own new base bit with coefficient one, so all $2^h$ even tracks have equal frequencies. These frequencies average over triangular starts.
+
+Lean verifies both the unconditional expected space-time frequency and the deterministic transfer from horizontal frequencies to space-time frequencies, in each case by counting compatible initial words. The rank expression follows by linear algebra. [Space-time proof](PascalSpacetime.lean)
 
 ## Checking the formal portion
 
-Use the project's pinned formal-conjectures environment with the original statement module already built. Copy the two source files into that checkout and run the commands below from its root. The printed axiom lists cover both frequency statements and the finite quantitative estimate. The almost-sure argument is given above in steps 1–4. [Prerequisite Lean source](../PascalPartial.lean)
+Use the project's pinned formal-conjectures environment with the original statement module already built. Copy the three source files into that checkout and run the commands below from its root. The printed axiom lists cover both frequency statements and the finite quantitative estimate. The almost-sure argument is given above in steps 1–4. [Prerequisite Lean source](../PascalPartial.lean)
 
 ```sh
 lake env lean -o .lake/build/lib/lean/PascalPartial.olean PascalPartial.lean
-lake env lean PascalPatterns.lean
+lake env lean -o .lake/build/lib/lean/PascalPatterns.olean PascalPatterns.lean
+lake env lean PascalSpacetime.lean
 ```

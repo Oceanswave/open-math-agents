@@ -1,16 +1,16 @@
-# Divergence for sum probabilities of at least 19/100
+# Divergence for sum probabilities of at least 37/200
 
-For the randomized Pascal triangle with independent sum probability $19/100\le p\le1$, let $S_n$ be the sum of row $n$, starting in row zero. Then
+For the randomized Pascal triangle with independent sum probability $37/200\le p\le1$, let $S_n$ be the sum of row $n$, starting in row zero. Then
 
 $$
-\mathbb E S_n\ge \frac{200000000}{266942108}\left(\frac{10001}{10000}\right)^n .
+\mathbb E S_n\ge \frac{200000014}{325095966}\left(\frac{10001}{10000}\right)^n .
 $$
 
 The mean of the entries in the first $N$ rows tends to infinity in expectation and almost surely. The proof uses a potential on four consecutive sites in each row. The accompanying integer certificate can be checked using the Python standard library. A separate Lean development establishes both the expected-mean theorem and a stationary-law obstruction for $p\ge199/1000$. [Original question](https://mathoverflow.net/questions/479618) · [Lean theorems](../lean/PascalAt199.lean)
 
 ## Four-site observables
 
-Write $x=(x_0,x_1,x_2,x_3)$, $x^*=(x_3,x_2,x_1,x_0)$ and take the 54 rows $(f,A,B)$ of the certificate, where $f$ is an integer vector of length four. With scalar coefficients $e,b,g,h$ from the fields `ends`, `inner`, `end_flux`, `inner_flux`, respectively, put
+Write $x=(x_0,x_1,x_2,x_3)$, $x^*=(x_3,x_2,x_1,x_0)$ and take the 75 rows $(f,A,B)$ of the certificate, where $f$ is an integer vector of length four. With scalar coefficients $e,b,g,h$ from the fields `ends`, `inner`, `end_flux`, `inner_flux`, respectively, put
 
 $$
 \begin{aligned}
@@ -28,7 +28,7 @@ $$
 r\big((P(L)+P(R))/2+H(L)-H(R)\big).
 $$
 
-At the base bias $p_0=19/100$, verify five laws indexed by $i=0,\dots,4$. Choose a uniformly random subset of $i$ of the four positions, force heads there and use independent base-bias coins elsewhere. In the general case, independently force each position with probability $(p-p_0)/(1-p_0)$, then condition on how many positions were forced. This expresses the desired law as a convex combination of the five verified laws. [Coefficients](p019/certificate.json)
+At the base bias $p_0=37/200$, verify five laws indexed by $i=0,\dots,4$. Choose a uniformly random subset of $i$ of the four positions, force heads there and use independent base-bias coins elsewhere. In the general case, independently force each position with probability $(p-p_0)/(1-p_0)$, then condition on how many positions were forced. This expresses the desired law as a convex combination of the five verified laws. [Coefficients](p0185/certificate.json)
 
 ## Checking every parent configuration
 
@@ -36,13 +36,13 @@ For each ordering of the five parent values, express them as successive sums of 
 
 The certificate divides each nonnegative cone into smaller cones. At a split, two generating rays $u,v$ and a positive combination $a u+b v$ are specified. Replacing $u$ by the new ray in one child, and $v$ by it in the other, covers the parent cone. Indeed, for coefficients $s,t\ge0$ of $u,v$, subtract $\min(s/a,t/b)$ times the combination; at least one original coefficient becomes zero. Rescaling the new ray leaves its cone unchanged.
 
-At each leaf, a positive-weight absolute form whose sign varies across generators is bounded below by a linear multiple of the form. The verifier checks that the absolute slope is at most one. Forms of fixed sign are already linear. For a negative-weight absolute form, the triangle inequality bounds it below at any nonnegative combination of rays by the same combination of its values at those rays. It therefore suffices to check the resulting lower expression on the five generators. All slope and generator checks use integers. The supplied trees prove all 300 controls in 21,860 leaves. [Cone witnesses](p019/cones.json.gz) · [Verifier](verify.py)
+At each leaf, a positive-weight absolute form whose sign varies across generators is bounded below by a linear multiple of the form. The verifier checks that the absolute slope is at most one. Forms of fixed sign are already linear. For a negative-weight absolute form, the triangle inequality bounds it below at any nonnegative combination of rays by the same combination of its values at those rays. It therefore suffices to check the resulting lower expression on the five generators. All slope and generator checks use integers. The supplied trees prove all 300 controls in 49,609 leaves. [Cone witnesses](p0185/cones.json.gz) · [Verifier](verify.py)
 
 ## From the local bound to the two limit theorems
 
-Sum $P$ over all translates in the zero-padded row. The two flux sums cancel. Pairs with a zero outside the support propagate the remaining parent identically under either outcome, so the same calculation covers the boundary. The singleton row gives 200,000,000. The absolute value of the sum of $P$ on any nonnegative row is at most 266,942,108 times the row mass by the triangle inequality. Iterating the local inequality proves the displayed row estimate. The last row alone then gives divergence in expectation for the prefix mean.
+Sum $P$ over all translates in the zero-padded row. The two flux sums cancel. Pairs with a zero outside the support propagate the remaining parent identically under either outcome, so the same calculation covers the boundary. The singleton row gives 200,000,014. The absolute value of the sum of $P$ on any nonnegative row is at most 325,095,966 times the row mass by the triangle inequality. Iterating the local inequality proves the displayed row estimate. The last row alone then gives divergence in expectation for the prefix mean.
 
-For the almost-sure assertion one also needs a positive lower bound for the potential. The exact minimum of $P$ on $x_i\ge0$, $\sum_i x_i=1$ is 14,653,628. Each feature plane cuts the simplex into cells of linearity. Every vertex comes from three independent feature or coordinate boundary planes and the normalization plane. The verifier enumerates the oriented nonnegative null directions by signed minors, then checks every distinct ray using rational arithmetic. There are 8,376 such rays.
+For the almost-sure assertion one also needs a positive lower bound for the potential. The exact minimum of $P$ on $x_i\ge0$, $\sum_i x_i=1$ is $28{,}821{,}129/2$. Each feature plane cuts the simplex into cells of linearity. Every vertex comes from three independent feature or coordinate boundary planes and the normalization plane. The verifier enumerates the oriented nonnegative null directions by signed minors, then checks every distinct ray using rational arithmetic. There are 13,223 such rays.
 
 A bounded subsequence of prefix means would yield a limiting distribution of five consecutive parents with finite coordinate means. The left four, the right four and the independently updated four would have identical laws. For completeness, for each exact four-tuple subtract its conditional probability from its actual child-window indicator. In a fixed row the centered indicators are independent conditional on the row at horizontal separation at least four. Their row sum has variance $O(n+1)$. The expected sum of absolute row errors through height $N$ is $O(N^{3/2})$, yielding an almost-sure vanishing prefix error by Markov's inequality and dyadic enclosure. Shifted boundary terms cost $O(1/N)$, and bounded coordinate means give tightness on the countable space of five-tuples. Passing to the limit yields the stated equality of laws. [Full compactness argument for the same update](../sample-paths.md)
 
@@ -50,8 +50,10 @@ For $p<1$, almost surely half the entries have residue two modulo four, so the l
 
 ## Reproduce
 
-Run this command from this directory using Python 3.10 or newer. It reads the fixed integer coefficients and compressed cone witnesses, reconstructs the exact local inequalities, and checks the potential minimum and row constants. The first-moment case $0<p<19/100$ remains open in this argument.
+Run this command from this directory using Python 3.10 or newer. It reads the fixed integer coefficients and compressed cone witnesses, reconstructs the exact local inequalities, and checks the potential minimum and row constants. The first-moment case $0<p<37/200$ remains open in this argument.
 
 ```sh
-python3 verify.py p019
+python3 verify.py p0185
 ```
+
+The smaller certificate in `p019` verifies $p\ge19/100$ in 21,860 leaves. It gives row seed 200,000,000, row upper coefficient 266,942,108, and minimum normalized potential 14,653,628 on 8,376 rays. Run `python3 verify.py p019` to reproduce it. [Smaller certificate](p019/certificate.json)
