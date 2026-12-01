@@ -31,4 +31,4 @@ For a step of order greater than $m$, the subset is a consecutive run. A run wit
 
 Replace the tail in the formula by $n-\sum_{d\le m}a_d-a_{m+1}$. All terms except $a_{m+1}$ now agree, since $S_m(G)=S_m(C)$. Its coefficient is $-n/2$ when $m+1$ is composite and $n(1/m-1/2)$ when $m+1$ is prime. Both are nonzero. This proves equality at the next order.
 
-Finally $C$ has an element of order $n$, so $G$ does too, and that element generates $G$. This also covers the trivial group. The subgroup construction and induction above are a written proof. The linked Lean file checks the counting identities it uses.
+Finally $C$ has an element of order $n$, so $G$ does too, and that element generates $G$. This also covers the trivial group. The Lean declaration `GroupRecognitionProof.cyclic_recognition` proves the full theorem, including the subgroup construction, the simultaneous transport of short witnesses and the induction. The reduction uses this result before splitting the remaining noncyclic cases. [Kernel-checked cyclic recognition theorem](https://github.com/Oceanswave/open-math-agents/blob/dc1d387fbeb487d470b8b8aeef9cb95594bf05a2/reductions/mo-314068.R2.lean)
