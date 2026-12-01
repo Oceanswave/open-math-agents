@@ -18,6 +18,8 @@ For $p\ge5$, set $m=p-1$. A translate losing exactly one point has one partial r
 
 If $|g|\ge m+2$, the run has exactly two witnesses, $g$ and $g^{-1}$. Indeed any witness is a directed difference of two run points and hence a power of $g$. The translate by a shift of $s$ positions on a cycle of length $d$ loses $\min(s,d-s,m,d-m)$ points for $0<s<d$. Here $m,d-m\ge2$, so loss one requires $s=1$ or $s=d-1$. These subsets contribute $n(n-1-a)/2$. Adding the two contributions proves the last row. For example $F(4,1)=1430$ for the cyclic group of order $55$, and $F(4,1)=880$ for the nonabelian group of order $55$.
 
+A further induction recognizes cyclic groups of arbitrary finite order. [Cyclic recognition proof](cyclic-recognition.md)
+
 ## Consequences for recognition
 
 **Groups of order $pq$.** Suppose $p<q$ are primes. Up to isomorphism there is one cyclic group and at most one nonabelian group of order $pq$. The cyclic group has $p-1$ elements of order $p$. In the nonabelian case the Sylow $q$-subgroup is normal and the Sylow $p$-subgroup is not, since two normal Sylow subgroups would commute. The number of Sylow $p$-subgroups must then be $q$, so there are $q(p-1)$ elements of order $p$. The recovered count distinguishes the two groups whenever both exist. [Keith Conrad, *Semidirect Products*, Section 3](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf#page=10)
