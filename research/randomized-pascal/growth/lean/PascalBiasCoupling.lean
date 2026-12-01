@@ -81,6 +81,20 @@ theorem certified_rate_018 {p : ℝ} (lo : 1737590360661/9654471777361 < p) (hi 
   apply rate_gt_one _ hA
   linarith only [hA]
 
+/-- The four-site certificate at 71/400 gives the following open lower endpoint. -/
+theorem certified_rate_01775 {p : ℝ} (lo : 23084897229377/130071719125877 < p)
+    (hi : p ≤ 71/400) :
+    let A := (71/400-p)*6503758170/(1-p)
+    1 < ((10001/10000)*(3444274123/2)-2*A)/((3444274123/2)-A) := by
+  dsimp only
+  have hp : 0 < 1-p := by linarith
+  have hA : (71/400-p)*6503758170/(1-p) < (3444274123/2)*((10001/10000:ℝ)-1) := by
+    apply (div_lt_iff₀ hp).mpr
+    linarith only [lo]
+  apply rate_gt_one _ hA
+  linarith only [hA]
+
+#print axioms certified_rate_01775
 #print axioms certified_rate_018
 #print axioms compare
 #print axioms corrected_step
