@@ -94,6 +94,33 @@ theorem certified_rate_01775 {p : ℝ} (lo : 23084897229377/130071719125877 < p)
   apply rate_gt_one _ hA
   linarith only [hA]
 
+/-- A balanced four-site linear correction cancels whenever all four translates
+have the same total mass. Zero padding supplies this identity for a finite row. -/
+theorem balanced_row {ι : Type*} [Fintype ι] (w a b c d : ι → ℝ)
+    (m t S : ℝ) (ha : ∑ i, a i = S) (hb : ∑ i, b i = S)
+    (hc : ∑ i, c i = S) (hd : ∑ i, d i = S)
+    (h : ∀ i, m*(a i+b i+c i+d i)+t*(a i+d i-b i-c i) ≤ w i) :
+    4*m*S ≤ ∑ i, w i := by
+  have hh := Finset.sum_le_sum (s := Finset.univ) (fun i _ => h i)
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
+    ha, hb, hc, hd] at hh
+  linarith only [hh]
+
+/-- The balanced mass bound and compatible slopes give a stronger growth rate. -/
+theorem certified_rate_balanced {p : ℝ} (lo : 1919694570033/10816559041283 < p)
+    (hi : p ≤ 71/400) :
+    let A := (71/400-p)*6490113900/(1-p)
+    1 < ((10001/10000)*1784752302-2*A)/(1784752302-A) := by
+  dsimp only
+  have hp : 0 < 1-p := by linarith
+  have hA : (71/400-p)*6490113900/(1-p) < 1784752302*((10001/10000:ℝ)-1) := by
+    apply (div_lt_iff₀ hp).mpr
+    linarith only [lo]
+  apply rate_gt_one _ hA
+  linarith only [hA]
+
+#print axioms balanced_row
+#print axioms certified_rate_balanced
 #print axioms certified_rate_01775
 #print axioms certified_rate_018
 #print axioms compare

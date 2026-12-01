@@ -41,8 +41,8 @@ def extreme_rays(dimension, normals, nonnegative):
     return sorted(rays)
 
 
-def coordinate_slopes(cert):
-    """Maximize each coordinate of the gradient on full-dimensional positive chambers."""
+def gradient_forms(cert):
+    """Write each gradient as its linear part and the contributions of signed forms."""
     weights = defaultdict(int)
     for *form, weight, _ in cert["features"]:
         for normal in (tuple(form), tuple(reversed(form))):
@@ -52,6 +52,16 @@ def coordinate_slopes(cert):
     terms = {form: tuple(w*x for x in form) for form, w in weights.items() if w}
     linear = (2*cert["ends"], 2*cert["inner"], 2*cert["inner"], 2*cert["ends"])
 
+    return terms, linear
+
+
+def coordinate_slopes(cert):
+    """Maximize each coordinate of the gradient on full-dimensional positive chambers."""
+    return gradient_maxima(*gradient_forms(cert))
+
+
+def gradient_maxima(terms, linear):
+    """Maximize each gradient component over signs realized on the positive orthant."""
     # A positive point away from every plane gives an attained initial gradient.
     t = 2
     while any(dot(f, (1, t, t*t, t**3)) == 0 for f in terms):
