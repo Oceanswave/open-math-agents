@@ -46,6 +46,8 @@ The following probability argument derives the single-realization statement from
 
 A specified odd residue forces an odd entry at one of the offsets. Each possible shift has at most $3^k$ such starts through the first $2^k$ rows, giving zero limiting frequency deterministically. There are countably many finite sets of offsets and residue prescriptions, so all their frequency statements hold on a common event of probability one. The lower bound for the empirical mean follows from $A_{n,j}\ge 2\,\mathbf 1_{A_{n,j}\equiv2\ (4)}$.
 
+For sum probabilities of at least one fifth, the single-realization law also forces the empirical mean to diverge when combined with the growth certificate. [Proof](../growth/sample-paths.md)
+
 ## Checking the formal portion
 
 Use the project's pinned formal-conjectures environment with the original statement module already built. Copy the two source files into that checkout and run the commands below from its root. The printed axiom lists cover both frequency statements and the finite quantitative estimate. The almost-sure argument is given above in steps 1–4. [Prerequisite Lean source](../PascalPartial.lean)

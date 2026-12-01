@@ -10,6 +10,8 @@ Consequently the expected average entry among the first $N$ rows tends to infini
 
 The accompanying Lean package formalizes both the quantitative row bound and divergence of the expected mean. [Lean proof and build instructions](lean/README.md)
 
+The average also diverges almost surely over the same range of biases. The proof combines a positive lower bound for the local potential with the residue law for a typical triangle. [Single-realization proof](sample-paths.md)
+
 ## A local inequality
 
 The accompanying certificate specifies integers $d,e,f$ in the fields `center`, `ends` and `flux`. Each row of `features` contains five integers $(a,b,c,A,B)$. For a triple $(x,y,z)$ write $L=ax+by+cz$ and $L'=cx+by+az$. Define
