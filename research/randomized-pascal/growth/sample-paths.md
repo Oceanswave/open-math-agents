@@ -1,6 +1,8 @@
 # Almost-sure divergence of the average entry
 
-In the randomized Pascal triangle, independently form each interior entry as a sum with probability $p$ and an absolute difference otherwise. For every fixed $1/5\le p\le1$, the average of the entries in the first $N$ rows tends to infinity almost surely. At every fixed $0<p<1$, the empirical average of the $s$-th powers also tends to infinity almost surely whenever $s$ is a positive integer with $2^s p^2\ge1$. The first assertion leaves the case $0<p<1/5$ of the first-moment question open. [Original question](https://mathoverflow.net/questions/479618)
+In the randomized Pascal triangle, independently form each interior entry as a sum with probability $p$ and an absolute difference otherwise. For every fixed $1/5\le p\le1$, the average of the entries in the first $N$ rows tends to infinity almost surely. At every fixed $0<p<1$, the empirical average of the $s$-th powers also tends to infinity almost surely whenever $s$ is a positive integer with $2^s p^2\ge1$. The proof below uses the one-fifth certificate. [Original question](https://mathoverflow.net/questions/479618)
+
+A second certificate extends both conclusions to $199/1000\le p\le1$. [Extended bias range](lower-bias/README.md)
 
 ## A positive local observable
 

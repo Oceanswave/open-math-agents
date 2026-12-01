@@ -6,6 +6,7 @@ With --one N check a single ordering (0 through 23); the default checks all 24.
 
 from collections import defaultdict
 from itertools import combinations, permutations, product
+from fractions import Fraction
 from math import comb, gcd
 from functools import reduce
 from pathlib import Path
@@ -179,6 +180,29 @@ def check(cert, order):
     return len(rays), minimum
 
 
+def minimum_potential_ratio(cert):
+    """Minimize P on the nonnegative simplex x+y+z=1 using exact vertices."""
+    planes = {(1, 0, 0), (0, 1, 0), (0, 0, 1)}
+    for a, b, c, weight, _ in cert["features"]:
+        if weight:
+            planes.update(((a, b, c), (c, b, a)))
+
+    minimum = None
+    for (a, b, c), (d, e, f) in combinations(sorted(planes), 2):
+        ray = (b * f - c * e, c * d - a * f, a * e - b * d)
+        if max(ray) <= 0:
+            ray = tuple(-i for i in ray)
+        x, y, z = ray
+        if min(ray) < 0 or max(ray) == 0:
+            continue
+        value = 2 * cert["center"] * y + 2 * cert["ends"] * (x + z)
+        for i, j, k, weight, _ in cert["features"]:
+            value += weight * (abs(i*x + j*y + k*z) + abs(k*x + j*y + i*z))
+        ratio = Fraction(value, x + y + z)
+        minimum = ratio if minimum is None else min(minimum, ratio)
+    return minimum
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("certificate", type=Path)
@@ -196,6 +220,10 @@ if __name__ == "__main__":
     )
     if seed <= 0:
         raise ValueError("nonpositive seed")
+    coercivity = minimum_potential_ratio(cert)
+    if coercivity is None or coercivity <= 0:
+        raise ValueError("potential does not give a positive lower bound")
+    print("minimum potential on x+y+z=1:", coercivity, flush=True)
     count = 0
     for i, order in enumerate(permutations(range(4))):
         if args.one is not None and i != args.one:

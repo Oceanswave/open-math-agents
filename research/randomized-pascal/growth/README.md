@@ -6,11 +6,13 @@ $$
 \mathbb E S_n\ \ge\ \frac{2000010}{3004850}\left(\frac{10001}{10000}\right)^n .
 $$
 
-Consequently the expected average entry among the first $N$ rows tends to infinity. Their total dominates $S_{N-1}$, and their number of entries is $N(N+1)/2$. The original question also asks about $0<p<1/5$, which remains open in this argument. Jandhyala previously gave a growth certificate for $p\ge29/125$. [Original question](https://mathoverflow.net/questions/479618/randomized-pascals-triangle-what-is-the-average-of-all-the-numbers) · [Jandhyala's result](https://vamshij.com/research/randomized-pascal-triangle/)
+Consequently the expected average entry among the first $N$ rows tends to infinity. Their total dominates $S_{N-1}$, and their number of entries is $N(N+1)/2$. The original question also asks about $0<p<1/5$, which the one-fifth certificate leaves open. Jandhyala previously gave a growth certificate for $p\ge29/125$. [Original question](https://mathoverflow.net/questions/479618/randomized-pascals-triangle-what-is-the-average-of-all-the-numbers) · [Jandhyala's result](https://vamshij.com/research/randomized-pascal-triangle/)
 
 The accompanying Lean package formalizes both the quantitative row bound and divergence of the expected mean. [Lean proof and build instructions](lean/README.md)
 
 The average also diverges almost surely over the same range of biases. The proof combines a positive lower bound for the local potential with the residue law for a typical triangle. [Single-realization proof](sample-paths.md)
+
+A second certificate extends both conclusions to $199/1000\le p\le1$. [Extended bias range](lower-bias/README.md)
 
 ## A local inequality
 
