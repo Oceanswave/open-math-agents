@@ -24,6 +24,10 @@ $$
 
 The second inequality uses $|a-b|+b+c\ge\max(a,b,c)$. The square-bracketed gain is strictly greater than one throughout $[p_0,q)$. At $p_0$ its first term equals one and its second term is positive.
 
+## Lean verification
+
+The theorem `PascalTwoStep.two_step_gain` proves the uniform inequality for arbitrary nonnegative real parents throughout the closed bias interval. Theorems `below_gain` and `below_strict` verify the extension to the algebraic lower endpoint. The soundness theorem for quartic subdivision handles each split, and Lean evaluates the integer certificates in its kernel. All three results use only `propext`, `Classical.choice`, and `Quot.sound`. From the [Lean package directory](../lean), run `lake build +PascalTwoStep`. [Two-step theorems](../lean/PascalTwoStep.lean) · [Subdivision proof](../lean/PascalQuartic.lean)
+
 ## Expected row sums and almost-sure prefix means
 
 Let $S_n$ be the sum of fourth powers in row $n$. Sum the local inequality over all triples of its zero padding. Each parent appears in all three positions, and their weights sum to one. Zero padding reproduces both boundary updates exactly. Thus $\mathbb E S_{n+2}\ge G\mathbb E S_n$ with $G>1$ on the indicated interval. Both initial row sums are positive. The resulting exponential lower bound dominates the quadratic normalization of the prefix. For $p\ge21/200$ the one-update theorem gives exponential growth directly. [One-update theorem](../fourth-moment.md)
