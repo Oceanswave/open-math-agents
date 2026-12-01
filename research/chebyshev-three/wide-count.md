@@ -1,5 +1,7 @@
 # One residue modulo 144 through 151,323 prime factors
 
+A later wheel-sieve argument extends the single-residue range to 1,134,806,742 prime factors and gives a bound at every support size. [New theorem and proof](reciprocal-sieve.md)
+
 If a composite integer $n\equiv11\pmod{12}$ passes the Chebyshev polynomial congruence, then its number $k$ of distinct prime factors satisfies
 $$
 k\equiv 1\pmod{144}\qquad\text{whenever }k\le151{,}323.
