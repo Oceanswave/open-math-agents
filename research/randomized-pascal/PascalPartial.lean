@@ -1137,12 +1137,12 @@ namespace PascalTails
 
 def mark (P : Prop) [Decidable P] : ℝ := if P then 1 else 0
 
-private theorem norm_weights {J : Type} [Fintype J] [DecidableEq J] (p : ℝ) :
+theorem norm_weights {J : Type} [Fintype J] [DecidableEq J] (p : ℝ) :
     (∑ s : J → Bool, ∏ i, law p (s i))=1 := by
   rw [← Fintype.prod_sum (fun (_ : J) (b : Bool) => law p b)]
   simp [law]
 
-private theorem selected_weight {J : Type} [Fintype J] [DecidableEq J] (p : ℝ) (i : J) :
+theorem selected_weight {J : Type} [Fintype J] [DecidableEq J] (p : ℝ) (i : J) :
     (∑ s : J → Bool, (∏ j, law p (s j))*mark (s i=true))=p := by
   classical
   let u (j : J) (b : Bool) := if j=i then mark (b=true) else 1
@@ -1413,6 +1413,159 @@ theorem divergence {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabi
 end PascalMoments
 end
 
+section
+open Finset PascalTails PascalCoinSpectrum PascalMass PascalDrift OMA.S_mo_479618
+namespace PascalClip
+
+noncomputable def clip (T : ℕ) (l : List ℕ) : ℝ := ∑ i ∈ range l.length, (min (l.getD i 0) T : ℕ)
+
+noncomputable def evol (p : ℝ) (n : ℕ) (l : List ℕ) (f : List ℕ → ℝ) :=
+  ∑ s : Fin (n+2) → Bool, (∏ i, law p (s i))*f (advance n l s)
+
+theorem transfer_clip (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (n T : ℕ) (hT : 1 ≤ T) (l : List ℕ) (len : l.length=n+1) (le : l.getD 0 0=1) (re : l.getD n 0=1) :
+    2*p*clip T l ≤ evol p n l (clip (2*T)) := by
+  let W (s : Fin (n+2) → Bool) := ∏ i, law p (s i)
+  let A (j : ℕ) : ℝ := ((min (l.getD j 0) T : ℕ):ℝ)
+  let B (j : ℕ) (s : Fin (n+2) → Bool) : ℝ := ((min ((advance n l s).getD j 0) (2*T) : ℕ):ℝ)
+  let E (j : ℕ) := ∑ s, W s*B j s
+  have wn (s : Fin (n+2) → Bool) : 0 ≤ W s := prod_nonneg (fun i _ => by cases e : s i <;> simp [law] <;> linarith)
+  have entry (s : Fin (n+2) → Bool) (j : ℕ) (hj : j < n+2) :
+      (advance n l s).getD j 0 = if j=0 ∨ j=n+1 then 1 else combine (s ⟨j,hj⟩) (l.getD (j-1) 0) (l.getD j 0) := by
+    rw [List.getD_eq_getElem _ _ (by simp only [advance,List.length_ofFn]; omega)]
+    simp only [advance,List.getElem_ofFn]
+  have e0 (j : ℕ) (endp : j=0 ∨ j=n+1) : E j=1 := by
+    have h (s : Fin (n+2) → Bool) : B j s=1 := by
+      dsimp only [B]
+      rw [entry s j (by omega),if_pos endp,min_eq_left (by omega),Nat.cast_one]
+    simp only [E,h,mul_one]
+    exact norm_weights p
+  have one (j : ℕ) (hj : j < n) : p*(A j+A (j+1)) ≤ E (j+1) := by
+    let i : Fin (n+2) := ⟨j+1,by omega⟩
+    have bound (s : Fin (n+2) → Bool) : mark (s i=true)*(A j+A (j+1)) ≤ B (j+1) s := by
+      dsimp only [B]
+      rw [entry _ _ (by omega),if_neg (by omega)]
+      by_cases h : s i=true
+      · simp only [mark,if_pos h,one_mul,A,i] at *
+        rw [h]
+        simp only [combine,if_true,Nat.add_one_sub_one]
+        exact_mod_cast (by omega : min (l.getD j 0) T+min (l.getD (j+1) 0) T ≤ min (l.getD j 0+l.getD (j+1) 0) (2*T))
+      · simp only [mark,if_neg h,zero_mul]; positivity
+    rw [← selected_weight p i,sum_mul]
+    exact sum_le_sum (fun s _ => by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (bound s) (wn s))
+  have local_sum := sum_le_sum (s:=range n) (fun j hj => one j (mem_range.mp hj))
+  rw [←mul_sum,pair_sum,interior_sum,e0 0 (Or.inl rfl),e0 (n+1) (Or.inr rfl)] at local_sum
+  have ends : A 0=1 ∧ A n=1 := by simp only [A,le,re,min_eq_left hT,Nat.cast_one,and_self]
+  rw [ends.1,ends.2] at local_sum
+  have total : evol p n l (clip (2*T)) = ∑ j ∈ range (n+2),E j := by
+    unfold evol clip
+    simp only [show ∀ s, (advance n l s).length=n+2 by intro s; simp [advance],mul_sum]
+    exact sum_comm
+  rw [total]
+  change 2*p*(∑ j ∈ range l.length,A j) ≤ _
+  rw [len]
+  linarith
+
+noncomputable def potential (p : ℝ) : ℕ → List ℕ → ℝ
+  | 0, _ => 0
+  | m+1, l => clip (2^(m+2)) l + (2*p)*potential p m l
+
+theorem telescoped (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (n m : ℕ) (l : List ℕ)
+    (len : l.length=n+1) (le : l.getD 0 0=1) (re : l.getD n 0=1) :
+    (2*p)^m*clip 2 l - clip (2^(m+1)) l ≤ evol p n l (potential p m)-potential p m l := by
+  induction m with
+  | zero => simp [potential,evol]
+  | succ k ih =>
+    have tr := transfer_clip p hp hp' n (2^(k+1)) (Nat.one_le_pow _ _ (by decide)) l len le re
+    rw [← pow_succ' 2 (k+1)] at tr
+    have eq : evol p n l (potential p (k+1)) = evol p n l (clip (2^(k+2))) + (2*p)*evol p n l (potential p k) := by
+      unfold evol
+      simp only [potential,mul_add,sum_add_distrib]
+      congr 1
+      rw [mul_sum]
+      apply sum_congr rfl; intro; intro; ring
+    rw [eq,potential,pow_succ (2*p)]
+    nlinarith only [tr,mul_le_mul_of_nonneg_left ih (show 0 ≤ 2*p by positivity)]
+
+end PascalClip
+end
+
+section
+open Filter Finset PascalDrift PascalClip
+namespace PascalClipCertificate
+
+noncomputable def budget (p : ℝ) : ℕ → ℝ
+  | 0 => 0
+  | m+1 => 2^(m+2)+(2*p)*budget p m
+
+theorem bounded (p : ℝ) (hp : 0 ≤ p) (m : ℕ) (l : List ℕ) :
+    0 ≤ potential p m l ∧ potential p m l ≤ budget p m*l.length := by
+  induction m with
+  | zero => simp [potential,budget]
+  | succ m ih =>
+    have h (T : ℕ) : 0 ≤ clip T l ∧ clip T l ≤ (T:ℝ)*l.length := by
+      unfold clip
+      constructor
+      · positivity
+      · calc
+          _ ≤ ∑ _i ∈ range l.length,(T:ℝ) := by
+            apply sum_le_sum; intro i _
+            exact_mod_cast min_le_right (l.getD i 0) T
+          _ = _ := by simp [mul_comm]
+    rw [potential,budget]
+    have f := h (2^(m+2))
+    push_cast at f
+    constructor
+    · exact add_nonneg f.1 (mul_nonneg (by positivity) ih.1)
+    · nlinarith only [f.2,mul_le_mul_of_nonneg_left ih.2 (show 0 ≤ 2*p by positivity)]
+
+theorem clip_mass (T : ℕ) (l : List ℕ) : clip T l ≤ (l.sum:ℝ) := by
+  unfold clip
+  have copy : List.ofFn (fun j : Fin l.length => l.getD j 0) = l := by
+    apply List.ext_getElem
+    · simp
+    · intro i hi hj
+      simp only [List.getElem_ofFn,List.getD_eq_getElem _ _ hj]
+  have h := congrArg List.sum copy
+  rw [Fin.sum_ofFn,Fin.sum_univ_eq_sum_range (fun j => l.getD j 0) l.length] at h
+  rw [←h,Nat.cast_sum]
+  apply sum_le_sum; intro i _
+  exact_mod_cast min_le_left (l.getD i 0) T
+
+theorem clip_hits (n : ℕ) (l : List ℕ) (len : l.length=n+1) : 2*hits n l ≤ clip 2 l := by
+  unfold clip hits
+  rw [len,mul_sum]
+  apply sum_le_sum; intro j _
+  split_ifs with yes
+  · rw [mul_one,min_eq_right (by omega)]
+    norm_num
+  · rw [mul_zero]; positivity
+
+theorem certificate (p : ℝ) (hp : 1/2 < p) (hp' : p ≤ 1) (L : ℝ) :
+  ∃ B : ℝ, 0 ≤ B ∧ ∃ V : List ℕ → ℝ,
+    (∀ l, |V l| ≤ B*l.length) ∧
+    ∀ (n : ℕ) (l : List ℕ), l.length=n+1 → l.getD 0 0=1 → l.getD n 0=1 →
+      L*hits n l ≤ (l.sum:ℝ) + evol p n l V - V l + B := by
+  have p0 : 0 ≤ p := by linarith
+  have growth := tendsto_pow_atTop_atTop_of_one_lt (by linarith : 1 < 2*p)
+  obtain ⟨m,hm⟩ := (growth.eventually_ge_atTop (L/2)).exists
+  have bn : 0 ≤ budget p m := by
+    have a := bounded p p0 m [1]
+    simpa using a.1.trans a.2
+  refine ⟨budget p m,bn,potential p m,fun l => ?_,?_⟩
+  · exact (abs_of_nonneg (bounded p p0 m l).1).le.trans (bounded p p0 m l).2
+  intro n l len le re
+  have hs : 0 ≤ hits n l := sum_nonneg (fun i _ => by split <;> norm_num)
+  have (u : ℝ) : L/2 ≤ u → L ≤ 2*u := by intro h; linarith
+  have a := mul_le_mul_of_nonneg_right (this _ hm) hs
+  have b := mul_le_mul_of_nonneg_left (clip_hits n l len) (show 0 ≤ (2*p)^m by positivity)
+  have c := telescoped p p0 hp' n m l len le re
+  nlinarith only [a,b,c,bn,clip_mass (2^(m+1)) l]
+
+end PascalClipCertificate
+end
+
 #print axioms PascalResidues.residue_density
 #print axioms PascalSmallBias.lower_mean
 #print axioms PascalMoments.divergence
+#print axioms PascalClipCertificate.certificate
