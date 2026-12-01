@@ -8,6 +8,8 @@ Suppose a composite integer $n>1$ passes the original Chebyshev polynomial congr
 | $n\equiv3\pmod4$ | $k\equiv1\pmod{16}$ |
 | $n\equiv11\pmod{12}$ | $k\in\{145,289,433,577\}$ |
 
+For the class $n\equiv11\pmod{12}$, the modulus 144 continues to hold through 151,323 distinct factors. [Extended bound](wide-count.md)
+
 There is also a conclusion for arbitrarily large $k$. The finite-field reduction gives an odd squarefree $n$ and a sign $\epsilon_p$ for each prime divisor. A positive sign requires $p-1\mid n-1$ and $p+1\nmid n-1$. A negative sign requires the opposite conditions. The corresponding cofactor satisfies $n/p\equiv\epsilon_p\pmod p$. Thus $Z=\sum_{p\mid n}\epsilon_p n/p$ equals $1+nt$ for an integer $t$. The new restriction is
 $$
 t\equiv 1-k\pmod{d^2}
