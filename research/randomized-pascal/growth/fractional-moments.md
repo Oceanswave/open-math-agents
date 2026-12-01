@@ -41,6 +41,8 @@ $$
 $$
 When $M_0=0$ the same conclusion holds. A row's sum of $s$-th powers is at least its total mass to the power $s$. A singleton initial row therefore gives the stated expected row bound, and the last row divided by $N(N+1)/2$ suffices for the expected prefix mean. [Lean proof of the finite-outcome interpolation](lean/PascalFractionalMass.lean)
 
+On the interval $p\ge199/1000$, Lean also checks the expected row lower bound and the divergence of the expected prefix $s$-moment directly for the project’s random rows, assuming $0<s\le1$ and $(10001/10000)2^{s-1}>1$. This version bounds each entry in row $n$ by $2^n$ and applies the chord inequality separately to each entry. [Formal row and prefix theorems](lean/PascalFractionalRows.lean)
+
 ## Why individual triangles also diverge
 
 Suppose a realization has a subsequence with bounded prefix $s$-moment. Sample a site uniformly in each such triangular prefix and center the zero-extended parent row at that site. Every fixed integer offset has bounded $s$-moment under these empirical laws, because shifting the sites within one row samples a subset of that row plus zeros. Markov's inequality gives tightness in every finite window. Diagonal extraction and consistency therefore give a law $\mu$ on two-sided rows with $\mathbb E_\mu X_0^s<\infty$. The loss of at most two sites per row in a one-site shift makes $\mu$ translation invariant.
