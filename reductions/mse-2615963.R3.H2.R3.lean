@@ -1789,16 +1789,14 @@ theorem basic {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : Cond n)
     exact ⟨mem_filter.mpr ⟨hm,by simp [A.1]⟩,by omega⟩
   · exact False.elim (B.2.1 two)
 
-theorem classes {n p : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : Cond n)
+theorem classes {n p : ℕ} (hn : 1<n) (odd : Odd n) (n4 : n%4=3) (not3 : ¬3 ∣ n-1) (hc : Cond n)
     (pos : Bool) (mem : p ∈ part n pos) (other : p≠3) :
     p%12=(if pos then 11 else 1) := by
   have fac := (mem_filter.mp mem).1
   have sg := (mem_filter.mp mem).2
   have prime := Nat.prime_of_mem_primeFactors fac
   have no3 : ¬3 ∣ p := fun h => other ((Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) prime).mp h).symm
-  have n4 := (basic hn odd three hc).2
   have no4 : ¬4 ∣ n-1 := by omega
-  have not3 : ¬3 ∣ n-1 := by omega
   have oddp := (Nat.odd_mul.mp ((Nat.div_mul_cancel (Nat.dvd_of_mem_primeFactors fac)).symm ▸ odd)).2
   rw [Nat.odd_iff] at oddp
   have hp := prime.two_le
@@ -1847,7 +1845,7 @@ theorem eligible {n p : ℕ} (hn : 1 < n) (hc : Cond n) (mem : p ∈ part n fals
   simp [allowed,pass 13 (by decide),pass 37 (by decide),pass 61 (by decide)]
 
 /-- All excess weight occurs at a finite index in the corresponding residue class. -/
-theorem progression {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : Cond n)
+theorem progression_of_classes {n : ℕ} (hn : 1<n) (cl : ∀ b : Bool, ∀ p ∈ part n b, p≠3 → p%12=(if b then 11 else 1)) (hc : Cond n)
     (pos : Bool) :
     (∑ p ∈ (part n pos).erase 3, excess p) ≤
       block (score pos (mask n 13) (mask n 37) (mask n 61)) 0 length := by
@@ -1872,7 +1870,7 @@ theorem progression {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n) (hc : C
       p = primeAt pos (p/12) ∧ p/12 < length ∧ f (p/12) = excess p := by
     obtain ⟨mem,small⟩ := mem_filter.mp hp
     obtain ⟨ne,pm⟩ := mem_erase.mp mem
-    have residue := classes hn odd three hc pos pm ne
+    have residue := cl pos p pm ne
     have e : p = primeAt pos (p/12) := by cases pos <;> simp [primeAt] at residue ⊢ <;> omega
     have screen := screen_prime (Nat.prime_of_mem_primeFactors (mem_filter.mp pm).1)
     refine ⟨e,by change p/12 < 21846; change p < 262144 at small; omega,?_⟩
@@ -8893,7 +8891,7 @@ end ChebThree
 namespace ChebThree
 open Finset
 
-theorem cofactor_bound {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n)
+theorem bound_of_classes {n : ℕ} (hn : 1<n) (cl : ∀ b : Bool, ∀ p ∈ part n b, p≠3 → p%12=(if b then 11 else 1))
     (hc : Cond n) (pos : Bool) (cap : ℕ)
     (cert : block (score pos (mask n 13) (mask n 37) (mask n 61)) 0 length ≤ cap) :
     scale * (∑ p ∈ (part n pos).erase 3, n/p) ≤ n*(n.primeFactors.card*baseline+cap) := by
@@ -8909,7 +8907,7 @@ theorem cofactor_bound {n : ℕ} (hn : 1<n) (odd : Odd n) (three : 3 ∣ n)
       _ ≤ (p*(baseline+excess p))*(n/p) :=
         Nat.mul_le_mul_right _ (upper.trans (Nat.mul_le_mul_left _ ceil))
       _ = _ := by rw [mul_right_comm,Nat.mul_div_cancel' (Nat.dvd_of_mem_primeFactors pm)]
-  have hsum := (progression hn odd three hc pos).trans cert
+  have hsum := (progression_of_classes hn cl hc pos).trans cert
   have hcard : S.card ≤ n.primeFactors.card := (card_erase_le).trans (card_filter_le ..)
   change scale*(∑ p ∈ S, n/p) ≤ _
   calc
@@ -8943,9 +8941,9 @@ theorem large_support {n : ℕ} (hn : 1<n) (sq : Squarefree n) (odd : Odd n)
     exact Bool.noConfusion h
   have allpos : score true (mask n 13) (mask n 37) (mask n 61) = score true false false false := by
     funext j; simp [score]
-  have pbound := cofactor_bound hn odd three hc true 29050799676 (by rw [allpos,posTable])
+  have pbound := bound_of_classes hn (fun b p mem other => classes (p := p) hn odd (basic hn odd three hc).2 (by omega) hc b mem other) hc true 29050799676 (by rw [allpos,posTable])
   change scale*R ≤ _ at pbound
-  have nbound := cofactor_bound hn odd three hc false 21485280414 (negTable _ _ _)
+  have nbound := bound_of_classes hn (fun b p mem other => classes (p := p) hn odd (basic hn odd three hc).2 (by omega) hc b mem other) hc false 21485280414 (negTable _ _ _)
   rw [erase_eq_of_notMem hfalse] at nbound
   change scale*N ≤ _ at nbound
   have limitN := nbound.trans (Nat.mul_le_mul_left n (Nat.add_le_add_right
@@ -8979,6 +8977,47 @@ theorem large_support {n : ℕ} (hn : 1<n) (sq : Squarefree n) (odd : Odd n)
   have hab : 0 < (P:ℤ)-N-1 := by omega
   have hle := Int.le_of_dvd hab d
   omega
+
+theorem wide_eleven_exact {n : ℕ} (hn : 1<n) (sq : Squarefree n) (odd : Odd n)
+    (r : n%12=11) (hc : Cond n) (small : n.primeFactors.card ≤ 151323) :
+    (∑ p ∈ n.primeFactors, sign n p*(n/p:ℕ))=1 := by
+  let P := ∑ p ∈ part n true, n/p
+  let N := ∑ p ∈ part n false, n/p
+  have split : (∑ p ∈ n.primeFactors, sign n p*(n/p:ℕ)) = (P:ℤ)-N := by
+    dsimp only [P,N,part]
+    rw [Nat.cast_sum,Nat.cast_sum,sum_filter,sum_filter,← sum_sub_distrib]
+    apply sum_congr rfl
+    intro p _
+    by_cases h : p-1 ∣ n-1 <;> simp [h,sign]
+  have d := integral sq hc
+  rw [split] at d ⊢
+  have none (b : Bool) : 3 ∉ part n b := by
+    intro mem
+    have dv := Nat.dvd_of_mem_primeFactors (mem_filter.mp mem).1
+    omega
+  have cl := fun b p mem other => classes (p := p) hn odd (by omega) (by omega) hc b mem other
+  have eqpos : score true (mask n 13) (mask n 37) (mask n 61) = score true false false false := by
+    funext j; simp [score]
+  have hp := bound_of_classes hn cl hc true 29050799676 (by rw [eqpos,ChebThreeTable8.total])
+  have hq := bound_of_classes hn cl hc false 21485280414 (table _ _ _)
+  rw [erase_eq_of_notMem (none true)] at hp
+  rw [erase_eq_of_notMem (none false)] at hq
+  change scale*P ≤ _ at hp
+  change scale*N ≤ _ at hq
+  have limP := hp.trans (Nat.mul_le_mul_left n (Nat.add_le_add_right
+    (Nat.mul_le_mul_right baseline small) 29050799676))
+  have limN := hq.trans (Nat.mul_le_mul_left n (Nat.add_le_add_right
+    (Nat.mul_le_mul_right baseline small) 21485280414))
+  norm_num only [scale,baseline,Nat.reduceMul,Nat.reduceAdd] at limP limN
+  have ps : P < n := by omega
+  have ns : N+1 < n := by omega
+  obtain ⟨t,ht⟩ := d
+  rcases lt_trichotomy t 0 with lt|eq|gt
+  · have := Int.mul_le_mul_of_nonneg_left (by omega : t≤ -1) (Nat.cast_nonneg n : (0:ℤ)≤n)
+    push_cast at *; nlinarith
+  · simp [eq] at ht; omega
+  · have := Int.mul_le_mul_of_nonneg_left (by omega : 1≤t) (Nat.cast_nonneg n : (0:ℤ)≤n)
+    push_cast at *; nlinarith
 
 end ChebThree
 
@@ -9347,6 +9386,7 @@ def H1 : Prop :=
         ∀ q ∈ m.primeFactors, if q ∈ s then (q-1) ∣ (n-1) ∧ ¬(q+1) ∣ (n-1)
           else (q+1) ∣ (n-1) ∧ ¬(q-1) ∣ (n-1)) →
       (3 ∣ n → 5421 < n.primeFactors.card) →
+      (n%12=11 → n.primeFactors.card ≤ 151323 → n.primeFactors.card%144=1) →
       (n.primeFactors.card ≤ 650 → Odd n.primeFactors.card ∧
         (n%3=2 → n.primeFactors.card%9=1) ∧
         (n%4=3 → n.primeFactors.card%16=1) ∧
@@ -9366,6 +9406,7 @@ def H2 : Prop :=
         ∀ q ∈ m.primeFactors, if q ∈ s then (q-1) ∣ (n-1) ∧ ¬(q+1) ∣ (n-1)
           else (q+1) ∣ (n-1) ∧ ¬(q-1) ∣ (n-1)) →
       (3 ∣ n → 5421 < n.primeFactors.card) →
+      (n%12=11 → n.primeFactors.card ≤ 151323 → n.primeFactors.card%144=1) →
       (n.primeFactors.card ≤ 650 → Odd n.primeFactors.card ∧
         (n%3=2 → n.primeFactors.card%9=1) ∧
         (n%4=3 → n.primeFactors.card%16=1) ∧
@@ -9497,8 +9538,20 @@ theorem main : H1 → H2 → OMA.R_mse_2615963_R3.H2 := by
     rw [recov,prod]
     intro three
     exact ChebThree.large_support hn sq odd three hc cond ChebThree.table ChebThreeTable8.total
+  have wideRule : (recover m s * m)%12=11 → (recover m s * m).primeFactors.card ≤ 151323 →
+      (recover m s * m).primeFactors.card%144=1 := by
+    rw [recov,prod]
+    intro r bound
+    have exactSum := ChebThree.wide_eleven_exact hn sq odd r cond bound
+    have per := fun q hq => (cond q hq).imp And.left And.left
+    have t := ChebCountLift.signed_count sq 3 (by simp only [Int.ModEq]; omega)
+      (by simp only [Int.ModEq]; omega) (fun q hq => ChebCountLift.signed_three hn (by omega) hq per) exactSum
+    have f := ChebCountLift.signed_count sq 4 (by simp only [Int.ModEq]; omega)
+      (by simp only [Int.ModEq]; omega) (fun q hq => ChebCountLift.signed_four hn odd (by omega) hq per) exactSum
+    simp only [Int.ModEq] at t f
+    omega
   rcases last with h | h
-  · exact h₁ m hm square om cm s spos good threeRule shortRule (by rw [← recov] at h; exact h)
-  · exact h₂ m hm square om cm s spos good threeRule shortRule (by rw [← recov] at h; exact h)
+  · exact h₁ m hm square om cm s spos good threeRule wideRule shortRule (by rw [← recov] at h; exact h)
+  · exact h₂ m hm square om cm s spos good threeRule wideRule shortRule (by rw [← recov] at h; exact h)
 
 end OMA.R_mse_2615963_R3_H2_R3
