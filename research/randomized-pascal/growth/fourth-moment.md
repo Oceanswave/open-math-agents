@@ -1,0 +1,32 @@
+# Fourth moments of the randomized Pascal triangle
+
+Put $p_*=(4-\sqrt{10})/8\approx0.104715292479$. For each fixed $p_*\le p\le1$, the mean of $A_{n,j}^4$ over the first $N$ rows of the randomized Pascal triangle tends to infinity almost surely and in expectation. The endpoint $p=p_*$ is included. Since entries are nonnegative integers, the same divergence holds for every real moment of order at least four. [Original question](https://mathoverflow.net/questions/479618) · [Lean proof of the pair and finite-row inequalities](lean/PascalFourthMoment.lean)
+
+For $p_*<p<1/2$, the expected sum of fourth powers in row $n$ is at least $r^n$, where $r=\sqrt{1+32p(1-p)}-1>1$. For $1/2\le p\le1$, a lower bound is $2^n$. At $p=1/8$ the first formula gives $r=3/\sqrt2-1>1$.
+
+## A pair of parents
+
+If $a,b$ are adjacent entries, their child's expected fourth power is $U=p(a+b)^4+(1-p)(a-b)^4$. For any real $r$ there is an exact identity
+
+$$
+\begin{aligned}
+(2-r)\{2U-r(a^4+b^4)\}={}&[(2-r)(a^2+b^2)-4(1-2p)ab]^2\\
+&+[(2-r)(8+2r)-16(1-2p)^2]a^2b^2 .
+\end{aligned}
+$$
+
+For $0\le p<1/2$, the stated value of $r$ makes the second term vanish and gives $r<2$. Thus $2U\ge r(a^4+b^4)$. For $p\ge1/2$, direct expansion gives $U\ge a^4+b^4$ when $a,b\ge0$. Sum over all adjacent pairs of the zero-padded row. Each parent occurs twice, and the two boundary children are unaffected by their coins. Iterating the resulting conditional expectation inequality from the unit seed proves the exponential row estimates.
+
+At $p=p_*$ the factor is exactly 1 and the defect is
+$$
+2U-a^4-b^4=(a^2+b^2-\sqrt{10}\,ab)^2.
+$$
+It is strictly positive for every nonzero pair of nonnegative integers. When $ab>0$, equality would express the irrational number $\sqrt{10}$ as the rational $(a^2+b^2)/(ab)$. When only one entry is positive, the square is already positive. Lean verifies this endpoint assertion as well.
+
+## Divergence of the empirical fourth moment
+
+For $p<1$, suppose a subsequence of prefix averages of fourth powers stays bounded. The laws of adjacent parents at a uniformly sampled site along this subsequence are tight, since their fourth moments are bounded. Passing to a subsequence yields nonnegative integer-valued parents $(A,B)$ with equal marginal laws of finite fourth moment. The child $Y$, obtained by an independent $p$-coin from these parents, has this same marginal law. These relations hold almost surely by the bounded-indicator and dyadic variance argument for stationary window laws. Moreover, the residue-frequency theorem gives $\Pr(A\equiv2\bmod4)=1/2$. [Stationary window argument](sample-paths.md) · [Residue-frequency theorem](../blocks/README.md)
+
+Consequently $\mathbb E[2Y^4-A^4-B^4]=0$. For $p>p_*$ the conditional expectation of this expression is bounded below by $(r-1)(A^4+B^4)$, using $r=2$ when $p\ge1/2$. Its expectation is positive. At the endpoint the strictly positive defect on nonzero integer pairs gives the same contradiction. So the prefix fourth moment diverges almost surely, and Fatou's lemma gives divergence in expectation. The case $p=1$ follows directly from the deterministic row estimate.
+
+The pair estimate, the strict endpoint defect and the zero-padded finite-row bound can be reproduced in the pinned formal-conjectures environment with `lake env lean PascalFourthMoment.lean`. The passage to the almost-sure limit is the probability argument above.
