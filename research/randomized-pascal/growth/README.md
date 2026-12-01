@@ -12,7 +12,7 @@ The accompanying Lean package formalizes both the quantitative row bound and div
 
 The average also diverges almost surely over the same range of biases. The proof combines a positive lower bound for the local potential with the residue law for a typical triangle. [Single-realization proof](sample-paths.md)
 
-The four-site certificate extends divergence to $37/200\le p\le1$. A second Lean-checked certificate proves expected divergence for $199/1000\le p\le1$. [Four-site proof](four-sites/README.md) · [Lean extension](lower-bias/README.md)
+The four-site certificates extend divergence to $73/400\le p\le1$. A second Lean-checked certificate proves expected divergence for $199/1000\le p\le1$. [Four-site proof](four-sites/interval-1825.md) · [Lean extension](lower-bias/README.md)
 
 ## A local inequality
 

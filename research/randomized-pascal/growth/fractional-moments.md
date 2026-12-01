@@ -1,6 +1,6 @@
 # Fractional moments of the randomized Pascal triangle
 
-Write $q=37/200$, $r=10001/10000$ and let $p$ be the probability that a child uses the sum of its two parents. For $0<p<1$ define
+Write $q=73/400$, $r=10001/10000$ and let $p$ be the probability that a child uses the sum of its two parents. For $0<p<1$ define
 
 $$
 R(p)=\max\left\{r\min(1,(p/q)^4),\
@@ -9,13 +9,13 @@ $$
 
 For every fixed $0<s\le1$ with $R(p)>2^{1-s}$, the mean of the $s$-th powers in the first $N$ rows tends to infinity almost surely and in expectation. In fact the expected sum of the $s$-th powers in row $n$ grows at least as fast as a positive constant times $(2^{s-1}R(p))^n$. At $p=1$ both conclusions hold for all $0<s\le1$ by the same finite-row estimate with deterministic mass growth $2$.
 
-At $p=1/2$, for example, $R=(1+\sqrt{17})/4$, which proves divergence already at $s=2/3$ since $(1+\sqrt{17})^3>128$. For every $p\ge37/200$ it suffices that $s>1-\log_2(10001/10000)$. For the ordinary arithmetic mean the sufficient condition extends to $p>(37/200)(10000/10001)^{1/4}$, approximately $0.184995375289$. The strict inequalities matter in this argument. [Original question](https://mathoverflow.net/questions/479618) · [Four-site certificate](four-sites/README.md)
+At $p=1/2$, for example, $R=(1+\sqrt{17})/4$, which proves divergence already at $s=2/3$ since $(1+\sqrt{17})^3>128$. For every $p\ge73/400$ it suffices that $s>1-\log_2(10001/10000)$. For the ordinary arithmetic mean the sufficient condition extends to $p>(73/400)(10000/10001)^{1/4}$, approximately $0.182495437785$. The strict inequalities matter in this argument. [Original question](https://mathoverflow.net/questions/479618) · [Four-site interval certificate](four-sites/interval-1825.md)
 
 ## Two bounds for the mass of an arbitrary finite row
 
 Start with any nonnegative finitely supported row, extend it by zeros, and update all adjacent pairs with independent $p$-coins. Index a child at $j$ by its parents $j-1,j$. Denote total mass by $M$ and total variation by $V=\sum_j|x_j-x_{j-1}|$.
 
-**Four consecutive entries.** Let $F$ be the sum over all four-entry windows of the certified positive potential $P$. There are constants $a,b>0$ with $aM\le F\le bM$ on every nonnegative finite row. Summing the local growth inequality cancels the flux and gives $\mathbb E[F_{\rm next}\mid x]\ge r F(x)$ for $p\ge q$. For $0<p<q$, an outcome of the four coins with $h$ heads has likelihood relative to the $q$-law equal to $(p/q)^h((1-p)/(1-q))^{4-h}\ge(p/q)^4$. Since $P$ is nonnegative on every child window, its $p$-expectation is at least $(p/q)^4$ times its $q$-expectation. Summing again gives growth factor $r(p/q)^4$. This comparison weights the child potential before the signed flux is introduced. [Local inequality and coercivity](four-sites/README.md)
+**Four consecutive entries.** For each fixed bias above $q$, use the certified positive potential $P$ for the interval containing that bias. At and below $q$ use the certificate for $[73/400,37/200]$. Let $F$ be its sum over all four-entry windows. There are constants $a,b>0$ with $aM\le F\le bM$ on every nonnegative finite row. Summing the local growth inequality cancels the flux and gives $\mathbb E[F_{\rm next}\mid x]\ge r F(x)$ for $p\ge q$. For $0<p<q$, an outcome of the four coins with $h$ heads has likelihood relative to the $q$-law equal to $(p/q)^h((1-p)/(1-q))^{4-h}\ge(p/q)^4$. Since $P$ is nonnegative on every child window, its $p$-expectation is at least $(p/q)^4$ times its $q$-expectation. Summing again gives growth factor $r(p/q)^4$. This comparison weights the child potential before the signed flux is introduced. [Local inequality and coercivity](four-sites/interval-1825.md)
 
 **Mass and variation.** The second factor in $R(p)$ is Vamshi Jandhyala’s row-growth factor (Theorem 1). We give its finite-row proof here because the fractional-moment argument starts from arbitrary truncated rows. [Jandhyala’s preprint and formalization](https://vamshij.com/research/randomized-pascal-triangle/)
 

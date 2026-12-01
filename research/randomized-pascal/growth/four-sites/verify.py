@@ -11,7 +11,7 @@ from functools import lru_cache
 import gzip
 from itertools import combinations, permutations, product
 import json
-from math import comb, gcd
+from math import comb, gcd, lcm
 from pathlib import Path
 
 SLOPE_DENOMINATOR = 2**20
@@ -70,6 +70,9 @@ def add_observable(expr, cert, entries, multiplier, flux):
 def local_surplus(cert, order, forced):
     """Expand the cleared transition inequality in five nonnegative increments."""
     u, v = cert["bias"]
+    hu, hv = cert.get("upper", [1, 1])
+    common = lcm(v, hv)
+    u, hu, v = u*(common//v), hu*(common//hv), common
     r, s = cert["rate"]
     denominator = 12 * v**4
     parents = [tuple(int(t <= rank) for t in range(5)) for rank in order]
@@ -79,11 +82,14 @@ def local_surplus(cert, order, forced):
         add_observable(result, cert, parents[j:j+4], (4*j-2)*r*denominator, True)
     for heads in product((False, True), repeat=4):
         count = sum(heads)
-        if count < forced:
-            continue
-        # Each uniformly selected forced subset must be contained in the heads.
-        mass = (12 // comb(4, forced)) * v**forced * comb(count, forced)
-        mass *= u**(count-forced) * (v-u)**(4-count)
+        mass = 0
+        for upper_heads in range(max(0, forced+count-4), min(count, forced)+1):
+            upper_tails = forced-upper_heads
+            lower_heads = count-upper_heads
+            lower_tails = 4-forced-lower_heads
+            arrangements = comb(count, upper_heads)*comb(4-count, upper_tails)
+            mass += arrangements*hu**upper_heads*(v-hu)**upper_tails*u**lower_heads*(v-u)**lower_tails
+        mass *= 12 // comb(4, forced)
         children = []
         for j, head in enumerate(heads):
             pair = zip(parents[j], parents[j+1], strict=True)
@@ -169,7 +175,7 @@ def verify(directory):
     cert = json.loads((directory / "certificate.json").read_text())
     u, v = cert["bias"]
     r, s = cert["rate"]
-    if not (0 < u < v and 0 < s < r):
+    if not (0 < Fraction(u, v) < Fraction(*cert.get("upper", [1, 1])) <= 1 and 0 < s < r):
         raise ValueError("invalid probability or growth rate")
     orders = list(permutations(range(5)))
     # Reversal preserves P and negates H, exchanging left and right parents.
