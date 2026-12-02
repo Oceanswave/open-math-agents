@@ -333,6 +333,55 @@ private lemma family_limit (hbound : ∃ b : ℝ, b < 1 ∧ ∀ r ∈ ratios, r 
   obtain ⟨s,hs,hvs⟩ := hl
   exact ⟨hu,s,hs,hv'.trans hvs⟩
 
+/-- The explicit family's best ratio converges as its real scale tends to infinity.
+Only a uniform gap below one is used here. No comparison to a general triangle is
+needed to establish convergence. -/
+theorem family_real_limit (h : ∃ b : ℝ, b < 1 ∧ ∀ r ∈ ratios, r ≤ b) :
+    ∃ C : ℝ, C < 1 ∧ Tendsto (fun A => sSup (familyRatios A)) atTop (𝓝 C) := by
+  obtain ⟨C,hC,hm⟩ := family_limit h
+  obtain ⟨b,_,hu⟩ := h
+  have bdd : BddAbove ratios := ⟨_,hu⟩
+  refine ⟨C,hC,tendsto_order.mpr ⟨?_,?_⟩⟩
+  · intro z hz
+    let v := (C+z)/2
+    have low := (tendsto_nat_floor_atTop (α := ℝ)).eventually (hm (C-v) (by dsimp [v]; linarith))
+    have hratio : Tendsto (fun A : ℝ => (⌊A⌋₊ : ℝ)/A*v) atTop (𝓝 v) := by
+      simpa using (tendsto_nat_floor_div_atTop (R := ℝ)).mul_const v
+    filter_upwards [low, (tendsto_order.mp hratio).1 z (show z < v by dsimp [v]; linarith),
+      (tendsto_nat_floor_atTop (α := ℝ)).eventually (eventually_ge_atTop 2), eventually_gt_atTop (1:ℝ)] with A hm' hlt hf hA
+    obtain ⟨s,hs,hvs⟩ := hm'.2
+    have hf1 : (1:ℝ) < ⌊A⌋₊ := by exact_mod_cast (show 1 < ⌊A⌋₊ by omega)
+    obtain ⟨s',hs',hle⟩ := scale_transfer hf1 (Nat.floor_le (by linarith : 0 ≤ A)) hs
+    exact ((hlt.trans_le (mul_le_mul_of_nonneg_left (show v ≤ s by linarith) (by positivity))).trans_le hle).trans_le (le_csSup (bdd.mono (embed hA)) hs')
+  · intro z hz
+    let v := (C+z)/2
+    have hv : C < v := by dsimp [v]; linarith
+    have hvz : v < z := by dsimp [v]; linarith
+    obtain ⟨N,hN⟩ := eventually_atTop.mp (hm (v-C) (by linarith))
+    have hlim : Tendsto (fun A : ℝ => (1+(1/A)^2)⁻¹*((v+z)/2)) atTop (𝓝 ((v+z)/2)) := by
+      have hh := ((tendsto_const_nhds (x := (1:ℝ))).add (tendsto_inv_atTop_zero.pow 2)).inv₀ (by norm_num)
+      simpa [one_div] using hh.mul_const ((v+z)/2)
+    have hpos : 0 ≤ C := by
+      by_contra! hc
+      obtain ⟨m,h1,h2⟩ := ((hm (-C/2) (by linarith)).and (eventually_ge_atTop 2)).exists
+      obtain ⟨s,hs,_⟩ := h1.2
+      obtain ⟨n,l,u,a,h,hn,hl,hlu,hu,ha,hh,_,_,rfl⟩ := hs
+      have H := h1.1 _ ⟨n,l,u,a,h,hn,hl,hlu,hu,ha,hh,by assumption,by assumption,rfl⟩
+      have hm1 : (1:ℝ) < m := by exact_mod_cast (show 1 < m by omega)
+      have hi := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) (by norm_num : (-1:ℝ) ≤ 1) (fun x hx => fam_nonneg hm1 hx n)
+      have hh' : 0 ≤ ((u-l)*h/2)/(∫ x in (-1:ℝ)..1, family m n x) := by positivity
+      linarith
+    filter_upwards [(tendsto_order.mp hlim).1 v (by linarith), eventually_gt_atTop (1:ℝ)] with A hlarge hA
+    by_cases hn : (familyRatios A).Nonempty
+    · refine (csSup_le hn ?_).trans_lt (show (v+z)/2 < z by linarith)
+      intro s hs
+      by_contra! hbad
+      have hstrict : v < (1+(1/A)^2)⁻¹*s := hlarge.trans_le (mul_le_mul_of_nonneg_left hbad.le (by positivity))
+      have he := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually (persist hA hs hstrict)
+      obtain ⟨m,⟨s',hs',hv'⟩,hm'⟩ := (he.and (eventually_ge_atTop N)).exists
+      linarith [(hN m hm').1 s' hs']
+    · rw [not_nonempty_iff_eq_empty.mp hn,Real.sSup_empty]; linarith
+
 /-- A uniform positive uncovered fraction for general real-rooted polynomial
 lobes. The statement PR by @strickvl provides a Lean proof of this bound. -/
 def H1 : Prop := ∃ b : ℝ, b < 1 ∧ ∀ r ∈ ratios, r ≤ b
@@ -345,43 +394,31 @@ def H2 : Prop := ∀ r ∈ ratios, ∀ ε : ℝ, 0 < ε → ∀ N : ℕ,
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_441947.main := by
   intro hgap hgeom
-  obtain ⟨C,hC,hlim⟩ := family_limit hgap
-  have mem := embed (A := Real.sqrt 2) (by nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]) quartic
-  have ne : ratios.Nonempty := ⟨_,mem⟩
-  have hbound (r : ℝ) (hr : r ∈ ratios) : r ≤ C := by
-    by_contra! h
-    have he : 0 < (r-C)/3 := by linarith
-    obtain ⟨N,hN⟩ := eventually_atTop.mp (hlim _ he)
-    obtain ⟨m,hm,s,hs,hlo⟩ := hgeom r hr _ he N
-    linarith [(hN m hm).1 s hs]
-  have bdd : BddAbove ratios := ⟨C,hbound⟩
-  have sup_eq : sSup ratios = C := by
-    refine le_antisymm (csSup_le ne hbound) ?_
-    by_contra! h
-    have he : 0 < C-sSup ratios := by linarith
-    obtain ⟨m,hm,hle⟩ := ((hlim _ he).and (eventually_ge_atTop 2)).exists
-    obtain ⟨s,hs,hlo⟩ := hm.2
-    have h1 : (1 : ℝ) < m := by exact_mod_cast (show 1 < m by omega)
-    linarith [le_csSup bdd (embed h1 hs)]
-  have pos : 0 ≤ C := (show (0 : ℝ) ≤ 5/6 by norm_num).trans (hbound _ mem)
-  rw [sup_eq]
-  refine ⟨hC, tendsto_order.mpr ⟨?_,?_⟩⟩
-  · intro z hz
-    let v := (C+z)/2
-    have hm := (tendsto_nat_floor_atTop (α := ℝ)).eventually (hlim (C-v) (by dsimp [v]; linarith))
-    have hratio : Tendsto (fun A : ℝ => (⌊A⌋₊ : ℝ)/A*v) atTop (𝓝 v) := by
-      simpa using (tendsto_nat_floor_div_atTop (R := ℝ)).mul_const v
-    filter_upwards [hm, (tendsto_order.mp hratio).1 z (show z < v by dsimp [v]; linarith),
-      (tendsto_nat_floor_atTop (α := ℝ)).eventually (eventually_ge_atTop 2), eventually_gt_atTop (1:ℝ)] with A hm' hlt hfloor hA
-    obtain ⟨s,hs,hvs⟩ := hm'.2
-    have floor1 : (1:ℝ) < ⌊A⌋₊ := by exact_mod_cast (show 1 < ⌊A⌋₊ by omega)
-    obtain ⟨s',hs',hle⟩ := scale_transfer floor1 (Nat.floor_le (by linarith : 0 ≤ A)) hs
-    have hvs' : v ≤ s := by linarith
-    exact ((hlt.trans_le (mul_le_mul_of_nonneg_left hvs' (by positivity))).trans_le hle).trans_le (le_csSup (bdd.mono (embed hA)) hs')
-  · intro z hz
+  obtain ⟨C,hC,hlim⟩ := family_real_limit hgap
+  obtain ⟨b,_,hb⟩ := hgap
+  have bdd : BddAbove ratios := ⟨b,hb⟩
+  have hM : 1 < Real.sqrt 2 := by nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num),Real.sqrt_nonneg 2]
+  have mem := embed hM quartic
+  have pos : 0 ≤ sSup ratios := (show (0 : ℝ) ≤ 5/6 by norm_num).trans (le_csSup bdd mem)
+  have hle : C ≤ sSup ratios := by
+    apply le_of_tendsto hlim
     filter_upwards [eventually_gt_atTop (1:ℝ)] with A hA
     by_cases hn : (familyRatios A).Nonempty
-    · exact (csSup_le hn (fun r hr => hbound r (embed hA hr))).trans_lt hz
-    · rw [not_nonempty_iff_eq_empty.mp hn,Real.sSup_empty]; exact pos.trans_lt hz
+    · exact csSup_le hn (fun x hx => le_csSup bdd (embed hA hx))
+    · rw [not_nonempty_iff_eq_empty.mp hn, Real.sSup_empty]; exact pos
+  have hge : sSup ratios ≤ C := by
+    apply csSup_le ⟨_,mem⟩
+    intro r hr
+    by_contra! h
+    have he : 0 < (r-C)/3 := by linarith
+    have hi := hlim.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+    obtain ⟨N,hN⟩ := eventually_atTop.mp ((tendsto_order.mp hi).2 (C+(r-C)/3) (by linarith))
+    obtain ⟨m,hm,s,hs,hl⟩ := hgeom r hr _ he (max N 2)
+    have hm1 : (1:ℝ) < m := by exact_mod_cast (show 1 < m by omega)
+    have hu := le_csSup (bdd.mono (embed hm1)) hs
+    have ht : sSup (familyRatios (m:ℝ)) < C+(r-C)/3 := hN m (le_trans (le_max_left ..) hm)
+    linarith
+  rw [le_antisymm hge hle]
+  exact ⟨hC,hlim⟩
 
 end OMA.R_mo_441947_R1
