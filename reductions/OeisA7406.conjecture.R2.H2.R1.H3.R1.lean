@@ -440,26 +440,38 @@ private theorem numerator_zero {p e : ℕ} (_hp : p.Prime) (he : e ≠ 0) {q : �
   rw [zero_mul,eq_comm,ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact Int.natCast_dvd.mpr h
 
+/-- A child divisible even once by the prime requires a square-divisible parent. -/
+theorem parent_of_single {p : ℕ} [Fact p.Prime] (hp : 5 < p) (t r : ℕ)
+    (hr : r < p) (single : p ∣ (squareHarmonic (t*p+r)).num.natAbs) :
+    p^2 ∣ (squareHarmonic t).num.natAbs := by
+  let q := squareHarmonic (t*p+r)
+  have cop : q.den.Coprime (p^2) := (q.reduced.coprime_dvd_left single).symm.pow_right _
+  have unit := (ZMod.isUnit_iff_coprime ..).mpr cop
+  let z : ZMod (p^2) := q.num*(q.den:ZMod (p^2))⁻¹
+  have reg : represents (p^2) q z := by
+    refine ⟨q.num,q.den,q.den_ne_zero,cop,
+      ((div_eq_iff (by exact_mod_cast q.den_ne_zero)).mp q.num_div_den).symm,?_⟩
+    dsimp [z]; rw [mul_assoc,ZMod.inv_mul_of_unit _ unit,mul_one]
+  have u := repr_add reg (repr_neg (repr_lower (pow_dvd_pow p (by decide : 2 ≤ 3))
+    (child_remainder hp (complete_block hp) t r hr)))
+  change represents _ (q + -(q - squareHarmonic t/(p:ℚ)^2)) _ at u
+  rw [show q + -(q-squareHarmonic t/(p:ℚ)^2) = squareHarmonic t/(p:ℚ)^2 by ring] at u
+  obtain ⟨a,b,nb,cb,rat,_⟩ := u
+  apply (repr_zero_iff (z:=(0 : ZMod (p^2))) (x:=squareHarmonic t) ?_).mp rfl
+  refine ⟨a*(p:ℤ)^2,b,nb,cb,?_,?_⟩
+  · push_cast
+    have pn : (p:ℚ) ≠ 0 := by positivity
+    field_simp at rat
+    linarith only [rat]
+  · push_cast
+    rw [← Nat.cast_pow p 2, ZMod.natCast_self,mul_zero,zero_mul]
+
 /-- A square-divisible child must descend from a square-divisible parent.
 The statement covers every depth of the base-p prefix tree. -/
 theorem square_parent {p : ℕ} [Fact p.Prime] (hp : 5 < p) (t r : ℕ) (hr : r < p)
     (h : p^2 ∣ (squareHarmonic (t*p+r)).num.natAbs) :
-    p^2 ∣ (squareHarmonic t).num.natAbs := by
-  have hd : p^2 ∣ p^3 := pow_dvd_pow _ (by decide)
-  have regular := repr_lower hd (child_remainder hp (complete_block hp) t r hr)
-  have u := repr_add (numerator_zero Fact.out (by decide : 2 ≠ 0) h) (repr_neg regular)
-  rw [show squareHarmonic (t*p+r) + -(squareHarmonic (t*p+r)-squareHarmonic t/(p:ℚ)^2) =
-      squareHarmonic t/(p:ℚ)^2 by ring] at u
-  obtain ⟨a,b,hb,cb,rat,_⟩ := u
-  have integral : represents (p^2) (squareHarmonic t) 0 := by
-    refine ⟨a*(p:ℤ)^2,b,hb,cb,?_,?_⟩
-    · push_cast
-      have pn : (p:ℚ) ≠ 0 := by positivity
-      field_simp at rat
-      linarith only [rat]
-    · push_cast
-      rw [← Nat.cast_pow p 2, ZMod.natCast_self, mul_zero,zero_mul]
-  exact (repr_zero_iff integral).mp rfl
+    p^2 ∣ (squareHarmonic t).num.natAbs :=
+  parent_of_single hp t r hr ((dvd_pow_self p (by decide : 2 ≠ 0)).trans h)
 
 private theorem no_shift_at_square {p : ℕ} [Fact p.Prime] (hp : 5 < p)
     (exceptional : p^2 ∣ (squareHarmonic (p-1)).num.natAbs) (t : ℕ) :
@@ -690,6 +702,145 @@ theorem no_cube (n : ℕ) (hn : 0 < n) : ¬(16843 : ℕ)^3 ∣ (squareHarmonic n
 
 end OMA.Wolstenholme16843
 
+namespace OMA.Wolstenholme16843
+open OMA.CubicHarmonic Finset
+local instance : Fact (Nat.Prime 16843) := ⟨by norm_num⟩
+
+private theorem decode {a : ℕ} {P : Prop} [Decidable P] (h : ((a == 0) == decide P)=true) : a=0 ↔ P := by
+  by_cases zero : a=0 <;> by_cases prop : P <;> simp_all
+
+private theorem witness_iff {q : ℚ} {a b : ℕ} (pos : 0 < b) (cop : b.Coprime 16843)
+    (eqn : q*b=a) : 16843 ∣ q.num.natAbs ↔ a%16843=0 := by
+  constructor
+  · intro h
+    exact Nat.mod_eq_zero_of_dvd (h.trans (fraction_dvd _ _ _ pos eqn))
+  · intro h
+    apply (repr_zero_iff (z:=(0 : ZMod 16843)) (x:=q) ?_).mp rfl
+    exact ⟨a,b,pos.ne',cop,by exact_mod_cast eqn,by
+      rw [zero_mul,Int.cast_natCast,eq_comm,ZMod.natCast_eq_zero_iff]; exact Nat.dvd_iff_mod_eq_zero.mpr h⟩
+
+private def firstHits (r : ℕ) : Prop := r=6998 ∨ r=8421 ∨ r=9844 ∨ r=16842
+private def childHits (t r : ℕ) : Prop :=
+  (t=8421 ∧ (r=6685 ∨ r=13177)) ∨ (t=16842 ∧ r=3390)
+
+private instance (r : ℕ) : Decidable (firstHits r) := by unfold firstHits; infer_instance
+private instance (t r : ℕ) : Decidable (childHits t r) := by unfold childHits; infer_instance
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 9000000 in
+private theorem hits0 : scan 16843 0 (fun i a _ => (a == 0) == decide (firstHits i)) 16842 0 0 1
+  = true := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 9000000 in
+private theorem hits1 : scan 16843 (8421*16843) (fun i a _ => (a == 0) == decide (childHits 8421 i)) 16842 0
+    (31768904138875802/16843^2%16843) (2748410302846271%16843)=true := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 9000000 in
+private theorem hits2 : scan 16843 (16842*16843) (fun i a _ => (a == 0) == decide (childHits 16842 i)) 16842 0
+    (381308047593933/16843^2%16843) (36328015273327429%16843)=true := by decide +kernel
+
+private theorem root_hits {n : ℕ} (hn : 0 < n) (range : n < 16843) :
+    16843 ∣ (squareHarmonic n).num.natAbs ↔ firstHits n := by
+  have h := scan_sound (m:=16843) (offset:=0) _ squareHarmonic 16842 0 0 1 (by decide)
+    (by simp) (by simp [squareHarmonic]) (by
+      intro i pos hi
+      exact ((Fact.out : Nat.Prime 16843).coprime_iff_not_dvd.mpr
+        (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))).symm) (by
+        intro i _ _; simpa using CubicHarmonic.harmonic_succ i) hits0 n hn (by omega)
+  obtain ⟨a,b,pos,cop,rat,hit⟩ := h
+  rw [witness_iff pos cop rat]
+  exact decode hit
+
+private theorem child_hits {t r : ℕ} (which : t=8421 ∨ t=16842) (hr : r < 16843) :
+    16843 ∣ (squareHarmonic (t*16843+r)).num.natAbs ↔ childHits t r := by
+  obtain ⟨A,B,bpos,cb,eqn,data⟩ := root_witness t (by omega) (by omega)
+  have samp :
+      16843^2 ∣ A ∧ ((A/16843^2)%16843=0 ↔ childHits t 0) ∧
+      scan 16843 (t*16843) (fun i a _ => (a == 0) == decide (childHits t i)) 16842 0
+        ((A/16843^2)%16843) (B%16843)=true := by
+    have f (u v : ℕ) (a : A%16843^4=u) (b : B%16843^4=v) :
+        (A/16843^2)%16843 = u/16843^2%16843 ∧ B%16843=v%16843 := by
+      rw [← a,← b,Nat.mod_mod_of_dvd B (by decide : 16843 ∣ 16843^4)]
+      rw [← Nat.mod_mod_of_dvd (A/16843^2) (by decide : 16843 ∣ 16843^2),
+        ← Nat.mod_mul_right_div_self A (16843^2) (16843^2)]
+      constructor <;> rfl
+    rcases which with rfl | rfl
+    · have ⟨a,b⟩ : A%16843^4=31768904138875802 ∧ B%16843^4=2748410302846271 := by simpa [rootOK] using data
+      rw [(f _ _ a b).1,(f _ _ a b).2]
+      exact ⟨Nat.dvd_iff_mod_eq_zero.mpr ((other_mod _ _ a).trans (by decide)),by decide,hits1⟩
+    · have ⟨a,b⟩ : A%16843^4=381308047593933 ∧ B%16843^4=36328015273327429 := by simpa [rootOK] using data
+      rw [(f _ _ a b).1,(f _ _ a b).2]
+      exact ⟨Nat.dvd_iff_mod_eq_zero.mpr ((other_mod _ _ a).trans (by decide)),by decide,hits2⟩
+  let f (i : ℕ) := squareHarmonic t/(16843:ℚ)^2 + band 16843 t i
+  have init : f 0 * B = ((A/16843^2:ℕ):ℚ) := by
+    have a : (((A/16843^2 : ℕ):ℚ))*(16843:ℚ)^2=A := by exact_mod_cast Nat.div_mul_cancel samp.1
+    simp [f,band]; linarith only [eqn,a]
+  have result : 16843 ∣ (f r).num.natAbs ↔ childHits t r := by
+    by_cases zero : r=0
+    · subst r; exact (witness_iff bpos cb init).trans samp.2.1
+    have cert := scan_sound (m:=16843) (offset:=t*16843) _ f 16842 0 (A/16843^2) B bpos cb init
+      (by intro n pos bound
+          apply Nat.Coprime.symm
+          apply (Fact.out : Nat.Prime 16843).coprime_iff_not_dvd.mpr
+          intro dv
+          exact Nat.not_dvd_of_pos_of_lt pos (by omega : n < 16843)
+            ((Nat.dvd_add_right (dvd_mul_left 16843 t)).mp dv))
+      (by intro n _ _; simp only [f,band_succ,add_assoc]) samp.2.2 r (by omega) (by omega)
+    obtain ⟨a,b,pos,cop,rat,hit⟩ := cert
+    rw [witness_iff pos cop rat]
+    exact decode hit
+  have reg := repr_lower (show 16843 ∣ 16843^2 by decide) (no_shift_at_square (p:=16843) (by decide) full_square t)
+  rw [map_zero] at reg
+  have diff : squareHarmonic (t*16843+r)-f r = squareHarmonic (t*16843)-squareHarmonic t/(16843:ℚ)^2 := by
+    rw [band_split]; dsimp [f]; ring
+  change represents 16843 (squareHarmonic (t*16843)-squareHarmonic t/(16843:ℚ)^2) 0 at reg
+  rw [← diff] at reg
+  have zeroForm {q : ℚ} (h : 16843 ∣ q.num.natAbs) : represents 16843 q 0 := by
+    simpa using numerator_zero (Fact.out : Nat.Prime 16843) (e:=1) (by decide) (by simpa using h)
+  rw [← result]
+  constructor
+  · intro h
+    have id := repr_add (zeroForm h) (repr_neg reg)
+    rw [show squareHarmonic (t*16843+r)+ -(squareHarmonic (t*16843+r)-f r)=f r by ring,
+      neg_zero,add_zero] at id
+    exact (repr_zero_iff id).mp rfl
+  · intro h
+    have id := repr_add reg (zeroForm h)
+    rw [sub_add_cancel,add_zero] at id
+    exact (repr_zero_iff id).mp rfl
+
+/-- The complete exceptional index set at the first Wolstenholme prime.
+The first four indices are single digits and the last three have two digits. -/
+theorem all_multiples (n : ℕ) (hn : 0 < n) :
+    16843 ∣ (squareHarmonic n).num.natAbs ↔
+      n ∈ ({6998,8421,9844,16842,141841588,141848080,283673196} : Finset ℕ) := by
+  simp only [Finset.mem_insert,Finset.mem_singleton]
+  by_cases small : n < 16843
+  · rw [root_hits hn small]
+    unfold firstHits
+    omega
+  let t := n/16843
+  let r := n%16843
+  have eqn : t*16843+r=n := Nat.div_add_mod' n 16843
+  have hr : r < 16843 := Nat.mod_lt _ (by decide)
+  have ht : 0 < t := Nat.div_pos (by omega) (by decide)
+  constructor
+  · intro h
+    have hpar := parent_of_single (p:=16843) (by decide) t r hr (eqn ▸ h)
+    have roots := (all_squares t ht).mp hpar
+    have hits := (child_hits roots hr).mp (eqn ▸ h)
+    unfold childHits at hits
+    omega
+  · intro candidate
+    have hits : childHits t r := by unfold childHits; omega
+    have roots : t=8421 ∨ t=16842 := by unfold childHits at hits; omega
+    rw [← eqn]
+    exact (child_hits roots hr).mpr hits
+
+end OMA.Wolstenholme16843
+
 namespace OMA.R_OeisA7406_conjecture_R2_H2_R1_H3_R1
 open OMA.CubicHarmonic Finset
 
@@ -740,6 +891,12 @@ theorem main : H1 → H2 → OMA.R_OeisA7406_conjecture_R2_H2_R1.H3 := by
   intro cube
   apply nz
   simpa only [tailValue,blockValue,squareHarmonic,s,mul_assoc] using criterion.mp cube
+
+/-- Exactly seven positive indices give a numerator divisible by 16843. -/
+theorem wolstenholme_16843_multiples {n : ℕ} (hn : 0 < n) :
+    16843 ∣ OeisA7406.a n ↔
+      n ∈ ({6998,8421,9844,16842,141841588,141848080,283673196} : Finset ℕ) :=
+  OMA.Wolstenholme16843.all_multiples n hn
 
 /-- The complete square-divisibility set at the prime 16843. -/
 theorem wolstenholme_16843_squares {n : ℕ} (hn : 0 < n) :
