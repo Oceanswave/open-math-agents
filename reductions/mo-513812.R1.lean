@@ -43,7 +43,9 @@ left ideal of the amenable subalgebra is weakly complemented, it cannot contain
 an ambient left-invertible element unless it contains the identity. Thus a counterexample
 requires an infinite-codimensional maximal left ideal that is not weakly complemented.
 Its ambient inverse also has all positive powers linearly independent modulo the
-subalgebra, so the subalgebra itself has infinite codimension in the ambient algebra.
+subalgebra, so the subalgebra itself has infinite codimension in the ambient algebra. Moreover the
+ambient resolvents give joint eigenvectors of both quotient multiplication operators
+for every eigenvalue in an open disk about zero; these vectors are linearly independent.
 
 Source: https://mathoverflow.net/questions/513812
 Related result: https://www.m-hikari.com/imf-2010/41-44-2010/fattahiIMF41-44-2010.pdf
@@ -851,6 +853,57 @@ theorem inverse_mem_of_finite_ambient_codim {K A : Type*} [Field K] [Ring A] [Al
   by_contra ha
   have : Finite ℕ := (independent_inverse_powers B hb hba ha).finite
   exact not_finite ℕ
+
+
+/-- When an ambient inverse is missing, the quotient carries linearly independent
+joint eigenvectors for left and right multiplication by b at every point of an
+open ball about zero. The representatives are the ambient resolvents. -/
+theorem quotient_eigenvalue_disk {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    [CompleteSpace A] (B : Subalgebra ℂ A) (hc : IsClosed (B : Set A))
+    {a b:A} (hb : b ∈ B) (hab : a*b=1) (hba : b*a=1) (ha : a ∉ B) :
+    ∃ δ : ℝ, 0 < δ ∧ ∃ f : Metric.ball (0:ℂ) δ → A,
+      (∀ z : Metric.ball (0:ℂ) δ, (b - algebraMap ℂ A (z:ℂ)) * f z = 1 ∧ f z * (b - algebraMap ℂ A (z:ℂ)) = 1) ∧
+      (∀ z : Metric.ball (0:ℂ) δ, B.toSubmodule.mkQ (b*f z) = (z:ℂ) • B.toSubmodule.mkQ (f z) ∧
+        B.toSubmodule.mkQ (f z*b) = (z:ℂ) • B.toSubmodule.mkQ (f z)) ∧
+      LinearIndependent ℂ (fun z => B.toSubmodule.mkQ (f z)) := by
+  let u : Aˣ := ⟨b,a,hba,hab⟩
+  let g (z:ℂ) : A := b - algebraMap ℂ A z
+  have gz : g 0 = b := by simp [g]
+  have cg : Continuous g := continuous_const.sub (continuous_algebraMap ℂ A)
+  have cf : ContinuousAt (fun z => Ring.inverse (g z)) 0 := by
+    apply ContinuousAt.comp (g := Ring.inverse) (f := g)
+    · rw [gz]; exact NormedRing.inverse_continuousAt u
+    · exact cg.continuousAt
+  have outside : Ring.inverse (g 0) ∉ B := by
+    rw [gz]
+    change Ring.inverse (u:A) ∉ B
+    rw [Ring.inverse_unit]; exact ha
+  have h₁ := cf (hc.isOpen_compl.mem_nhds outside)
+  have ug : IsUnit (g 0) := gz ▸ u.isUnit
+  have h₂ := cg.continuousAt (Units.isOpen.mem_nhds ug)
+  obtain ⟨δ,hδ,sub⟩ := Metric.mem_nhds_iff.mp (Filter.inter_mem h₁ h₂)
+  let f (z : Metric.ball (0:ℂ) δ) := Ring.inverse (g z)
+  have unit (z : Metric.ball (0:ℂ) δ) : IsUnit (g z) := (sub z.property).2
+  have out (z : Metric.ball (0:ℂ) δ) : f z ∉ B := (sub z.property).1
+  have invs (z : Metric.ball (0:ℂ) δ) : g z * f z = 1 ∧ f z * g z = 1 :=
+    ⟨Ring.mul_inverse_cancel _ (unit z),Ring.inverse_mul_cancel _ (unit z)⟩
+  let q := B.toSubmodule.mkQ
+  have one : q (1:A) = 0 := (Submodule.Quotient.mk_eq_zero _).mpr B.one_mem
+  have eig (z : Metric.ball (0:ℂ) δ) :
+      q (b*f z) = (z:ℂ) • q (f z) ∧ q (f z*b) = (z:ℂ) • q (f z) := by
+    obtain ⟨hl,hr⟩ := invs z
+    change (b-algebraMap ℂ A (z:ℂ))*f z=1 at hl
+    change f z*(b-algebraMap ℂ A (z:ℂ))=1 at hr
+    rw [sub_mul,Algebra.algebraMap_eq_smul_one,smul_mul_assoc,one_mul] at hl
+    rw [mul_sub,Algebra.algebraMap_eq_smul_one,mul_smul_comm,mul_one] at hr
+    constructor
+    · exact sub_eq_zero.mp (by simpa only [map_sub,map_smul,one] using congrArg q hl)
+    · exact sub_eq_zero.mp (by simpa only [map_sub,map_smul,one] using congrArg q hr)
+  refine ⟨δ,hδ,f,invs,eig,?_⟩
+  let L := B.toSubmodule.mapQ B.toSubmodule (LinearMap.mulLeft ℂ b) (fun y hy => B.mul_mem hb hy)
+  apply Module.End.eigenvectors_linearIndependent L _ _
+  intro z
+  exact ⟨Module.End.mem_eigenspace_iff.mpr (eig z).1,fun h => out z ((Submodule.Quotient.mk_eq_zero _).mp h)⟩
 
 
 end
