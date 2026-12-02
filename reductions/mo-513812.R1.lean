@@ -32,6 +32,10 @@ kills the class of 1, yet is surjective and hence injective. This forces 1 ∈ B
 Every counterexample would in fact have an infinite-dimensional simple quotient
 module B/M for a maximal left ideal M containing b. This case remains open.
 
+A bicontinuous algebra copy of any unital C*-algebra is inverse-closed in an arbitrary
+normed algebra. Continuous functional calculus at zero in the spectrum of b* b
+produces unit vectors x with small b*x, contradicting the ambient left inverse bound.
+
 Source: https://mathoverflow.net/questions/513812
 Related result: https://www.m-hikari.com/imf-2010/41-44-2010/fattahiIMF41-44-2010.pdf
 -/
@@ -454,6 +458,112 @@ theorem finite_case : H1.{u} := by
 /-- Only the infinite-codimension approximation question remains. -/
 theorem of_infinite_case : H2.{u} → type_of% @OMA.S_mo_513812.main.{u} :=
   main finite_case
+
+/-- A spectral point of b* b admits norm-one witnesses localized to any prescribed
+spectral neighbourhood, giving an upper bound on left multiplication by b. -/
+theorem localized_vectors {D : Type*} [CStarAlgebra D] (b : D) {t ε : ℝ}
+    (ht : t ∈ spectrum ℝ (star b * b)) (hε : 0 < ε) :
+    ∃ x : D, ‖x‖ = 1 ∧ ‖b*x‖ ^ 2 ≤ |t| + ε := by
+  let c := star b * b
+  have hc : IsSelfAdjoint c := IsSelfAdjoint.star_mul_self b
+  let f := fun z : ℝ => max (1 - |z-t|/ε) 0
+  have hf : Continuous f := by unfold f; fun_prop
+  have fr (z : ℝ) : 0 ≤ f z ∧ f z ≤ 1 := by
+    refine ⟨le_max_right .., max_le ?_ (by norm_num)⟩
+    have := div_nonneg (abs_nonneg (z-t)) hε.le
+    linarith
+  let x := cfc f c
+  have hx : ‖x‖ = 1 := by
+    apply le_antisymm
+    · exact norm_cfc_le (by norm_num) (fun z _ => by rw [Real.norm_eq_abs, abs_of_nonneg (fr z).1]; exact (fr z).2)
+    · simpa [f] using norm_apply_le_norm_cfc f c ht hf.continuousOn hc
+  have hs : star x = x := by
+    change star (cfc f c) = cfc f c
+    rw [← cfc_star]; rfl
+  have prod : cfc (fun z => f z * z * f z) c = x*c*x := by
+    rw [cfc_mul (fun z => f z*z) f c (hf.mul continuous_id).continuousOn hf.continuousOn, cfc_mul f (fun z : ℝ => z) c hf.continuousOn continuous_id.continuousOn, cfc_id' ℝ c hc]
+  refine ⟨x,hx,?_⟩
+  calc
+    ‖b*x‖ ^ 2 = ‖star (b*x)*(b*x)‖ := by rw [CStarRing.norm_star_mul_self,pow_two]
+    _ = ‖x*c*x‖ := by rw [star_mul,hs]; simp only [c,mul_assoc]
+    _ = _ := congrArg norm prod.symm
+    _ ≤ |t| + ε := by
+      apply norm_cfc_le (by positivity)
+      intro z hz
+      by_cases h : |z-t| ≤ ε
+      · have hz' : |z| ≤ |t|+ε := by
+          calc
+            |z| = |(z-t)+t| := by rw [sub_add_cancel]
+            _ ≤ |z-t| + |t| := abs_add_le _ _
+            _ ≤ _ := by linarith
+        rw [Real.norm_eq_abs,abs_mul,abs_mul,abs_of_nonneg (fr z).1]
+        calc
+          f z * |z| * f z ≤ 1 * |z| * 1 :=
+            mul_le_mul (mul_le_mul_of_nonneg_right (fr z).2 (abs_nonneg _)) (fr z).2 (fr z).1 (by positivity)
+          _ ≤ _ := by simpa using hz'
+      · have ha : 1 ≤ |z-t|/ε := (le_div_iff₀ hε).2 (by linarith [lt_of_not_ge h])
+        have hfz : f z = 0 := max_eq_right (by linarith)
+        simp only [hfz, zero_mul, mul_zero, norm_zero]
+        positivity
+
+/-- An algebra embedding that is bounded above and below into an arbitrary normed
+algebra preserves invertibility of C*-algebra elements in its image. -/
+theorem cstar_inverse_in_image {D A : Type*} [CStarAlgebra D] [NormedRing A]
+    [NormedAlgebra ℂ A] (ι : D →ₐ[ℂ] A) (K L : ℝ) (hK : 0 ≤ K) (hL : 0 ≤ L)
+    (lower : ∀ x, ‖x‖ ≤ K*‖ι x‖) (upper : ∀ x, ‖ι x‖ ≤ L*‖x‖)
+    (b : D) (a : A) (hab : a*ι b = 1) (hba : ι b*a = 1) :
+    ∃ d : D, ι d = a := by
+  let C := K * ‖a‖ * L
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have bound (x:D) : ‖x‖ ≤ C * ‖b*x‖ := by
+    calc
+      ‖x‖ ≤ K * ‖ι x‖ := lower x
+      _ = K * ‖a * ι (b*x)‖ := by rw [map_mul, ← mul_assoc, hab, one_mul]
+      _ ≤ K * (‖a‖ * (L * ‖b*x‖)) := by
+        gcongr
+        exact (norm_mul_le ..).trans (mul_le_mul_of_nonneg_left (upper (b*x)) (norm_nonneg a))
+      _ = _ := by ring
+  have unit : IsUnit (star b*b) := by
+    by_contra hn
+    let ε := (2*(C+1))⁻¹
+    have he : 0 < ε := by dsimp [ε]; positivity
+    obtain ⟨x,hx,hs⟩ := localized_vectors b ((spectrum.zero_mem_iff ℝ).mpr hn) (sq_pos_of_pos he)
+    rw [abs_zero,zero_add] at hs
+    have hnrm : ‖b*x‖ ≤ ε := by nlinarith [norm_nonneg (b*x)]
+    have low := bound x
+    rw [hx] at low
+    have small : C * ε < 1 := by
+      change C * (2*(C+1))⁻¹ < 1
+      rw [← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
+      linarith
+    linarith [mul_le_mul_of_nonneg_left hnrm hC]
+  obtain ⟨u,hu⟩ := unit
+  let d : D := (↑(u⁻¹) : D) * star b
+  have hdb : d*b = 1 := by
+    change (↑(u⁻¹) : D) * star b * b = 1
+    rw [mul_assoc,← hu,u.inv_mul]
+  refine ⟨d,?_⟩
+  calc
+    ι d = ι d * (ι b * a) := by rw [hba,mul_one]
+    _ = a := by rw [←mul_assoc,←map_mul,hdb,map_one,one_mul]
+
+/-- Any closed copy of a C*-algebra under a bicontinuous algebra isomorphism is
+inverse-closed in the ambient algebra. -/
+theorem inverse_mem_of_cstar_model {A D : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    [CStarAlgebra D] (B : Subalgebra ℂ A) (e : D ≃A[ℂ] B)
+    {b a : A} (hb : b ∈ B) (hab : a*b=1) (hba : b*a=1) : a ∈ B := by
+  let ι := B.val.comp e.toAlgEquiv.toAlgHom
+  let z := e.symm ⟨b,hb⟩
+  have hz : ι z = b := congrArg Subtype.val (e.apply_symm_apply ⟨b,hb⟩)
+  have lower (x:D) : ‖x‖ ≤ ‖e.symm.toContinuousLinearEquiv.toContinuousLinearMap‖ * ‖ι x‖ := by
+    have h := e.symm.toContinuousLinearEquiv.toContinuousLinearMap.le_opNorm (e x)
+    change ‖e.symm (e x)‖ ≤ _ at h
+    rwa [e.symm_apply_apply] at h
+  have upper (x:D) : ‖ι x‖ ≤ ‖e.toContinuousLinearEquiv.toContinuousLinearMap‖ * ‖x‖ :=
+    e.toContinuousLinearEquiv.toContinuousLinearMap.le_opNorm x
+  obtain ⟨d,hd⟩ := cstar_inverse_in_image ι ‖e.symm.toContinuousLinearEquiv.toContinuousLinearMap‖ ‖e.toContinuousLinearEquiv.toContinuousLinearMap‖ (ContinuousLinearMap.opNorm_nonneg _) (ContinuousLinearMap.opNorm_nonneg _) lower upper z a
+    (hz.symm ▸ hab) (hz.symm ▸ hba)
+  exact hd ▸ (e d).property
 
 end
 end OMA.R_mo_513812_R1
