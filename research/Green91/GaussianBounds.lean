@@ -73,6 +73,29 @@ noncomputable def probability (t b : ℝ) : ℝ :=
   (1/2 + (∫ x in (0:ℝ)..(-t), Real.exp (-x^2)) / Real.sqrt Real.pi)^2 +
     ∫ x in (1/2:ℝ)..b, slope t x
 
+/-- The correlation integral appearing before the squared univariate
+Gaussian tail in MSS Claim B.6, written in their correlation variable. -/
+noncomputable def correlationKernel (t x : ℝ) : ℝ :=
+  Real.exp (-2*t^2/(1+x)) / (2*Real.pi*Real.sqrt (1-x^2))
+
+theorem plackett_change_variables (t b : ℝ) :
+    (∫ u in (1/2:ℝ)..b, slope t u) =
+      ∫ x in (0:ℝ)..(2*b-1), correlationKernel t x := by
+  have integrand (u : ℝ) : slope t u = 2 * correlationKernel t (2*u-1) := by
+    have arg : -2*t^2/(1+(2*u-1)) = -t^2/u := by
+      rw [show (1:ℝ)+(2*u-1) = 2*u by ring,show -2*t^2 = 2*(-t^2) by ring,
+        mul_div_mul_left _ _ (by norm_num : (2:ℝ) ≠ 0)]
+    have sr : Real.sqrt (1-(2*u-1)^2) = 2*Real.sqrt (u*(1-u)) := by
+      rw [show 1-(2*u-1)^2 = 4*(u*(1-u)) by ring,Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4)]
+      norm_num
+    unfold slope correlationKernel
+    rw [arg,sr]
+    ring
+  simp_rw [integrand,intervalIntegral.integral_const_mul]
+  have change := intervalIntegral.smul_integral_comp_mul_sub
+    (a := (1/2:ℝ)) (b := b) (correlationKernel t) 2 1
+  simpa only [smul_eq_mul,show (2:ℝ)*(1/2)-1 = 0 by norm_num] using change
+
 private theorem slope_cont {t b : ℝ} (h : 0 < b) (h' : b < 1) :
     ContinuousAt (slope t) b := by
   have hb : b ≠ 0 := ne_of_gt h
