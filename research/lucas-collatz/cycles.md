@@ -24,7 +24,9 @@ Both comparisons and the full orbit argument are checked in Lean. At length 133,
 
 The integer census verified that every $1\le k\le10^9$ reaches either $k=1$ or $k=14$. Their forward orbits close after exactly 2 and 122 elementary moves. The census traversed 2,437,500,819 transitions. It marks a state only after its forward path reaches a previously verified state. The longest path before meeting verified work contained 1,523 moves.
 
-The compiled checker uses 64-bit fixed-point enclosures with 128-bit products and an exact GMP integer-square-root fallback whenever a floor is ambiguous. It also handles an orbit leaving 64-bit range. The Python verifier uses arbitrary-precision integer square roots directly. We ran the independent Python census for the first ten million inputs, and the full billion with the compiled implementation.
+The compiled checker uses 64-bit fixed-point enclosures with 128-bit products and an exact GMP integer-square-root fallback whenever a floor is ambiguous. It also handles an orbit leaving 64-bit range. A second C++ census checks a different certificate at each of the billion starting values. It follows the orbit until it reaches a strictly smaller positive integer or either anchor. Strong induction then gives convergence throughout the verified range. This implementation compares squared integers to locate the Beatty preimage. A floating-point estimate only seeds the search, and exact comparisons determine every move. It used 5,481,099,307 elementary moves.
+
+The Python verifier uses arbitrary-precision integer square roots directly. We ran the independent Python census for the first ten million inputs, and the full billion with both independent compiled implementations.
 
 ## Reproduce
 
@@ -33,6 +35,8 @@ Run the following commands in this directory with Python 3, a C++20 compiler, an
 ```sh
 c++ -std=c++20 -O3 census.cpp -lgmpxx -lgmp -o census
 ./census 1000000000
+c++ -std=c++20 -O3 descent.cpp -lgmpxx -lgmp -pthread -o descent
+./descent 1000000000 3
 python3 cycle_bounds.py 1000000000
 python3 verify.py --census 10000000
 ```
