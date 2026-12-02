@@ -11,9 +11,12 @@ of at most A/M, by the substitution y = Mx/A. Taking M = ⌊A⌋ proves that a
 limit at integer scales suffices. The symmetric quartic at A = √2 supplies
 an explicit ratio 5/6.
 
-The remaining hypotheses separate the asymptotic optimization of the explicit
-family from dominance over arbitrary real-rooted lobes. Earlier work on the
-strict global upper bound appears in the statement PR by @strickvl
+Repeating each outside-root factor j² times at scale jM keeps the triangle and
+gives a ratio of at least r/(1+1/M²), uniformly in j and in the original
+exponent. Consequently the explicit family has a limiting extremal ratio,
+given a uniform upper bound below one. Geometric dominance over arbitrary
+lobes is the remaining comparison. The strict uniform upper bound already
+has a Lean proof in the statement PR by @strickvl
 (https://github.com/lefttosolve2/open-math-agents/pull/129176).
 -/
 
@@ -145,13 +148,53 @@ private lemma fam_nonneg {A x : ℝ} (hA : 1 < A) (hx : x ∈ Icc (-1 : ℝ) 1) 
   have h' : (x/A)^2 ≤ 1 := by rw [div_pow, div_le_one (by positivity)]; nlinarith
   exact mul_nonneg h (pow_nonneg (by linarith) _)
 
+private lemma transfer {M A k r : ℝ} (hM : 1 < M) (hA : 1 < A)
+    (hk : 0 < k) (hk1 : k ≤ 1)
+    (hyp : ∀ n : ℕ, 0 < n → ∃ j : ℕ, 0 < j ∧
+      (∀ ⦃x : ℝ⦄, x ∈ Icc (-1:ℝ) 1 → family M n x ≤ family A j x) ∧
+      (∀ ⦃x : ℝ⦄, x ∈ Icc (-1:ℝ) 1 → family A j x ≤ family M n (k*x)))
+    (hr : r ∈ familyRatios M) : ∃ s ∈ familyRatios A, k*r ≤ s := by
+  obtain ⟨n,l,u,a,h,hn,hl,hlu,hu,ha,hh,htl,htr,rfl⟩ := hr
+  obtain ⟨j,hj,mono,stretch⟩ := hyp n hn
+  have cont (B : ℝ) (j : ℕ) : Continuous (family B j) := by unfold family; fun_prop
+  have ipos (B : ℝ) (j : ℕ) (hb : 1 < B) : 0 < ∫ x in (-1 : ℝ)..1, family B j x := by
+    apply intervalIntegral.integral_pos (by norm_num) (cont B j).continuousOn
+    · intro x hx; exact fam_nonneg hb ⟨hx.1.le,hx.2⟩ j
+    · exact ⟨0,by constructor <;> norm_num,by simp [family]⟩
+  have icomp : k*(∫ x in (-1 : ℝ)..1, family A j x) ≤ ∫ x in (-1 : ℝ)..1, family M n x := by
+    calc
+      _ ≤ k*(∫ x in (-1 : ℝ)..1, family M n (k*x)) := by
+        apply mul_le_mul_of_nonneg_left _ hk.le
+        exact intervalIntegral.integral_mono_on (by norm_num) ((cont A j).intervalIntegrable ..)
+          (((cont M n).comp (continuous_const.mul continuous_id)).intervalIntegrable ..) (fun x hx => stretch hx)
+      _ = ∫ x in -k..k, family M n x := by
+        simp [intervalIntegral.integral_comp_mul_left _ hk.ne', hk.ne']
+      _ ≤ _ := by
+        apply intervalIntegral.integral_mono_interval (by linarith) (by linarith) hk1 _ ((cont M n).intervalIntegrable ..)
+        apply (MeasureTheory.ae_restrict_iff' measurableSet_Ioc).mpr
+        exact MeasureTheory.ae_of_all _ (fun x hx => fam_nonneg hM ⟨hx.1.le,hx.2⟩ n)
+  have chord {b : ℝ} (hb : b ∈ Icc (-1 : ℝ) 1) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
+      (1-t)*b+t*a ∈ Icc (-1 : ℝ) 1 := by
+    have ha' : a ∈ Icc (-1 : ℝ) 1 := ⟨hl.trans ha.1,ha.2.trans hu⟩
+    constructor
+    · nlinarith [mul_nonneg (sub_nonneg.mpr ht.2) (show 0 ≤ 1+b by linarith [hb.1]),
+        mul_nonneg ht.1 (show 0 ≤ 1+a by linarith [ha'.1])]
+    · nlinarith [mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr hb.2),mul_nonneg ht.1 (sub_nonneg.mpr ha'.2)]
+  refine ⟨_,⟨j,l,u,a,h,hj,hl,hlu,hu,ha,hh,fun t ht => (htl t ht).trans
+    (mono (chord ⟨hl,hlu.le.trans hu⟩ ht)),fun t ht => (htr t ht).trans
+    (mono (chord ⟨hl.trans hlu.le,hu⟩ ht)),rfl⟩,?_⟩
+  rw [← mul_div_assoc, div_le_div_iff₀ (ipos M n hM) (ipos A j hA)]
+  have H := mul_le_mul_of_nonneg_left icomp (show 0 ≤ (u-l)*h/2 by positivity)
+  linarith only [H]
+
 private lemma scale_transfer {M A r : ℝ} (hM : 1 < M) (hMA : M ≤ A)
     (hr : r ∈ familyRatios M) : ∃ s ∈ familyRatios A, M/A*r ≤ s := by
-  obtain ⟨n,l,u,a,h,hn,hl,hlu,hu,ha,hh,htl,htr,rfl⟩ := hr
   have hA := hM.trans_le hMA
   let k := M/A
   have hk : 0 < k := div_pos (by linarith) (by linarith)
   have hk1 : k ≤ 1 := (div_le_one (by linarith : 0 < A)).mpr hMA
+  apply transfer hM hA hk hk1 _ hr
+  intro n hn
   have hsq {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) : x^2 ≤ 1 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (show 0 ≤ 1+x by linarith [hx.1])]
   have nonneg_base {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) :
@@ -171,45 +214,128 @@ private lemma scale_transfer {M A r : ℝ} (hM : 1 < M) (hMA : M ≤ A)
     · apply pow_nonneg; rw [div_pow]
       have := (div_le_one (show 0 < A^2 by positivity)).mpr (show x^2 ≤ A^2 by nlinarith [hsq hx])
       linarith
-  have cont (B : ℝ) : Continuous (family B n) := by unfold family; fun_prop
-  have ipos (B : ℝ) (hb : 1 < B) : 0 < ∫ x in (-1 : ℝ)..1, family B n x := by
-    apply intervalIntegral.integral_pos (by norm_num) (cont B).continuousOn
-    · intro x hx; exact fam_nonneg hb ⟨hx.1.le,hx.2⟩ n
-    · exact ⟨0,by constructor <;> norm_num,by simp [family]⟩
-  have icomp : k*(∫ x in (-1 : ℝ)..1, family A n x) ≤ ∫ x in (-1 : ℝ)..1, family M n x := by
-    calc
-      _ ≤ k*(∫ x in (-1 : ℝ)..1, family M n (k*x)) := by
-        apply mul_le_mul_of_nonneg_left _ hk.le
-        exact intervalIntegral.integral_mono_on (by norm_num) ((cont A).intervalIntegrable ..)
-          (((cont M).comp (continuous_const.mul continuous_id)).intervalIntegrable ..) (fun x hx => stretch hx)
-      _ = ∫ x in -k..k, family M n x := by
-        simp [intervalIntegral.integral_comp_mul_left _ hk.ne', hk.ne']
-      _ ≤ _ := by
-        apply intervalIntegral.integral_mono_interval (by linarith) (by linarith) hk1 _ ((cont M).intervalIntegrable ..)
-        apply (MeasureTheory.ae_restrict_iff' measurableSet_Ioc).mpr
-        exact MeasureTheory.ae_of_all _ (fun x hx => fam_nonneg hM ⟨hx.1.le,hx.2⟩ n)
-  have chord {b : ℝ} (hb : b ∈ Icc (-1 : ℝ) 1) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
-      (1-t)*b+t*a ∈ Icc (-1 : ℝ) 1 := by
-    have ha' : a ∈ Icc (-1 : ℝ) 1 := ⟨hl.trans ha.1,ha.2.trans hu⟩
-    constructor
-    · nlinarith [mul_nonneg (sub_nonneg.mpr ht.2) (show 0 ≤ 1+b by linarith [hb.1]),
-        mul_nonneg ht.1 (show 0 ≤ 1+a by linarith [ha'.1])]
-    · nlinarith [mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr hb.2),mul_nonneg ht.1 (sub_nonneg.mpr ha'.2)]
-  refine ⟨_,⟨n,l,u,a,h,hn,hl,hlu,hu,ha,hh,fun t ht => (htl t ht).trans
-    (mono (chord ⟨hl,hlu.le.trans hu⟩ ht)),fun t ht => (htr t ht).trans
-    (mono (chord ⟨hl.trans hlu.le,hu⟩ ht)),rfl⟩,?_⟩
-  change k * (_ / _) ≤ _ / _
-  rw [← mul_div_assoc, div_le_div_iff₀ (ipos M hM) (ipos A hA)]
-  have H := mul_le_mul_of_nonneg_left icomp (show 0 ≤ (u-l)*h/2 by positivity)
-  linarith only [H]
+  exact ⟨n,hn,@mono,@stretch⟩
 
-/-- The extremal ratios for the explicit symmetric family have a limit below one
-at integer scales. The two inequalities describe that limit without presupposing
-that a maximizing triangle exists. -/
-def H1 : Prop := ∃ C : ℝ, C < 1 ∧ ∀ ε : ℝ, 0 < ε →
-    ∀ᶠ m : ℕ in atTop,
-      (∀ s ∈ familyRatios (m : ℝ), s ≤ C+ε) ∧
-      ∃ s ∈ familyRatios (m : ℝ), C-ε < s
+/-- Repeating the outside-root factors j² times at scale jM keeps the old
+triangle and increases the area by a factor at most 1 + 1/M². -/
+private lemma repeat_transfer {M r : ℝ} (hM : 1 < M) (j : ℕ) (hj : 0 < j)
+    (hr : r ∈ familyRatios M) :
+    ∃ s ∈ familyRatios ((j:ℝ)*M), (1+(1/M)^2)⁻¹*r ≤ s := by
+  let k := (1+(1/M)^2)⁻¹
+  have hk : 0 < k := by dsimp [k]; positivity
+  have hk1 : k ≤ 1 := by dsimp [k]; apply inv_le_one_of_one_le₀; nlinarith [sq_nonneg (1/M)]
+  have hj1 : (1:ℝ) ≤ j := by exact_mod_cast hj
+  have hA : 1 < (j:ℝ)*M := by nlinarith
+  apply transfer hM hA hk hk1 _ hr
+  intro n hn
+  let N := j^2
+  have hN : 0 < (N:ℝ) := by dsimp [N]; positivity
+  refine ⟨N*n,Nat.mul_pos (by dsimp [N]; positivity) hn,?_,?_⟩
+  all_goals intro x hx
+  all_goals
+    let t := (x/M)^2
+    have ht : 0 ≤ t := sq_nonneg _
+    have hx2 : x^2 ≤ 1 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (show 0 ≤ 1+x by linarith [hx.1])]
+    have htm : t ≤ (1/M)^2 := by dsimp [t]; simp only [div_pow,one_pow]; exact div_le_div_of_nonneg_right hx2 (sq_nonneg M)
+    have ht1 : t ≤ 1 := by dsimp [t]; rw [div_pow,div_le_one (by positivity)]; nlinarith
+    have hNs : (x/((j:ℝ)*M))^2 = t/N := by dsimp [N,t]; push_cast; ring
+    have hN1 : 1 ≤ (N:ℝ) := by dsimp [N]; push_cast; nlinarith
+    have hy : 0 ≤ t/N := by positivity
+    have hy1 : t/N ≤ 1 := (div_le_one hN).mpr (ht1.trans hN1)
+    unfold family
+    rw [hNs,pow_mul]
+  · apply mul_le_mul_of_nonneg_left _ (by linarith)
+    apply pow_le_pow_left₀ (by linarith : 0 ≤ 1-t)
+    have h := one_add_mul_le_pow (show -2 ≤ -(t/N) by linarith) N
+    rw [show 1+ -(t/N) = 1-t/N by ring] at h
+    simpa [mul_div_cancel₀, hN.ne', mul_neg, mul_div_cancel_left₀, sub_eq_add_neg, mul_div_assoc'] using h
+  · have hbern := one_add_mul_le_pow (show -2 ≤ t/N by linarith) N
+    have hnum : (N:ℝ)*(t/N) = t := by field_simp
+    rw [hnum] at hbern
+    have hprod : (1-t/N)^N * (1+t/N)^N ≤ 1 := by
+      rw [← mul_pow]
+      apply pow_le_one₀ (mul_nonneg (by linarith) (by linarith))
+      nlinarith [sq_nonneg (t/N)]
+    have hrec : (1-t/N)^N ≤ 1/(1+t) := by
+      apply (le_div_iff₀ (by linarith)).mpr
+      exact (mul_le_mul_of_nonneg_left hbern (pow_nonneg (by linarith) N)).trans hprod
+    have hkt : k*(1+t) ≤ 1 := by
+      dsimp [k]; rw [← div_eq_inv_mul, div_le_one (by positivity)]; linarith
+    have hkt2 : k^2*(1+t) ≤ 1 := by
+      calc
+        _ ≤ k*(1+t) := mul_le_mul_of_nonneg_right (by nlinarith [mul_nonneg hk.le (sub_nonneg.mpr hk1)]) (by linarith)
+        _ ≤ 1 := hkt
+    have hcomp : 1/(1+t) ≤ 1-k^2*t := by
+      apply (div_le_iff₀ (by linarith)).mpr
+      nlinarith [mul_nonneg ht (sub_nonneg.mpr hkt2)]
+    have hxcomp : 1-x^2 ≤ 1-(k*x)^2 := by
+      rw [mul_pow]; nlinarith [mul_nonneg (sq_nonneg x) (show 0 ≤ 1-k^2 by nlinarith [mul_nonneg hk.le (sub_nonneg.mpr hk1)])]
+    rw [show (k*x/M)^2 = k^2*t by dsimp [t]; ring]
+    apply mul_le_mul hxcomp (pow_le_pow_left₀ (pow_nonneg (by linarith) N) (hrec.trans hcomp) n)
+      (by positivity) (by linarith)
+
+private lemma persist {M r v : ℝ} (hM : 1 < M) (hr : r ∈ familyRatios M)
+    (hv : v < (1+(1/M)^2)⁻¹*r) :
+    ∀ᶠ A : ℝ in atTop, ∃ s ∈ familyRatios A, v < s := by
+  let w := (1+(1/M)^2)⁻¹*r
+  have hM0 : 0 < M := by linarith
+  have hD : Tendsto (fun A : ℝ => A / M) atTop atTop :=
+    tendsto_id.atTop_div_const hM0
+  have ratio : Tendsto (fun A : ℝ => (⌊A/M⌋₊ : ℝ)*M/A*w) atTop (𝓝 w) := by
+    have h := ((tendsto_nat_floor_div_atTop (R := ℝ)).comp hD).mul_const w
+    simpa [Function.comp_def,div_div_eq_mul_div] using h
+  filter_upwards [(tendsto_order.mp ratio).1 v hv, (tendsto_nat_floor_atTop.comp hD).eventually
+    (eventually_ge_atTop 1),eventually_gt_atTop (0:ℝ)] with A hlo hj hA0
+  let j := ⌊A/M⌋₊
+  have hj' : (1:ℝ) ≤ j := by exact_mod_cast hj
+  have hB : 1 < (j:ℝ)*M := by nlinarith
+  have hBA : (j:ℝ)*M ≤ A := (le_div_iff₀ hM0).mp (Nat.floor_le (div_nonneg hA0.le hM0.le))
+  obtain ⟨s,hs,hws⟩ := repeat_transfer hM j hj hr
+  obtain ⟨s',hs',hss⟩ := scale_transfer hB hBA hs
+  refine ⟨s',hs',(hlo.trans_le ?_).trans_le hss⟩
+  exact mul_le_mul_of_nonneg_left hws (by positivity)
+
+private lemma family_limit (hbound : ∃ b : ℝ, b < 1 ∧ ∀ r ∈ ratios, r ≤ b) :
+    ∃ C : ℝ, C < 1 ∧ ∀ ε : ℝ, 0 < ε →
+    ∀ᶠ m : ℕ in atTop, (∀ s ∈ familyRatios (m : ℝ), s ≤ C+ε) ∧
+      ∃ s ∈ familyRatios (m : ℝ), C-ε < s := by
+  obtain ⟨b,hb,hbound⟩ := hbound
+  let S := {v : ℝ | ∀ᶠ m : ℕ in atTop, ∃ s ∈ familyRatios (m:ℝ), v < s}
+  have hM : 1 < Real.sqrt 2 := by nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num),Real.sqrt_nonneg 2]
+  have h0 : 0 ∈ S := tendsto_natCast_atTop_atTop.eventually (persist hM quartic (v := 0) (by positivity))
+  have ub (v : ℝ) (hv : v ∈ S) : v ≤ b := by
+    obtain ⟨m,⟨s,hs,hvs⟩,hm⟩ := (hv.and (eventually_ge_atTop 2)).exists
+    exact hvs.le.trans (hbound s (embed (by exact_mod_cast (show 1 < m by omega)) hs))
+  have bdd : BddAbove S := ⟨b,ub⟩
+  let C := sSup S
+  refine ⟨C,(csSup_le ⟨0,h0⟩ ub).trans_lt hb,?_⟩
+  intro ε he
+  have hhigh : ∀ᶠ m : ℕ in atTop, ∀ s ∈ familyRatios (m:ℝ), s ≤ C+ε := by
+    have hlim : Tendsto (fun m : ℕ => (1+(1/(m:ℝ))^2)⁻¹*(C+ε)) atTop (𝓝 (C+ε)) := by
+      have hz' : Tendsto (fun m : ℕ => 1/(m:ℝ)) atTop (𝓝 0) :=
+        tendsto_one_div_atTop_nhds_zero_nat
+      have h := ((tendsto_const_nhds (x := (1:ℝ))).add (hz'.pow 2)).inv₀ (by norm_num)
+      simpa using h.mul_const (C+ε)
+    filter_upwards [(tendsto_order.mp hlim).1 (C+ε/2) (by linarith),
+      eventually_ge_atTop 2] with m hlarge hm
+    intro s hs
+    by_contra! hbad
+    have hstrict : C+ε/2 < (1+(1/(m:ℝ))^2)⁻¹*s :=
+      hlarge.trans_le (mul_le_mul_of_nonneg_left hbad.le (by positivity))
+    have hmem : C+ε/2 ∈ S := tendsto_natCast_atTop_atTop.eventually
+      (persist (by exact_mod_cast (show 1 < m by omega)) hs hstrict)
+    have := le_csSup bdd hmem
+    change C+ε/2 ≤ C at this
+    linarith
+  obtain ⟨v,hv,hv'⟩ := exists_lt_of_lt_csSup (show S.Nonempty from ⟨0,h0⟩)
+    (show C-ε < C by linarith)
+  filter_upwards [hhigh, hv] with m hu hl
+  obtain ⟨s,hs,hvs⟩ := hl
+  exact ⟨hu,s,hs,hv'.trans hvs⟩
+
+/-- A uniform positive uncovered fraction for general real-rooted polynomial
+lobes. The statement PR by @strickvl provides a Lean proof of this bound. -/
+def H1 : Prop := ∃ b : ℝ, b < 1 ∧ ∀ r ∈ ratios, r ≤ b
 
 /-- Geometric comparison. Each admissible polynomial triangle is matched up to
 arbitrary loss at arbitrarily large integer scales in the explicit family.
@@ -218,7 +344,8 @@ def H2 : Prop := ∀ r ∈ ratios, ∀ ε : ℝ, 0 < ε → ∀ N : ℕ,
     ∃ m : ℕ, N ≤ m ∧ ∃ s ∈ familyRatios (m : ℝ), r-ε < s
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_441947.main := by
-  rintro ⟨C,hC,hlim⟩ hgeom
+  intro hgap hgeom
+  obtain ⟨C,hC,hlim⟩ := family_limit hgap
   have mem := embed (A := Real.sqrt 2) (by nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]) quartic
   have ne : ratios.Nonempty := ⟨_,mem⟩
   have hbound (r : ℝ) (hr : r ∈ ratios) : r ≤ C := by
