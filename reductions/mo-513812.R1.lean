@@ -47,6 +47,14 @@ subalgebra, so the subalgebra itself has infinite codimension in the ambient alg
 ambient resolvents give joint eigenvectors of both quotient multiplication operators
 for every eigenvalue in an open disk about zero; these vectors are linearly independent.
 
+More generally, suppose the subalgebra is a bicontinuous copy of a Banach star
+algebra with isometric involution. Ambient invertibility bounds multiplication
+by b below on both sides, so multiplication by b* b is bounded below on the left.
+When zero is not interior to the spectrum of b* b it is a limit of units and
+therefore is a unit. This covers all Hermitian Banach star algebras. Inverse
+permanence also passes to limits of elements on which it has been proved,
+including limits of algebraic elements.
+
 Source: https://mathoverflow.net/questions/513812
 Related result: https://www.m-hikari.com/imf-2010/41-44-2010/fattahiIMF41-44-2010.pdf
 -/
@@ -905,6 +913,153 @@ theorem quotient_eigenvalue_disk {A : Type*} [NormedRing A] [NormedAlgebra ℂ A
   intro z
   exact ⟨Module.End.mem_eigenspace_iff.mpr (eig z).1,fun h => out z ((Submodule.Quotient.mk_eq_zero _).mp h)⟩
 
+
+/-- A limit of units with left multiplication bounded below is itself invertible. -/
+theorem unit_of_lower_bound_of_closure {D : Type*} [NormedRing D] [CompleteSpace D]
+    (c : D) (K : ℝ) (hK : 0 ≤ K) (lower : ∀ x, ‖x‖ ≤ K * ‖c*x‖)
+    (hc : c ∈ closure {y : D | IsUnit y}) : IsUnit c := by
+  nontriviality D
+  let M := (K+1)*(‖(1:D)‖+1)
+  have hM : 0 < M := by dsimp [M]; positivity
+  have hKM : K ≤ M := by dsimp [M]; nlinarith [mul_nonneg hK (norm_nonneg (1:D)),norm_nonneg (1:D)]
+  have hK1 : K*‖(1:D)‖ < M := by dsimp [M]; nlinarith [norm_nonneg (1:D)]
+  obtain ⟨y,⟨u,rfl⟩,hnear⟩ := Metric.mem_closure_iff.mp hc (2*M)⁻¹ (by positivity)
+  let v : D := ↑(u⁻¹)
+  have dpos : 0 ≤ ‖c-(u:D)‖ := norm_nonneg _
+  have small : ‖c-(u:D)‖*(2*M) < 1 := (lt_div_iff₀ (by positivity : 0 < 2*M)).mp
+    (by simpa only [dist_eq_norm,one_div] using hnear)
+  have kn : K*‖c-(u:D)‖ ≤ 1/2 := by
+    nlinarith [mul_le_mul_of_nonneg_right hKM dpos]
+  have rewrite_mul : c*v = 1+(c-(u:D))*v := by
+    rw [sub_mul]; simp [v]
+  have eq1 := lower v
+  rw [rewrite_mul] at eq1
+  have upper : ‖v‖ ≤ K*(‖(1:D)‖+‖c-(u:D)‖*‖v‖) :=
+    eq1.trans (mul_le_mul_of_nonneg_left
+      ((norm_add_le _ _).trans (add_le_add_right (norm_mul_le ..) _)) hK)
+  have vbound : ‖v‖ ≤ 2*M := by
+    nlinarith [mul_le_mul_of_nonneg_right kn (norm_nonneg v)]
+  have prod : ‖c-(u:D)‖*‖v‖ < 1 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_left vbound dpos) small
+  apply (u.ofNearby c ?_).isUnit
+  rw [← one_div,lt_div_iff₀ (Units.norm_pos u⁻¹)]
+  exact prod
+
+/-- A closed copy of a Banach star algebra preserves the inverse of b whenever
+star b * b is a limit of units. The containing algebra requires no involution. -/
+theorem star_product_inverse_in_image {D A : Type*}
+    [NormedRing D] [StarRing D] [NormedStarGroup D] [CompleteSpace D]
+    [NormedAlgebra ℂ D] [NormedRing A] [NormedAlgebra ℂ A]
+    (ι : D →ₐ[ℂ] A) (K L : ℝ) (hK : 0 ≤ K) (hL : 0 ≤ L)
+    (lower : ∀ x, ‖x‖ ≤ K*‖ι x‖) (upper : ∀ x, ‖ι x‖ ≤ L*‖x‖)
+    (b : D) (a : A) (hab : a*ι b = 1) (hba : ι b*a = 1)
+    (hc : star b*b ∈ closure {y : D | IsUnit y}) : ∃ d : D, ι d = a := by
+  let C := K*(‖a‖*L)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have left (x:D) : ‖x‖ ≤ C*‖b*x‖ := by
+    calc
+      ‖x‖ ≤ K*‖ι x‖ := lower x
+      _ = K*‖a * ι (b*x)‖ := by rw [map_mul,←mul_assoc,hab,one_mul]
+      _ ≤ K*(‖a‖*(L*‖b*x‖)) := mul_le_mul_of_nonneg_left
+        ((norm_mul_le ..).trans (mul_le_mul_of_nonneg_left (upper _) (norm_nonneg _))) hK
+      _ = _ := by ring
+  have right (x:D) : ‖x‖ ≤ C*‖x*b‖ := by
+    calc
+      ‖x‖ ≤ K*‖ι x‖ := lower x
+      _ = K*‖ι (x*b)*a‖ := by rw [map_mul,mul_assoc,hba,mul_one]
+      _ ≤ K*((L*‖x*b‖)*‖a‖) := mul_le_mul_of_nonneg_left
+        ((norm_mul_le ..).trans (mul_le_mul_of_nonneg_right (upper _) (norm_nonneg _))) hK
+      _ = _ := by ring
+  have adj (z:D) : ‖z‖ ≤ C*‖star b*z‖ := by
+    calc
+      ‖z‖ = ‖star z‖ := (norm_star z).symm
+      _ ≤ C*‖star z*b‖ := right _
+      _ = C*‖star b*z‖ := by rw [← norm_star (star z*b),star_mul,star_star]
+  have lc (x:D) : ‖x‖ ≤ (C*C)*‖(star b*b)*x‖ := by
+    calc
+      ‖x‖ ≤ C*(C*‖star b*(b*x)‖) := (left x).trans (mul_le_mul_of_nonneg_left (adj _) hC)
+      _ = _ := by rw [mul_assoc (star b),mul_assoc C]
+  obtain ⟨u,hu⟩ := unit_of_lower_bound_of_closure _ _ (mul_nonneg hC hC) lc hc
+  let d : D := (↑(u⁻¹):D)*star b
+  have db : d*b=1 := by change (↑(u⁻¹):D)*star b*b=1; rw [mul_assoc,←hu,u.inv_mul]
+  refine ⟨d,?_⟩
+  calc
+    ι d = ι d*(ι b*a) := by rw [hba,mul_one]
+    _ = a := by rw [←mul_assoc,←map_mul,db,map_one,one_mul]
+
+/-- If zero is not interior to the spectrum, scalar translates approximate
+the element by units. -/
+theorem closure_units_of_zero_not_interior {D : Type*} [NormedRing D] [NormedAlgebra ℂ D]
+    (c:D) (h : (0:ℂ) ∉ interior (spectrum ℂ c)) : c ∈ closure {y:D | IsUnit y} := by
+  let f := fun z : ℂ => c - algebraMap ℂ D z
+  have cf : Continuous f := continuous_const.sub (continuous_algebraMap ℂ D)
+  have hc : (0:ℂ) ∈ closure (spectrum ℂ c)ᶜ := by rwa [closure_compl]
+  have sub : f '' (spectrum ℂ c)ᶜ ⊆ {y:D | IsUnit y} := by
+    rintro _ ⟨z,hz,rfl⟩
+    change IsUnit (c-algebraMap ℂ D z)
+    simpa only [neg_sub] using ((spectrum.notMem_iff.mp hz).neg)
+  have e := (closure_mono sub) (cf.continuousAt.continuousWithinAt.mem_closure_image hc)
+  simpa [f] using e
+
+/-- A real spectrum for star b * b guarantees spectral permanence for b,
+even when the embedding does not preserve any ambient involution. -/
+theorem inverse_in_image_of_real_star_spectrum {D A : Type*}
+    [NormedRing D] [StarRing D] [NormedStarGroup D] [CompleteSpace D]
+    [NormedAlgebra ℂ D] [NormedRing A] [NormedAlgebra ℂ A]
+    (ι : D →ₐ[ℂ] A) (K L : ℝ) (hK : 0 ≤ K) (hL : 0 ≤ L)
+    (lower : ∀ x, ‖x‖ ≤ K*‖ι x‖) (upper : ∀ x, ‖ι x‖ ≤ L*‖x‖)
+    (b : D) (a : A) (hab : a*ι b = 1) (hba : ι b*a = 1)
+    (hr : ∀ z ∈ spectrum ℂ (star b*b), z.im = 0) : ∃ d : D, ι d = a := by
+  apply star_product_inverse_in_image ι K L hK hL lower upper b a hab hba
+  apply closure_units_of_zero_not_interior
+  intro h
+  have sub : spectrum ℂ (star b*b) ⊆ Complex.im ⁻¹' ({0} : Set ℝ) := fun z hz => hr z hz
+  have e := interior_mono sub h
+  simp only [Complex.interior_preimage_im,interior_singleton,Set.preimage_empty,Set.mem_empty_iff_false] at e
+
+/-- A bicontinuous copy of a Hermitian Banach star algebra is inverse-closed. -/
+theorem inverse_mem_of_hermitian_model {A D : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    [NormedRing D] [NormedAlgebra ℂ D] [StarRing D] [NormedStarGroup D] [CompleteSpace D]
+    (hermitian : ∀ c:D, IsSelfAdjoint c → ∀ z ∈ spectrum ℂ c, z.im = 0) (B : Subalgebra ℂ A) (e : D ≃A[ℂ] B)
+    {b a : A} (hb : b ∈ B) (hab : a*b=1) (hba : b*a=1) : a ∈ B := by
+  let ι := B.val.comp e.toAlgEquiv.toAlgHom
+  let z := e.symm ⟨b,hb⟩
+  have hz : ι z = b := congrArg Subtype.val (e.apply_symm_apply ⟨b,hb⟩)
+  have lower (x:D) : ‖x‖ ≤ ‖e.symm.toContinuousLinearEquiv.toContinuousLinearMap‖ * ‖ι x‖ := by
+    have h := e.symm.toContinuousLinearEquiv.toContinuousLinearMap.le_opNorm (e x)
+    change ‖e.symm (e x)‖ ≤ _ at h
+    rwa [e.symm_apply_apply] at h
+  have upper (x:D) : ‖ι x‖ ≤ ‖e.toContinuousLinearEquiv.toContinuousLinearMap‖ * ‖x‖ :=
+    e.toContinuousLinearEquiv.toContinuousLinearMap.le_opNorm x
+  obtain ⟨d,hd⟩ := inverse_in_image_of_real_star_spectrum ι ‖e.symm.toContinuousLinearEquiv.toContinuousLinearMap‖ ‖e.toContinuousLinearEquiv.toContinuousLinearMap‖ (ContinuousLinearMap.opNorm_nonneg _) (ContinuousLinearMap.opNorm_nonneg _) lower upper z a
+    (hz.symm ▸ hab) (hz.symm ▸ hba) (hermitian _ (IsSelfAdjoint.star_mul_self z))
+  exact hd ▸ (e d).property
+/-- Local permanence passes to the closure of any family of elements on which
+ambient inverses already lie in the given closed subalgebra. -/
+theorem inverse_mem_of_local_approximation {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    [CompleteSpace A] (B : Subalgebra ℂ A) (hB : IsClosed (B : Set A))
+    (S : Set B) (permanent : ∀ y ∈ S, ∀ v : A, v*(y:A)=1 → (y:A)*v=1 → v ∈ B)
+    (b : B) (h : b ∈ closure S) (a : A) (hab : a*(b:A)=1) (hba : (b:A)*a=1) : a ∈ B := by
+  let u : Aˣ := ⟨b,a,hba,hab⟩
+  by_contra hbad
+  have hu : IsUnit (b:A) := u.isUnit
+  have bad : Ring.inverse (b:A) ∉ B := by
+    change Ring.inverse (u:A) ∉ B
+    rw [Ring.inverse_unit]; exact hbad
+  have h₁ := (NormedRing.inverse_continuousAt u).tendsto (hB.isOpen_compl.mem_nhds bad)
+  have h₂ := Units.isOpen.mem_nhds hu
+  have nh := continuous_subtype_val.continuousAt (Filter.inter_mem h₁ h₂)
+  obtain ⟨y,hy,hs⟩ := mem_closure_iff_nhds.mp h _ nh
+  exact hy.1 (permanent y hs _ (Ring.inverse_mul_cancel _ hy.2) (Ring.mul_inverse_cancel _ hy.2))
+
+
+/-- It suffices that b be approximable in the subalgebra by algebraic elements. -/
+theorem inverse_mem_of_approximable_by_integrals {A : Type u} [NormedRing A]
+    [NormedAlgebra ℂ A] [CompleteSpace A] (B : Subalgebra ℂ A) (hc : IsClosed (B : Set A))
+    (b : B) (h : b ∈ closure {y:B | IsIntegral ℂ (y:A)}) (a : A)
+    (hab : a*(b:A)=1) (hba : (b:A)*a=1) : a ∈ B :=
+  inverse_mem_of_local_approximation B hc _ (fun y hy _ hv _ =>
+    inverse_mem_of_integral B y.property hv hy) b h a hab hba
 
 end
 end OMA.R_mo_513812_R1
