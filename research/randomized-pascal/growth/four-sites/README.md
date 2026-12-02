@@ -1,5 +1,7 @@
 # Divergence for sum probabilities of at least 37/200
 
+The certificate at $177/1000$ proves divergence of the ordinary mean for each fixed sum probability above $220796675173/1247586717133$ (approximately $0.17697902049$). [Proof and certificate](interval-177.md)
+
 The four-site certificate at $71/400$ proves divergence of the ordinary mean for every fixed $p>23084897229377/130071719125877$ (approximately $0.177478220358$). [Proof and reproducible certificate](interval-1775.md)
 
 The interval from $9/50$ extends divergence of the ordinary arithmetic mean to every fixed $p>1737590360661/9654471777361$. [Certificate and proof](interval-180.md)
