@@ -251,12 +251,17 @@ def H1 : Prop := ∀ S : Finset (EuclideanSpace ℝ (Fin 2)), IsGeneralPosition 
       Set.InjOn f Z ∧ (∀ z ∈ Z, f z ∈ S) ∧
       ∀ U ⊆ Z, U.card = 4 → InConvexPosition U → InConvexPosition (U.image f)
 
-/-- On integer lattice configurations and for n at least five, the
+/-- On integer lattice configurations and for n at least six, the
 quantitative core asks for n points on which every quadruple is convex. -/
-def H2 : Prop := ∀ n : ℕ, 5 ≤ n → ∀ Z : Finset (EuclideanSpace ℝ (Fin 2)),
+def H2 : Prop := ∀ n : ℕ, 6 ≤ n → ∀ Z : Finset (EuclideanSpace ℝ (Fin 2)),
   IsGeneralPosition Z → (∀ x ∈ Z, ∀ i, ∃ k : ℤ, x i = k) →
   2 ^ (n-2) + 1 ≤ Z.card → ∃ J ⊆ Z, J.card = n ∧
     ∀ U ⊆ J, U.card = 4 → InConvexPosition U
+
+/-- The sharp pentagon threshold: every nine general-position planar points
+contain five in convex position. -/
+def H3 : Prop := ∀ S : Finset (EuclideanSpace ℝ (Fin 2)), IsGeneralPosition S → 9 ≤ S.card →
+  ∃ T ⊆ S, T.card = 5 ∧ InConvexPosition T
 
 theorem triangle (S : Finset (EuclideanSpace ℝ (Fin 2))) (gp : IsGeneralPosition S)
     (card : 3 ≤ S.card) : ∃ T ⊆ S, T.card = 3 ∧ InConvexPosition T := by
@@ -276,18 +281,21 @@ theorem triangle (S : Finset (EuclideanSpace ℝ (Fin 2))) (gp : IsGeneralPositi
   apply convexHull_subset_affineSpan
   simpa using inside
 
-theorem main : H1 → H2 → type_of% @OMA.S_opg_erdos_szekeres_conjecture.main := by
+theorem main : H1 → H2 → H3 → type_of% @OMA.S_opg_erdos_szekeres_conjecture.main := by
   classical
-  intro realize clique n hn S gp size
+  intro realize clique pentagon n hn S gp size
   by_cases tri : n=3
   · subst n
     exact triangle S gp (by norm_num at size; exact size)
   by_cases four : n=4
   · subst n
     exact four_of_five S gp (by norm_num at size; exact size)
-  have hn5 : 5 ≤ n := by omega
+  by_cases five : n = 5
+  · subst n
+    exact pentagon S gp (by norm_num at size; exact size)
+  have hn6 : 6 ≤ n := by omega
   obtain ⟨Z,hZ,gZ,integral,f,inj,maps,transfer⟩ := realize S gp
-  obtain ⟨J,sub,hJ,localFour⟩ := clique n hn5 Z gZ integral (hZ ▸ size)
+  obtain ⟨J,sub,hJ,localFour⟩ := clique n hn6 Z gZ integral (hZ ▸ size)
   have injJ : Set.InjOn f (J : Set _) := inj.mono sub
   have count : (J.image f).card = n := (Finset.card_image_of_injOn injJ).trans hJ
   refine ⟨J.image f,?_,count,convex_of_four _ (by omega) ?_⟩
