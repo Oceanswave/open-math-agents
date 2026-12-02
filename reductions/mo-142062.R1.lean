@@ -247,6 +247,117 @@ theorem all_finite_abelian_iff {n : ℕ} (r w : List (Fin n × Bool)) :
       _ = (φ (FreeGroup.mk r))^z := by rw [Finset.prod_zpow,← abelian_evaluation φ]
       _ = 1 := by rw [hr,one_zpow]
 
+open scoped commutatorElement
+
+/-- A fixed choice of two generators in the dihedral group with 2m
+rotations makes their commutator a rotation of exact order m. -/
+theorem dihedral_commutator_test (m : ℕ) :
+    ∃ φ : FreeGroup (Fin 2) →* DihedralGroup (2*m), ∀ z : ℤ,
+      φ ((⁅FreeGroup.of (0:Fin 2),FreeGroup.of (1:Fin 2)⁆) ^ z) = 1 ↔ (m:ℤ) ∣ z := by
+  let φ := FreeGroup.lift (fun i : Fin 2 ↦ if i=0 then
+    (DihedralGroup.r 1 : DihedralGroup (2*m)) else DihedralGroup.sr 0)
+  refine ⟨φ,fun z ↦ ?_⟩
+  have hc : φ ⁅FreeGroup.of (0:Fin 2),FreeGroup.of (1:Fin 2)⁆ =
+      DihedralGroup.r 2 := by
+    simp [φ,commutatorElement_def]
+    norm_num
+  rw [map_zpow,hc,DihedralGroup.r_zpow,DihedralGroup.one_def,DihedralGroup.r.injEq]
+  have cast : (2 : ZMod (2*m)) * (z : ZMod (2*m)) = ((2*z:ℤ) : ZMod (2*m)) := by push_cast; rfl
+  rw [cast,ZMod.intCast_zmod_eq_zero_iff_dvd]
+  push_cast
+  exact mul_dvd_mul_iff_left (by norm_num : (2:ℤ) ≠ 0)
+
+/-- This nonabelian family is invisible to tests in abelian groups.
+For relator and word equal to arbitrary powers of the basic commutator,
+integer divisibility is again exactly the finite-quotient word test. -/
+theorem commutator_powers_iff (r w : List (Fin 2 × Bool)) (a b : ℤ)
+    (hr : FreeGroup.mk r = ⁅FreeGroup.of (0:Fin 2),FreeGroup.of (1:Fin 2)⁆ ^ a)
+    (hw : FreeGroup.mk w = ⁅FreeGroup.of (0:Fin 2),FreeGroup.of (1:Fin 2)⁆ ^ b) :
+    TrivialInRFQuotient r w ↔ a ∣ b := by
+  constructor
+  · intro trivial
+    by_contra bad
+    obtain ⟨m,hm,_,ha,hb⟩ := modulus_of_not_dvd a b bad
+    let : NeZero (2*m) := ⟨by omega⟩
+    obtain ⟨φ,hφ⟩ := dihedral_commutator_test m
+    exact hb ((hφ b).mp (by rw [← hw]; apply trivial _ φ; rw [hr]; exact (hφ a).mpr ha))
+  · rintro ⟨z,rfl⟩ Q _ _ φ h
+    rw [hw,zpow_mul,← hr,map_zpow,h,one_zpow]
+
+/-- Reduce the shift of each rotation and reflection modulo m. Every
+finite dihedral assignment lifts generator by generator through this map. -/
+theorem dihedral_projection (m : ℕ) :
+    ∃ π : DihedralGroup 0 →* DihedralGroup m,
+      (∀ z : ℤ, π (.r z) = .r (z : ZMod m) ∧ π (.sr z) = .sr (z : ZMod m)) ∧
+      Function.Surjective π := by
+  let π : DihedralGroup 0 →* DihedralGroup m :=
+    { toFun := fun g ↦ match g with
+        | .r i => .r ((Int.castRingHom (ZMod m)) (show ℤ from i))
+        | .sr i => .sr ((Int.castRingHom (ZMod m)) (show ℤ from i))
+      map_one' := by change DihedralGroup.r ((0:ℤ):ZMod m) = .r 0; simp
+      map_mul' := by
+        intro g h
+        cases g <;> cases h <;> simp [DihedralGroup.r_mul_r,DihedralGroup.r_mul_sr,
+          DihedralGroup.sr_mul_r,DihedralGroup.sr_mul_sr] <;> first | exact Int.cast_add _ _ | exact Int.cast_sub _ _ }
+  refine ⟨π,fun _ ↦ ⟨rfl,rfl⟩,?_⟩
+  intro g
+  cases g with
+  | r x =>
+    obtain ⟨z,rfl⟩ := ZMod.intCast_surjective x
+    exact ⟨.r z,rfl⟩
+  | sr x =>
+    obtain ⟨z,rfl⟩ := ZMod.intCast_surjective x
+    exact ⟨.sr z,rfl⟩
+
+/-- Exact test for separation using any finite dihedral group. In an
+infinite-dihedral assignment the relator must be a rotation. A reflection
+word is always detectable; a rotation word is detectable precisely when
+the relator shift does not divide its shift for some such assignment. -/
+theorem finite_dihedral_iff {n : ℕ} (r w : List (Fin n × Bool)) :
+    (∃ m : ℕ, 0 < m ∧ ∃ φ : FreeGroup (Fin n) →* DihedralGroup m,
+      φ (FreeGroup.mk r) = 1 ∧ φ (FreeGroup.mk w) ≠ 1) ↔
+    ∃ (ψ : FreeGroup (Fin n) →* DihedralGroup 0) (a : ℤ),
+      ψ (FreeGroup.mk r) = DihedralGroup.r a ∧
+        ((∃ b : ℤ, ψ (FreeGroup.mk w) = DihedralGroup.sr b) ∨
+         ∃ b : ℤ, ψ (FreeGroup.mk w) = DihedralGroup.r b ∧ ¬ a ∣ b) := by
+  constructor
+  · rintro ⟨m,hm,φ,hr,hw⟩
+    obtain ⟨π,hπ,onto⟩ := dihedral_projection m
+    choose g hg using fun i : Fin n ↦ onto (φ (FreeGroup.of i))
+    let ψ := FreeGroup.lift g
+    have eq : π.comp ψ = φ := by
+      apply FreeGroup.ext_hom
+      intro i
+      simpa [ψ] using hg i
+    have rel : π (ψ (FreeGroup.mk r)) = 1 := DFunLike.congr_fun eq _ |>.trans hr
+    have word : π (ψ (FreeGroup.mk w)) ≠ 1 := fun h ↦ hw ((DFunLike.congr_fun eq _).symm.trans h)
+    cases ha : ψ (FreeGroup.mk r) with
+    | sr a => rw [ha,(hπ a).2,DihedralGroup.one_def] at rel; contradiction
+    | r a =>
+      rw [ha,(hπ a).1,DihedralGroup.one_def,DihedralGroup.r.injEq] at rel
+      refine ⟨ψ,a,ha,?_⟩
+      cases hb : ψ (FreeGroup.mk w) with
+      | sr b => exact Or.inl ⟨b,rfl⟩
+      | r b =>
+        refine Or.inr ⟨b,rfl,fun hd ↦ word ?_⟩
+        rw [hb,(hπ b).1,DihedralGroup.one_def,DihedralGroup.r.injEq]
+        exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp rel).trans hd)
+  · rintro ⟨ψ,a,ha,(⟨b,hb⟩|⟨b,hb,bad⟩)⟩
+    · obtain ⟨π,hπ,_⟩ := dihedral_projection 1
+      refine ⟨1,by decide,π.comp ψ,?_,?_⟩
+      · simp only [MonoidHom.comp_apply,ha,(hπ a).1,DihedralGroup.one_def]
+        exact congrArg DihedralGroup.r (Subsingleton.elim _ _)
+      · rw [MonoidHom.comp_apply,hb,(hπ b).2,DihedralGroup.one_def]
+        intro h
+        contradiction
+    · obtain ⟨m,hm,_,hr,hw⟩ := modulus_of_not_dvd a b bad
+      obtain ⟨π,hπ,_⟩ := dihedral_projection m
+      refine ⟨m,hm,π.comp ψ,?_,?_⟩
+      · rw [MonoidHom.comp_apply,ha,(hπ a).1,DihedralGroup.one_def,DihedralGroup.r.injEq]
+        exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hr
+      · rw [MonoidHom.comp_apply,hb,(hπ b).1,DihedralGroup.one_def]
+        exact fun h ↦ hw ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (DihedralGroup.r.inj h))
+
 theorem main : H1 → H2 → type_of% @OMA.S_mo_142062.main := by
   rintro ⟨test,ct,ht⟩ ⟨B,cb,hB⟩
   let size := fun p : ℕ × List (ℕ × Bool) × List (ℕ × Bool) ↦
