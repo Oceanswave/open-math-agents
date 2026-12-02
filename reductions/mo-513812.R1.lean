@@ -35,9 +35,15 @@ module B/M for a maximal left ideal M containing b. This case remains open.
 A bicontinuous algebra copy of any unital C*-algebra is inverse-closed in an arbitrary
 normed algebra. Continuous functional calculus at zero in the spectrum of b* b
 produces unit vectors x with small b*x, contradicting the ambient left inverse bound.
-For a counterexample the maximal left ideal M also cannot be weakly complemented.
-A bounded extension map for functionals on M, averaged using the central extension
-theorem, would force every M containing an ambient left-invertible element to contain 1.
+
+Further obstructions come from extending functionals simultaneously. If the amenable
+subalgebra is weakly complemented in its ambient algebra, it is inverse-closed.
+In particular a bounded linear projection onto the subalgebra suffices. If a closed
+left ideal of the amenable subalgebra is weakly complemented, it cannot contain
+an ambient left-invertible element unless it contains the identity. Thus a counterexample
+requires an infinite-codimensional maximal left ideal that is not weakly complemented.
+Its ambient inverse also has all positive powers linearly independent modulo the
+subalgebra, so the subalgebra itself has infinite codimension in the ambient algebra.
 
 Source: https://mathoverflow.net/questions/513812
 Related result: https://www.m-hikari.com/imf-2010/41-44-2010/fattahiIMF41-44-2010.pdf
@@ -568,9 +574,82 @@ theorem inverse_mem_of_cstar_model {A D : Type*} [NormedRing A] [NormedAlgebra �
     (hz.symm ▸ hab) (hz.symm ▸ hba)
   exact hd ▸ (e d).property
 
-set_option maxHeartbeats 3000000 in
-set_option synthInstance.maxHeartbeats 150000 in
-set_option synthInstance.maxSize 512 in
+set_option maxHeartbeats 700000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Average a bounded pairing which intertwines the actions on a closed
+submodule. A coefficient pairing a vector in the image of the first action
+with one in the kernel of the second must vanish there. -/
+private theorem paired_vanishing {B Z V : Type u} [NormedRing B] [NormedAlgebra ℂ B]
+    [NormedAddCommGroup Z] [NormedSpace ℂ Z] [NormedAddCommGroup V] [NormedSpace ℂ V]
+    (ham : IsAmenable B) (l : B →L[ℂ] Z →L[ℂ] Z) (r : B →L[ℂ] V →L[ℂ] V)
+    (hl : ∀ b c, l (b*c) = (l b).comp (l c)) (hr : ∀ b c, r (b*c) = (r c).comp (r b))
+    (J : Submodule ℂ Z) (hj : ∀ b (z:J), l b z ∈ J)
+    (P : V →L[ℂ] StrongDual ℂ Z) (hp : ∀ b (z:J) v, P v (l b z) = P (r b v) z)
+    (b : B) (z : Z) (v : V) (hz : l b z ∈ J) (hv : r b v = 0) : P v (l b z) = 0 := by
+  let E := V →L[ℂ] StrongDual ℂ Z
+  let : NormedAddCommGroup E := by unfold E; infer_instance
+  let : NormedSpace ℂ E := by unfold E; infer_instance
+  let X := StrongDual ℂ E
+  let : NormedAddCommGroup X := by unfold X; infer_instance
+  let : NormedSpace ℂ X := by unfold X; infer_instance
+  let : CompleteSpace X := by unfold X; infer_instance
+  let p := (((compL ℂ Z Z ℂ).flip).comp l).precompR V
+  let q := ((compL ℂ V V (StrongDual ℂ Z)).flip).comp r
+  let L := ((compL ℂ E E ℂ).flip).comp p
+  let R := ((compL ℂ E E ℂ).flip).comp q
+  have ll (c d:B) : L (c*d) = (L c).comp (L d) := by
+    apply ContinuousLinearMap.ext; intro η
+    apply ContinuousLinearMap.ext; intro T
+    change η (p (c*d) T) = η (p d (p c T))
+    congr 1
+    ext ψ t
+    change T ψ (l (c*d) t) = T ψ (l c (l d t))
+    rw [hl,comp_apply]
+  have rr (c d:B) : R (c*d) = (R d).comp (R c) := by
+    apply ContinuousLinearMap.ext; intro η
+    apply ContinuousLinearMap.ext; intro T
+    change η (q (c*d) T) = η (q c (q d T))
+    congr 1
+    ext ψ t
+    change T (r (c*d) ψ) t = T (r d (r c ψ)) t
+    rw [hr,comp_apply]
+  have lr (c d:B) : (L c).comp (R d) = (R d).comp (L c) := rfl
+  let N : Submodule ℂ E := {
+    carrier := {T | ∀ ψ (y:J), T ψ y = 0}
+    add_mem' := by intro f g hf hg ψ y; change f ψ y + g ψ y = 0; simp [hf ψ y,hg ψ y]
+    zero_mem' := by intro _ _; rfl
+    smul_mem' := by intro k f hf ψ y; change k • f ψ y = 0; rw [hf,smul_zero] }
+  let S : Submodule ℂ X := {
+    carrier := {η | ∀ T : N, η T.val = 0}
+    add_mem' := by intro f g hf hg T; change f T.val + g T.val = 0; simp [hf T,hg T]
+    zero_mem' := by intro _; rfl
+    smul_mem' := by intro k f hf T; change k • f T.val = 0; rw [hf,smul_zero] }
+  have closed : IsClosed (S : Set X) := by
+    change IsClosed {η : X | ∀ T : N, η T.val = 0}
+    rw [Set.ofPred_forall]
+    exact isClosed_iInter fun T => isClosed_eq (apply ℂ ℂ T.val).continuous continuous_const
+  have sl (c:B) (η:S) : L c η.val ∈ S := fun T =>
+    η.property ⟨p c T.val,fun ψ y => T.property ψ ⟨l c y,hj c y⟩⟩
+  have sr (c:B) (η:S) : R c η.val ∈ S := fun T =>
+    η.property ⟨q c T.val,fun ψ y => T.property (r c ψ) y⟩
+  let f₀ := (apply ℂ ℂ P).comp S.subtypeL
+  have cf (c:B) (η:S) : f₀ ⟨L c η.val,sl c η⟩ = f₀ ⟨R c η.val,sr c η⟩ := by
+    have he : p c P - q c P ∈ N := fun ψ y => sub_eq_zero.mpr (hp c y ψ)
+    exact sub_eq_zero.mp ((η.val.map_sub _ _).symm.trans (η.property ⟨_,he⟩))
+  obtain ⟨F,extF,central⟩ := centralExtension ham L R ll rr lr S closed sl sr f₀ cf
+  let ev (t:Z) (ψ:V) : X := (apply ℂ ℂ t).comp (apply ℂ (StrongDual ℂ Z) ψ)
+  have evb : ev (l b z) v ∈ S := fun T => T.property v ⟨_,hz⟩
+  have e := central b (ev z v)
+  have eL : L b (ev z v) = ev (l b z) v := rfl
+  have eR : R b (ev z v) = 0 := by
+    ext T
+    change T (r b v) z = 0
+    rw [hv,map_zero]; rfl
+  rw [eL,eR,map_zero] at e
+  exact (extF ⟨ev (l b z) v,evb⟩).symm.trans e
+
+
+set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A weakly complemented closed left ideal cannot contain an element with
 a left inverse in an ambient normed algebra unless it contains 1. Weak
@@ -584,12 +663,6 @@ theorem one_mem_weakly_complemented {A : Type u} [NormedRing A] [NormedAlgebra �
     (b : B) (hb : b ∈ M) (a : A) (hab : a*(b:A)=1) : (1:B) ∈ M := by
   let J : Submodule ℂ B := M.restrictScalars ℂ
   let V := J →L[ℂ] ℂ
-  let : NormedAddCommGroup V := by unfold V; infer_instance
-  let : NormedSpace ℂ V := by unfold V; infer_instance
-  let E := V →L[ℂ] (B →L[ℂ] ℂ)
-  let : NormedAddCommGroup E := by unfold E; infer_instance
-  let : NormedSpace ℂ E := by unfold E; infer_instance
-  let X := StrongDual ℂ E
   let lB := mul ℂ B
   let lJ₀ : B →ₗ[ℂ] J →L[ℂ] J := {
     toFun := fun c => ((lB c).comp J.subtypeL).codRestrict J (fun y => M.mul_mem_left c y.property)
@@ -599,57 +672,17 @@ theorem one_mem_weakly_complemented {A : Type u} [NormedRing A] [NormedAlgebra �
     intro c
     rw [one_mul]
     exact (lJ₀ c).opNorm_le_bound (norm_nonneg c) fun y => norm_mul_le c (y:B))
-  let adjB := ((compL ℂ B B ℂ).flip).comp lB
   let adjJ := ((compL ℂ J J ℂ).flip).comp lJ
-  let pB := adjB.precompR V
-  let pJ := ((compL ℂ V V (StrongDual ℂ B)).flip).comp adjJ
-  let L := ((compL ℂ E E ℂ).flip).comp pB
-  let R := ((compL ℂ E E ℂ).flip).comp pJ
-  have ll (c d:B) : L (c*d) = (L c).comp (L d) := by
-    ext η T
-    change η (pB (c*d) T) = η (pB d (pB c T))
-    congr 1
-    ext φ x
-    exact congrArg (T φ) (mul_assoc c d x)
-  have rr (c d:B) : R (c*d) = (R d).comp (R c) := by
-    ext η T
-    change η (pJ (c*d) T) = η (pJ c (pJ d T))
-    congr 1
-    ext φ x
-    apply congrArg (fun g : V => T g x)
-    ext y
-    exact congrArg φ (Subtype.ext (mul_assoc c d (y:B)))
-  have lr (c d:B) : (L c).comp (R d) = (R d).comp (L c) := rfl
-  let N : Submodule ℂ E := {
-    carrier := {T | ∀ φ (z:J), T φ z = 0}
-    add_mem' := by intro f g hf hg φ z; change f φ z + g φ z = 0; simp [hf φ z,hg φ z]
-    zero_mem' := by intro _ _; rfl
-    smul_mem' := by intro k f hf φ z; change k • f φ z = 0; rw [hf,smul_zero] }
-  let S : Submodule ℂ X := {
-    carrier := {η | ∀ T : N, η T.val = 0}
-    add_mem' := by intro f g hf hg T; change f T.val + g T.val = 0; simp [hf T,hg T]
-    zero_mem' := by intro _; rfl
-    smul_mem' := by intro k f hf T; change k • f T.val = 0; rw [hf,smul_zero] }
-  have closed : IsClosed (S : Set X) := by
-    change IsClosed {η : X | ∀ T : N, η T.val = 0}
-    rw [Set.ofPred_forall]
-    exact isClosed_iInter fun T => isClosed_eq (apply ℂ ℂ T.val).continuous continuous_const
-  have sl (c:B) (η:S) : L c η.val ∈ S := by
-    intro T
-    exact η.property ⟨pB c T.val,fun φ z => T.property φ ⟨c*(z:B), M.mul_mem_left c z.property⟩⟩
-  have sr (c:B) (η:S) : R c η.val ∈ S := by
-    intro T
-    exact η.property ⟨pJ c T.val,fun φ z => T.property (adjJ c φ) z⟩
-  let f₀ := (apply ℂ ℂ P).comp S.subtypeL
-  have cf (c:B) (η:S) : f₀ ⟨L c η.val,sl c η⟩ = f₀ ⟨R c η.val,sr c η⟩ := by
-    have hp : pB c P - pJ c P ∈ N := by
-      intro φ z
-      change P φ (c*(z:B)) - P (adjJ c φ) (z:B) = 0
-      have e₁ := hP φ (lJ c z)
-      have e₂ := hP (adjJ c φ) z
-      exact sub_eq_zero.mpr (e₁.trans e₂.symm)
-    exact sub_eq_zero.mp ((η.val.map_sub _ _).symm.trans (η.property ⟨_,hp⟩))
-  obtain ⟨F,extF,central⟩ := centralExtension ham L R ll rr lr S closed sl sr f₀ cf
+  have hl (c d:B) : lB (c*d) = (lB c).comp (lB d) := by
+    apply ContinuousLinearMap.ext; intro y
+    exact mul_assoc c d y
+  have hr (c d:B) : adjJ (c*d) = (adjJ d).comp (adjJ c) := by
+    apply ContinuousLinearMap.ext; intro ψ
+    apply ContinuousLinearMap.ext; intro y
+    exact congrArg ψ (Subtype.ext (mul_assoc c d (y:B)))
+  have hj (c:B) (y:J) : lB c y ∈ J := M.mul_mem_left c y.property
+  have hp (c:B) (y:J) (ψ:V) : P ψ (lB c y) = P (adjJ c ψ) y :=
+    (hP ψ (lJ c y)).trans (hP (adjJ c ψ) y).symm
   by_contra h1
   have : IsClosed (J : Set B) := hM
   let q := J.mkQL
@@ -665,25 +698,82 @@ theorem one_mem_weakly_complemented {A : Type u} [NormedRing A] [NormedAlgebra �
     change g (q (z:B)) = 0
     have hq : q (z:B) = 0 := (Submodule.Quotient.mk_eq_zero J).2 z.property
     rw [hq,map_zero]
-  let eval (c:B) (ψ:V) : X := (apply ℂ ℂ c).comp (apply ℂ (StrongDual ℂ B) ψ)
-  have evb : eval b φ ∈ S := fun T => T.property φ ⟨b,hb⟩
-  have e := central b (eval 1 φ)
-  have eL : L b (eval 1 φ) = eval b φ := by
-    ext T
-    change T φ (b*1) = T φ b
-    rw [mul_one]
-  have eR : R b (eval 1 φ) = 0 := by
-    ext T
-    change T (adjJ b φ) 1 = 0
-    rw [vanish,map_zero]; rfl
-  rw [eL,eR,map_zero] at e
-  have he := (extF ⟨eval b φ,evb⟩).symm.trans e
-  change P φ b = 0 at he
+  have hz : lB b 1 ∈ J := by change b*1 ∈ M; rwa [mul_one]
+  have he := paired_vanishing ham lB adjJ hl hr J hj P hp b 1 φ hz vanish
+  change P φ (b*1) = 0 at he
+  rw [mul_one] at he
   have eφ : φ ⟨b,hb⟩ = 0 := (hP φ ⟨b,hb⟩).symm.trans he
   change ν (a*(b:A)) = 0 at eφ
   rw [hab] at eφ
   have hg0 : g (q 1) = 0 := (hν (1:B)).symm.trans eφ
   exact (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hn)) (hg.symm.trans hg0)
+
+
+/-- Amenable unital subalgebras that admit a bounded simultaneous extension
+of linear functionals are inverse-closed in any ambient Banach algebra. -/
+theorem inverse_mem_of_weakly_complemented {A : Type u} [NormedRing A]
+    [NormedAlgebra ℂ A] [CompleteSpace A] (B : Subalgebra ℂ A)
+    (hc : IsClosed (B : Set A)) (ham : IsAmenable B)
+    (P : StrongDual ℂ B →L[ℂ] StrongDual ℂ A) (hP : ∀ φ (y:B), P φ y = φ y)
+    {a b : A} (hb : b ∈ B) (hab : a*b=1) (hba : b*a=1) : a ∈ B := by
+  let w : B := ⟨b,hb⟩
+  let J := (LinearMap.mulLeft ℂ w).range
+  have image : (J : Set B) = (fun y : B => a*(y:A)) ⁻¹' (B : Set A) := by
+    ext y
+    constructor
+    · rintro ⟨c,rfl⟩
+      change a*(b*(c:A)) ∈ B
+      simpa only [← mul_assoc,hab,one_mul] using c.property
+    · intro hy
+      refine ⟨⟨a*(y:A),hy⟩,Subtype.ext ?_⟩
+      change b*(a*(y:A)) = y
+      rw [←mul_assoc,hba,one_mul]
+  have : IsClosed (J : Set B) := image ▸ hc.preimage (continuous_const.mul continuous_subtype_val)
+  by_contra ha
+  have hn : J.mkQL 1 ≠ 0 := by
+    intro he
+    obtain ⟨c,hc⟩ := (Submodule.Quotient.mk_eq_zero J).1 he
+    have eqn : b*(c:A)=1 := congrArg Subtype.val hc
+    have eq : (c:A)=a := by
+      calc
+        _ = a*(b*(c:A)) := by rw [←mul_assoc,hab,one_mul]
+        _ = a := by rw [eqn,mul_one]
+    exact ha (eq ▸ c.property)
+  obtain ⟨g,_,hg⟩ := exists_dual_vector ℂ (J.mkQL 1) (norm_ne_zero_iff.mpr hn)
+  let φ := g.comp J.mkQL
+  let l := (mul ℂ A).comp B.toSubmodule.subtypeL
+  let r := ((compL ℂ B B ℂ).flip).comp (mul ℂ B)
+  have hl (c d:B) : l (c*d) = (l c).comp (l d) := by
+    apply ContinuousLinearMap.ext; intro y
+    exact mul_assoc (c:A) (d:A) y
+  have hr (c d:B) : r (c*d) = (r d).comp (r c) := by
+    apply ContinuousLinearMap.ext; intro ψ
+    apply ContinuousLinearMap.ext; intro y
+    exact congrArg ψ (mul_assoc c d y)
+  have hj (c:B) (y:B.toSubmodule) : l c y ∈ B.toSubmodule := B.mul_mem c.property y.property
+  have hp (c:B) (y:B.toSubmodule) (ψ:StrongDual ℂ B) : P ψ (l c y) = P (r c ψ) y :=
+    (hP ψ (c*(y:B))).trans (hP (r c ψ) y).symm
+  have hz : l w a ∈ B.toSubmodule := by change b*a ∈ B; rw [hba]; exact B.one_mem
+  have hv : r w φ = 0 := by
+    apply ContinuousLinearMap.ext; intro c
+    change g (J.mkQL (w*c)) = 0
+    have hq : J.mkQL (w*c) = 0 := (Submodule.Quotient.mk_eq_zero J).2 ⟨c,rfl⟩
+    rw [hq,map_zero]
+  have he := paired_vanishing ham l r hl hr B.toSubmodule hj P hp w a φ hz hv
+  change P φ (b*a) = 0 at he
+  rw [hba] at he
+  have hg0 : g (J.mkQL 1) = 0 := (hP φ (1:B)).symm.trans he
+  exact (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hn)) (hg.symm.trans hg0)
+
+/-- A bounded linear projection of the ambient Banach space onto an amenable
+closed subalgebra suffices for inverse-closedness. -/
+theorem inverse_mem_of_projection {A : Type u} [NormedRing A] [NormedAlgebra ℂ A]
+    [CompleteSpace A] (B : Subalgebra ℂ A) (hc : IsClosed (B : Set A)) (ham : IsAmenable B)
+    (p : A →L[ℂ] B) (hp : ∀ y:B, p y = y) {a b : A} (hb : b ∈ B)
+    (hab : a*b=1) (hba : b*a=1) : a ∈ B := by
+  let P := (compL ℂ A B ℂ).flip p
+  exact inverse_mem_of_weakly_complemented B hc ham P
+    (fun φ y => congrArg φ (hp y)) hb hab hba
 
 
 /-- An inverse outside the subalgebra forces a maximal left ideal that has
@@ -701,6 +791,66 @@ theorem obstruction_maximal {A : Type u} [NormedRing A] [NormedAlgebra ℂ A]
   rintro ⟨P,hP⟩
   exact hm.ne_top (M.eq_top_iff_one.mpr
     (one_mem_weakly_complemented B hc ham M Ideal.IsMaximal.isClosed P hP b hb a hab))
+
+
+/-- If a right inverse lies outside a unital subalgebra, all its positive
+powers are linearly independent modulo the subalgebra. Only the algebraic
+hypotheses are needed. -/
+theorem independent_inverse_powers {K A : Type*} [Field K] [Ring A] [Algebra K A]
+    (B : Subalgebra K A) {a b : A} (hb : b ∈ B) (hba : b*a=1) (ha : a ∉ B) :
+    LinearIndependent K (fun n : ℕ => B.toSubmodule.mkQ (a^(n+1))) := by
+  classical
+  have cancel (i:ℕ) : b^i * a^i = 1 := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      rw [pow_succ b, pow_succ' a]
+      calc
+        b^i*b*(a*a^i) = b^i*(b*a)*a^i := by simp [mul_assoc]
+        _ = 1 := by rw [hba,mul_one,ih]
+  let q := B.toSubmodule.mkQ
+  apply linearIndependent_iff'.mpr
+  intro s g hg i hi
+  by_contra hgi
+  let t := s.filter (fun j => g j ≠ 0)
+  have ht : t.Nonempty := ⟨i,Finset.mem_filter.mpr ⟨hi,hgi⟩⟩
+  let n := t.max' ht
+  have hn : n ∈ t := Finset.max'_mem _ ht
+  have hgn : g n ≠ 0 := (Finset.mem_filter.mp hn).2
+  have rel : q (∑ j ∈ s, g j • a^(j+1)) = 0 := by simpa [q,map_sum] using hg
+  have mem : ∑ j ∈ s, g j • a^(j+1) ∈ B := (Submodule.Quotient.mk_eq_zero _).mp rel
+  let F := q.comp (LinearMap.mulLeft K (b^n))
+  have hzero : F (∑ j ∈ s, g j • a^(j+1)) = 0 :=
+    (Submodule.Quotient.mk_eq_zero _).mpr (B.mul_mem (B.pow_mem hb n) mem)
+  have lower (j:ℕ) (hj:j<n) : F (a^(j+1)) = 0 := by
+    change q (b^n*a^(j+1)) = 0
+    apply (Submodule.Quotient.mk_eq_zero _).mpr
+    have fac : b^n = b^(n-(j+1))*b^(j+1) := by rw [←pow_add]; congr 1; omega
+    rw [fac,mul_assoc,cancel,mul_one]
+    exact B.pow_mem hb _
+  have top : F (a^(n+1)) = q a := by
+    change q (b^n*a^(n+1)) = q a
+    rw [pow_succ,←mul_assoc,cancel,one_mul]
+  have only : (∑ j ∈ s, g j • F (a^(j+1))) = g n • F (a^(n+1)) := by
+    apply Finset.sum_eq_single_of_mem n (Finset.mem_filter.mp hn).1
+    intro j hj hne
+    by_cases h : g j = 0
+    · rw [h,zero_smul]
+    · have le : j ≤ n := Finset.le_max' _ _ (Finset.mem_filter.mpr ⟨hj,h⟩ : j ∈ t)
+      rw [lower j (lt_of_le_of_ne le hne),smul_zero]
+  rw [map_sum] at hzero
+  simp only [map_smul] at hzero
+  rw [only,top] at hzero
+  exact ha ((Submodule.Quotient.mk_eq_zero _).mp ((smul_eq_zero.mp hzero).resolve_left hgn))
+
+/-- Finite codimension of the subalgebra in the ambient algebra guarantees
+that every ambient right inverse already belongs to it. -/
+theorem inverse_mem_of_finite_ambient_codim {K A : Type*} [Field K] [Ring A] [Algebra K A]
+    (B : Subalgebra K A) [FiniteDimensional K (A ⧸ B.toSubmodule)] {a b : A}
+    (hb : b ∈ B) (hba : b*a=1) : a ∈ B := by
+  by_contra ha
+  have : Finite ℕ := (independent_inverse_powers B hb hba ha).finite
+  exact not_finite ℕ
 
 
 end
