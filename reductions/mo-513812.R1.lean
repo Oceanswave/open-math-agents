@@ -35,6 +35,9 @@ module B/M for a maximal left ideal M containing b. This case remains open.
 A bicontinuous algebra copy of any unital C*-algebra is inverse-closed in an arbitrary
 normed algebra. Continuous functional calculus at zero in the spectrum of b* b
 produces unit vectors x with small b*x, contradicting the ambient left inverse bound.
+For a counterexample the maximal left ideal M also cannot be weakly complemented.
+A bounded extension map for functionals on M, averaged using the central extension
+theorem, would force every M containing an ambient left-invertible element to contain 1.
 
 Source: https://mathoverflow.net/questions/513812
 Related result: https://www.m-hikari.com/imf-2010/41-44-2010/fattahiIMF41-44-2010.pdf
@@ -564,6 +567,141 @@ theorem inverse_mem_of_cstar_model {A D : Type*} [NormedRing A] [NormedAlgebra �
   obtain ⟨d,hd⟩ := cstar_inverse_in_image ι ‖e.symm.toContinuousLinearEquiv.toContinuousLinearMap‖ ‖e.toContinuousLinearEquiv.toContinuousLinearMap‖ (ContinuousLinearMap.opNorm_nonneg _) (ContinuousLinearMap.opNorm_nonneg _) lower upper z a
     (hz.symm ▸ hab) (hz.symm ▸ hba)
   exact hd ▸ (e d).property
+
+set_option maxHeartbeats 3000000 in
+set_option synthInstance.maxHeartbeats 150000 in
+set_option synthInstance.maxSize 512 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A weakly complemented closed left ideal cannot contain an element with
+a left inverse in an ambient normed algebra unless it contains 1. Weak
+complementability is expressed by a bounded linear extension of all functionals
+on the ideal to the entire algebra. -/
+theorem one_mem_weakly_complemented {A : Type u} [NormedRing A] [NormedAlgebra ℂ A]
+    [CompleteSpace A] (B : Subalgebra ℂ A) (_hc : IsClosed (B : Set A)) (ham : IsAmenable B)
+    (M : Ideal B) (hM : IsClosed (M : Set B))
+    (P : StrongDual ℂ (M.restrictScalars ℂ) →L[ℂ] StrongDual ℂ B)
+    (hP : ∀ φ (x : M.restrictScalars ℂ), P φ x = φ x)
+    (b : B) (hb : b ∈ M) (a : A) (hab : a*(b:A)=1) : (1:B) ∈ M := by
+  let J : Submodule ℂ B := M.restrictScalars ℂ
+  let V := J →L[ℂ] ℂ
+  let : NormedAddCommGroup V := by unfold V; infer_instance
+  let : NormedSpace ℂ V := by unfold V; infer_instance
+  let E := V →L[ℂ] (B →L[ℂ] ℂ)
+  let : NormedAddCommGroup E := by unfold E; infer_instance
+  let : NormedSpace ℂ E := by unfold E; infer_instance
+  let X := StrongDual ℂ E
+  let lB := mul ℂ B
+  let lJ₀ : B →ₗ[ℂ] J →L[ℂ] J := {
+    toFun := fun c => ((lB c).comp J.subtypeL).codRestrict J (fun y => M.mul_mem_left c y.property)
+    map_add' := by intro c d; apply ContinuousLinearMap.ext; intro y; apply Subtype.ext; exact add_mul c d (y:B)
+    map_smul' := by intro z c; apply ContinuousLinearMap.ext; intro y; apply Subtype.ext; exact smul_mul_assoc z c (y:B) }
+  let lJ : B →L[ℂ] J →L[ℂ] J := LinearMap.mkContinuous (𝕜 := ℂ) (𝕜₂ := ℂ) (E := B) (F := J →L[ℂ] J) (σ := RingHom.id ℂ) lJ₀ 1 (by
+    intro c
+    rw [one_mul]
+    exact (lJ₀ c).opNorm_le_bound (norm_nonneg c) fun y => norm_mul_le c (y:B))
+  let adjB := ((compL ℂ B B ℂ).flip).comp lB
+  let adjJ := ((compL ℂ J J ℂ).flip).comp lJ
+  let pB := adjB.precompR V
+  let pJ := ((compL ℂ V V (StrongDual ℂ B)).flip).comp adjJ
+  let L := ((compL ℂ E E ℂ).flip).comp pB
+  let R := ((compL ℂ E E ℂ).flip).comp pJ
+  have ll (c d:B) : L (c*d) = (L c).comp (L d) := by
+    ext η T
+    change η (pB (c*d) T) = η (pB d (pB c T))
+    congr 1
+    ext φ x
+    exact congrArg (T φ) (mul_assoc c d x)
+  have rr (c d:B) : R (c*d) = (R d).comp (R c) := by
+    ext η T
+    change η (pJ (c*d) T) = η (pJ c (pJ d T))
+    congr 1
+    ext φ x
+    apply congrArg (fun g : V => T g x)
+    ext y
+    exact congrArg φ (Subtype.ext (mul_assoc c d (y:B)))
+  have lr (c d:B) : (L c).comp (R d) = (R d).comp (L c) := rfl
+  let N : Submodule ℂ E := {
+    carrier := {T | ∀ φ (z:J), T φ z = 0}
+    add_mem' := by intro f g hf hg φ z; change f φ z + g φ z = 0; simp [hf φ z,hg φ z]
+    zero_mem' := by intro _ _; rfl
+    smul_mem' := by intro k f hf φ z; change k • f φ z = 0; rw [hf,smul_zero] }
+  let S : Submodule ℂ X := {
+    carrier := {η | ∀ T : N, η T.val = 0}
+    add_mem' := by intro f g hf hg T; change f T.val + g T.val = 0; simp [hf T,hg T]
+    zero_mem' := by intro _; rfl
+    smul_mem' := by intro k f hf T; change k • f T.val = 0; rw [hf,smul_zero] }
+  have closed : IsClosed (S : Set X) := by
+    change IsClosed {η : X | ∀ T : N, η T.val = 0}
+    rw [Set.ofPred_forall]
+    exact isClosed_iInter fun T => isClosed_eq (apply ℂ ℂ T.val).continuous continuous_const
+  have sl (c:B) (η:S) : L c η.val ∈ S := by
+    intro T
+    exact η.property ⟨pB c T.val,fun φ z => T.property φ ⟨c*(z:B), M.mul_mem_left c z.property⟩⟩
+  have sr (c:B) (η:S) : R c η.val ∈ S := by
+    intro T
+    exact η.property ⟨pJ c T.val,fun φ z => T.property (adjJ c φ) z⟩
+  let f₀ := (apply ℂ ℂ P).comp S.subtypeL
+  have cf (c:B) (η:S) : f₀ ⟨L c η.val,sl c η⟩ = f₀ ⟨R c η.val,sr c η⟩ := by
+    have hp : pB c P - pJ c P ∈ N := by
+      intro φ z
+      change P φ (c*(z:B)) - P (adjJ c φ) (z:B) = 0
+      have e₁ := hP φ (lJ c z)
+      have e₂ := hP (adjJ c φ) z
+      exact sub_eq_zero.mpr (e₁.trans e₂.symm)
+    exact sub_eq_zero.mp ((η.val.map_sub _ _).symm.trans (η.property ⟨_,hp⟩))
+  obtain ⟨F,extF,central⟩ := centralExtension ham L R ll rr lr S closed sl sr f₀ cf
+  by_contra h1
+  have : IsClosed (J : Set B) := hM
+  let q := J.mkQL
+  have hn : q 1 ≠ 0 := fun h => h1 ((Submodule.Quotient.mk_eq_zero J).1 h)
+  obtain ⟨g,_,hg⟩ := exists_dual_vector ℂ (q 1) (norm_ne_zero_iff.mpr hn)
+  let μ := g.comp q
+  obtain ⟨ν,hν,-⟩ := exists_extension_norm_eq B.toSubmodule μ
+  let φ : V := ν.comp (((mul ℂ A a).comp B.toSubmodule.subtypeL).comp J.subtypeL)
+  have vanish : adjJ b φ = 0 := by
+    ext z
+    change ν (a*((b:A)*((z:B):A))) = 0
+    rw [← mul_assoc,hab,one_mul,hν (z:B)]
+    change g (q (z:B)) = 0
+    have hq : q (z:B) = 0 := (Submodule.Quotient.mk_eq_zero J).2 z.property
+    rw [hq,map_zero]
+  let eval (c:B) (ψ:V) : X := (apply ℂ ℂ c).comp (apply ℂ (StrongDual ℂ B) ψ)
+  have evb : eval b φ ∈ S := fun T => T.property φ ⟨b,hb⟩
+  have e := central b (eval 1 φ)
+  have eL : L b (eval 1 φ) = eval b φ := by
+    ext T
+    change T φ (b*1) = T φ b
+    rw [mul_one]
+  have eR : R b (eval 1 φ) = 0 := by
+    ext T
+    change T (adjJ b φ) 1 = 0
+    rw [vanish,map_zero]; rfl
+  rw [eL,eR,map_zero] at e
+  have he := (extF ⟨eval b φ,evb⟩).symm.trans e
+  change P φ b = 0 at he
+  have eφ : φ ⟨b,hb⟩ = 0 := (hP φ ⟨b,hb⟩).symm.trans he
+  change ν (a*(b:A)) = 0 at eφ
+  rw [hab] at eφ
+  have hg0 : g (q 1) = 0 := (hν (1:B)).symm.trans eφ
+  exact (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hn)) (hg.symm.trans hg0)
+
+
+/-- An inverse outside the subalgebra forces a maximal left ideal that has
+infinite codimension and admits no bounded linear extension of its dual. -/
+theorem obstruction_maximal {A : Type u} [NormedRing A] [NormedAlgebra ℂ A]
+    [CompleteSpace A] (B : Subalgebra ℂ A) (hc : IsClosed (B : Set A))
+    (ham : IsAmenable B) (b : B) (a : A) (hab : a*(b:A)=1) (hba : (b:A)*a=1)
+    (ha : a ∉ B) : ∃ M : Ideal B, M.IsMaximal ∧ b ∈ M ∧
+      ¬ FiniteDimensional ℂ (B ⧸ M.restrictScalars ℂ) ∧
+      ¬ ∃ P : StrongDual ℂ (M.restrictScalars ℂ) →L[ℂ] StrongDual ℂ B,
+        ∀ φ (y : M.restrictScalars ℂ), P φ y = φ y := by
+  have : CompleteSpace B := hc.completeSpace_coe
+  obtain ⟨M,hm,hb,hd⟩ := infinite_simple_quotient B hc ham b a hba ha
+  refine ⟨M,hm,hb,hd,?_⟩
+  rintro ⟨P,hP⟩
+  exact hm.ne_top (M.eq_top_iff_one.mpr
+    (one_mem_weakly_complemented B hc ham M Ideal.IsMaximal.isClosed P hP b hb a hab))
+
 
 end
 end OMA.R_mo_513812_R1
