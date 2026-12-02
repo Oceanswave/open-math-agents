@@ -66,7 +66,9 @@ Amenability also gives a virtual diagonal as a bounded functional on bounded
 bilinear forms. For any finite list of normalization and centrality tests,
 convex combinations of evaluations at unit-ball pairs approximate the prescribed
 values simultaneously, with one normalization constant for all lists. This uses
-complex Hahn–Banach separation in finite dimension.
+complex Hahn–Banach separation in finite dimension. The stronger version uses
+Banach-valued bilinear tests and gives norm approximation simultaneously for
+the identity and every commutator in a finite list.
 
 Source: https://mathoverflow.net/questions/513812
 Related result: https://www.m-hikari.com/imf-2010/41-44-2010/fattahiIMF41-44-2010.pdf
@@ -1445,6 +1447,130 @@ theorem finite_diagonal_tests {D : Type u} [NormedRing D] [NormedAlgebra ℂ D] 
   apply closure_mono (convexHull_mono ?_) (approximate_bilinear_moments m contract U)
   rintro v ⟨x,y,hx,hy,h⟩
   exact ⟨x,y,hx,hy,fun i => h (.inl i),fun j => h (.inr j)⟩
+
+
+/-- A vector represented by a contractive functional on bilinear forms is in
+the norm-closed convex hull of unit-ball samples, even in an infinite-dimensional
+target. The compatibility assumption is tested against continuous linear functionals. -/
+theorem bilinear_barycenter {V W Y : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [NormedAddCommGroup W] [NormedSpace ℂ W] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
+    (M : StrongDual ℂ (V →L[ℂ] W →L[ℂ] ℂ)) (bound : ∀ F, ‖M F‖ ≤ ‖F‖)
+    (t : V → W → Y) (e : Y)
+    (rep : ∀ f : StrongDual ℂ Y, ∃ F : V →L[ℂ] W →L[ℂ] ℂ,
+      (∀ x y, F x y = f (t x y)) ∧ M F = f e) :
+    e ∈ closure (convexHull ℝ {v:Y | ∃ (x:V) (y:W), ‖x‖≤1 ∧ ‖y‖≤1 ∧ v=t x y}) := by
+  let S := {v:Y | ∃ (x:V) (y:W), ‖x‖≤1 ∧ ‖y‖≤1 ∧ v=t x y}
+  by_contra hn
+  obtain ⟨f,u,hu,hv⟩ := RCLike.geometric_hahn_banach_closed_point (𝕜 := ℂ)
+    (convex_convexHull ℝ S).closure isClosed_closure hn
+  obtain ⟨F,hF,he⟩ := rep f
+  have ev (x:V) (y:W) (hx:‖x‖≤1) (hy:‖y‖≤1) : (F x y).re < u := by
+    rw [hF]; exact hu _ (subset_closure (subset_convexHull ℝ S ⟨x,y,hx,hy,rfl⟩))
+  have up : 0 ≤ u := by simpa using (ev 0 0 (by simp) (by simp)).le
+  have fnorm : ‖F‖ ≤ u := by
+    apply ContinuousLinearMap.opNorm_le_of_unit_norm up
+    intro x hx
+    apply ContinuousLinearMap.opNorm_le_of_unit_norm up
+    intro y hy
+    let z := F x y
+    by_cases hz : z=0
+    · change ‖z‖≤u; simpa [hz] using up
+    let w : ℂ := (‖z‖:ℂ)/z
+    have hw : ‖w‖ = 1 := by simp [w,div_self (norm_ne_zero_iff.mpr hz)]
+    have h := ev (w • x) y (by rw [norm_smul,hw,hx,one_mul]) hy.le
+    have phase : F (w • x) y = (‖z‖ : ℂ) := by
+      rw [map_smul]
+      change w*z = _
+      exact div_mul_cancel₀ _ hz
+    rw [phase,Complex.ofReal_re] at h
+    exact h.le
+  rw [←he] at hv
+  exact (not_lt_of_ge ((Complex.re_le_norm _).trans ((bound F).trans fnorm))) hv
+
+open ContinuousLinearMap in
+/-- Point evaluations form a bounded bilinear map into the dual of the
+space of bounded bilinear forms. -/
+theorem bounded_pair_evaluation {D X : Type*} [NormedAddCommGroup D] [NormedSpace ℂ D]
+    [NormedAddCommGroup X] [NormedSpace ℂ X] (p : X →L[ℂ] D →L[ℂ] D →L[ℂ] ℂ)
+    (K:ℝ) (hK : 0 ≤ K) (bound : ∀ T x y, ‖p T x y‖ ≤ K*‖T‖*‖x‖*‖y‖) :
+    ∃ ev : D →L[ℂ] D →L[ℂ] StrongDual ℂ X,
+      ∀ x y (T:X), ev x y T = p T x y := by
+  let W := StrongDual ℂ X
+  let ev (x y:D) : W := ((apply ℂ ℂ y).comp (apply ℂ (StrongDual ℂ D) x)).comp p
+  let v := LinearMap.mk₂ ℂ ev
+    (fun x y z => by apply ContinuousLinearMap.ext; intro T; exact congrArg (fun g : StrongDual ℂ D => g z) ((p T).map_add x y))
+    (fun k x y => by apply ContinuousLinearMap.ext; intro T; exact congrArg (fun g : StrongDual ℂ D => g y) ((p T).map_smul k x))
+    (fun x y z => by apply ContinuousLinearMap.ext; intro T; exact (p T x).map_add y z)
+    (fun k x y => by apply ContinuousLinearMap.ext; intro T; exact (p T x).map_smul k y)
+  refine ⟨v.mkContinuous₂ K ?_,fun _ _ _ => rfl⟩
+  intro x y
+  apply (ev x y).opNorm_le_bound (mul_nonneg (mul_nonneg hK (norm_nonneg x)) (norm_nonneg y))
+  intro T
+  calc
+    ‖p T x y‖ ≤ K*‖T‖*‖x‖*‖y‖ := bound T x y
+    _ = _ := by ring
+
+/-- One normalization suffices for simultaneous approximation in norm, for
+finite lists of bounded bilinear tests with values in any complex normed space. -/
+theorem strong_finite_diagonal_tests {D : Type u} [NormedRing D] [NormedAlgebra ℂ D]
+    [CompleteSpace D] (ham : IsAmenable D) : ∃ r : ℝ, 0 < r ∧
+    ∀ (Y : Type u) [NormedAddCommGroup Y] [NormedSpace ℂ Y] (ι : Type) [Fintype ι]
+      (b : ι → D) (T : ι → D →L[ℂ] D →L[ℂ] Y),
+      (r • (1:D), (0 : ι → Y)) ∈ closure (convexHull ℝ
+        {v : D × (ι → Y) | ∃ (x y:D), ‖x‖≤1 ∧ ‖y‖≤1 ∧
+          v = (x*y,fun j => T j x (y*b j)-T j (b j*x) y)}) := by
+  classical
+  let X := D →L[ℂ] D →L[ℂ] ℂ
+  let : NormedAddCommGroup X := by unfold X; infer_instance
+  let : NormedSpace ℂ X := by unfold X; infer_instance
+  obtain ⟨M',he,hc⟩ := virtual_diagonal ham
+  let M : StrongDual ℂ X := M'
+  let r := (‖M‖+1)⁻¹
+  have pos : 0 < r := by dsimp [r]; positivity
+  let m : StrongDual ℂ X := r • M
+  have contract (F:X) : ‖m F‖ ≤ ‖F‖ := by
+    change ‖r • M F‖ ≤ _
+    rw [norm_smul,Real.norm_eq_abs,abs_of_pos pos]
+    have hscale : r*‖M‖ ≤ 1 := by
+      change (‖M‖+1)⁻¹*‖M‖ ≤ 1
+      rw [mul_comm,←div_eq_mul_inv,div_le_iff₀ (by positivity),one_mul]; linarith
+    calc
+      _ ≤ r*(‖M‖*‖F‖) := mul_le_mul_of_nonneg_left (M.le_opNorm F) pos.le
+      _ ≤ 1*‖F‖ := by rw [←mul_assoc]; exact mul_le_mul_of_nonneg_right hscale (norm_nonneg F)
+      _ = _ := one_mul _
+  refine ⟨r,pos,?_⟩
+  intro Y _ _ ι _ b T
+  apply bilinear_barycenter m contract
+  intro f
+  let φ := f.comp (inl ℂ D (ι → Y))
+  let g (j:ι) := (f.comp (inr ℂ D (ι → Y))).comp (single ℂ (fun _ : ι => Y) j)
+  have split (d:D) (v:ι → Y) : f (d,v) = φ d + ∑ j, g j (v j) := by
+    have eq : (d,v) = (d,0) + ∑ j:ι, ((0:D),Pi.single j (v j)) := by
+      have h : ((0:D),v) = ∑ j:ι, ((0:D),Pi.single j (v j)) := by
+        calc
+          _ = (inr ℂ D (ι → Y)) (∑ j:ι, Pi.single j (v j)) := by rw [Finset.univ_sum_single]; rfl
+          _ = _ := map_sum (inr ℂ D (ι → Y)) _ _
+      rw [←h]; simp
+    conv_lhs => rw [eq,map_add,map_sum]
+    rfl
+  let U (j:ι) := ((g j).postcomp D).comp (T j)
+  let P := (φ.postcomp D).comp (mul ℂ D)
+  let V (j:ι) := (((compL ℂ D D ℂ).flip ((mul ℂ D).flip (b j))).comp (U j)) -
+      (U j).comp (mul ℂ D (b j))
+  refine ⟨P + ∑ j, V j,?_,?_⟩
+  · intro x y
+    rw [split]
+    change φ (x*y) + (∑ j, V j) x y = _
+    simp only [sum_apply,map_sub]
+    rfl
+  · have hv (j:ι) : M' (V j) = 0 := by
+      dsimp only [V]
+      rw [map_sub,hc (b j) (U j),sub_self]
+    change r • M' (P + ∑ j, V j) = _
+    rw [map_add,map_sum,he φ]
+    simp only [hv,Finset.sum_const_zero,add_zero]
+    rw [split]
+    simp
 
 
 end
