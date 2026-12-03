@@ -105,18 +105,6 @@ private theorem analytic (n : ℕ) (r : ℝ) (hr : 0 < r) :
 open Filter Polynomial Finset
 open scoped Topology fwdDiff
 
-/-- Ehrhart polynomiality after the prescribed dilation clears the possible
-vertex denominators. The degree bound is the dimension of the edge space. -/
-def H1 : Prop := ∀ n : ℕ, ∃ P : ℝ[X], P.natDegree ≤ edges n ∧
-  ∀ j : ℕ, P.eval (j:ℝ) = (latticeCount n (j*dilation n) : ℝ)
-
-/-- Lattice-point density of the bounded slice at successively finer mesh.
-The strict truncation in its volume and the closed counting cutoff must have
-the same asymptotic density. -/
-def H2 : Prop := ∀ n : ℕ, Tendsto
-  (fun j : ℕ => (latticeCount n (j*dilation n) : ℝ) / (j:ℝ) ^ edges n)
-  atTop (𝓝 ((dilation n : ℝ) ^ edges n * (volume ({x : Edge n → ℝ | x ∈ metricCone n ∧ ∑ e, x e < 1})).toReal))
-
 private theorem normalized_limit (P : ℝ[X]) {m : ℕ} (h : P.natDegree ≤ m) :
     Tendsto (fun j : ℕ => P.eval (j:ℝ) / (j:ℝ)^m) atTop (𝓝 (P.coeff m)) := by
   have lower (i : ℕ) (hi : i ∈ range m) : Tendsto
@@ -143,6 +131,18 @@ private theorem discrete_difference (P : ℝ[X]) {m : ℕ} (h : P.natDegree ≤ 
     exact eqn.symm
   · rw [Polynomial.fwdDiff_iter_eq_zero_of_degree_lt h] at eqn
     simpa [Polynomial.coeff_eq_zero_of_natDegree_lt h, zsmul_eq_mul] using eqn.symm
+
+/-- Ehrhart polynomiality after the prescribed dilation clears the possible
+vertex denominators. The degree bound is the dimension of the edge space. -/
+def H1 : Prop := ∀ n : ℕ, ∃ P : ℝ[X], P.natDegree ≤ edges n ∧
+  ∀ j : ℕ, P.eval (j:ℝ) = (latticeCount n (j*dilation n) : ℝ)
+
+/-- Lattice-point density of the bounded slice at successively finer mesh.
+The strict truncation in its volume and the closed counting cutoff must have
+the same asymptotic density. -/
+def H2 : Prop := ∀ n : ℕ, Tendsto
+  (fun j : ℕ => (latticeCount n (j*dilation n) : ℝ) / (j:ℝ) ^ edges n)
+  atTop (𝓝 ((dilation n : ℝ) ^ edges n * (volume ({x : Edge n → ℝ | x ∈ metricCone n ∧ ∑ e, x e < 1})).toReal))
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_10885.main := by
   intro polynomial density n r hr
