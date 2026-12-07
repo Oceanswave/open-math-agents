@@ -1,0 +1,43 @@
+import ProjectiveCapacity
+namespace MinkowskiProjective
+namespace Group0
+set_option maxRecDepth 16000
+set_option maxHeartbeats 4000000
+theorem c76843772718158097 : Capacity 76843772718158097 12 := easy (by decide +kernel)
+theorem c72340241810264337 : Capacity 72340241810264337 12 := easy (by decide +kernel)
+theorem c72357833996308737 : Capacity 72357833996308737 12 := easy (by decide +kernel)
+theorem c72357833996304657 : Capacity 72357833996304657 12 := easy (by decide +kernel)
+theorem c72357765276832017 : Capacity 72357765276832017 12 := easy (by decide +kernel)
+theorem c1229501463270588432 : Capacity 1229501463270588432 12 := easy (by decide +kernel)
+theorem c1229501463253815312 : Capacity 1229501463253815312 12 := easy (by decide +kernel)
+theorem c1229501463270526977 : Capacity 1229501463270526977 12 := easy (by decide +kernel)
+theorem c1229501463253815297 : Capacity 1229501463253815297 12 := easy (by decide +kernel)
+theorem c1229483871084548097 : Capacity 1229483871084548097 12 := easy (by decide +kernel)
+theorem c1229501463253749777 : Capacity 1229501463253749777 12 := easy (by decide +kernel)
+theorem c1229501394534338577 : Capacity 1229501394534338577 12 := easy (by decide +kernel)
+theorem c1229483871067770897 : Capacity 1229483871067770897 12 := easy (by decide +kernel)
+theorem c1224997863626444817 : Capacity 1224997863626444817 12 := easy (by decide +kernel)
+theorem c1229501463252766992 : Capacity 1229501463252766992 12 := easy (by decide +kernel)
+theorem c1229501394534338832 : Capacity 1229501394534338832 12 := easy (by decide +kernel)
+theorem c1224997863626445072 : Capacity 1224997863626445072 12 := easy (by decide +kernel)
+theorem c1229483871066722577 : Capacity 1229483871066722577 12 := easy (by decide +kernel)
+theorem c1229483802348294417 : Capacity 1229483802348294417 12 := easy (by decide +kernel)
+theorem c1224980271440400657 : Capacity 1224980271440400657 12 := easy (by decide +kernel)
+theorem c76579958646968337 : Capacity 76579958646968337 12 := easy (by decide +kernel)
+theorem c76579958645920017 : Capacity 76579958645920017 12 := easy (by decide +kernel)
+theorem c72076359019598097 : Capacity 72076359019598097 12 := easy (by decide +kernel)
+theorem c1229482771556143377 : Capacity 1229482771556143377 12 := easy (by decide +kernel)
+theorem c76578859135340817 : Capacity 76578859135340817 12 := easy (by decide +kernel)
+theorem c1157442769704259857 : Capacity 1157442769704259857 12 := easy (by decide +kernel)
+theorem c1152939170093666577 : Capacity 1152939170093666577 12 := easy (by decide +kernel)
+theorem c1157443869232664592 : Capacity 1157443869232664592 12 := easy (by decide +kernel)
+theorem c1157443869232664577 : Capacity 1157443869232664577 12 := easy (by decide +kernel)
+theorem c1157443869215887377 : Capacity 1157443869215887377 12 := easy (by decide +kernel)
+theorem c1157443869215887632 : Capacity 1157443869215887632 12 := easy (by decide +kernel)
+theorem c1157426277029843217 : Capacity 1157426277029843217 12 := easy (by decide +kernel)
+theorem c4522364609040657 : Capacity 4522364609040657 12 := easy (by decide +kernel)
+theorem c1152940269605294352 : Capacity 1152940269605294352 12 := easy (by decide +kernel)
+theorem c1152940269605294097 : Capacity 1152940269605294097 12 := easy (by decide +kernel)
+theorem c1152940269588517137 : Capacity 1152940269588517137 12 := easy (by decide +kernel)
+end Group0
+end MinkowskiProjective

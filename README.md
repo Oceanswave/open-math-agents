@@ -1,6 +1,10 @@
 # Hausdorff dimension of the fixed points of Minkowski’s question-mark function
 
-The fixed points of Minkowski’s question-mark function on [0, 1] form a set of Hausdorff dimension at most **49/50**. The theorem applies to every function satisfying the project’s defining equations. The conjectured cardinality is five. [Proof of the dimension bound](FullFixedPointDimension.lean)
+The fixed points of Minkowski’s question-mark function on [0, 1] form a set of Hausdorff dimension at most **log(42)/log(64)**, which is strictly below 9/10. The theorem applies to every function satisfying the project’s defining equations. The conjectured cardinality is five. [Proof of the dimension bound](AllOctaves.lean)
+
+In every dyadic interval, at most 42 of its 64 equal open subintervals contain a fixed point. Thus at least 22 have empty interiors relative to the fixed-point set. After m rounds of subdivision there are at most 42ᵐ surviving intervals of width 64⁻ᵐ times the starting width. Dyadic endpoints form a countable set. This proves the bound on Hausdorff dimension. [Subdivision and covering](ProjectiveTree.lean) · [Hausdorff measure argument](ProjectiveHausdorff.lean)
+
+The local Stern–Brocot description places all occupied subintervals of one parent on the graph of a common fractional linear function. It preserves the cross-ratio of any four points. Some quartets of the 64 rectangles have disjoint cross-ratio ranges in their two coordinates. The proof partitions the 64 positions into four groups and checks that at most 12, 10, 9 and 11 positions, respectively, can be simultaneously occupied. [Common transformation](ProjectiveRestriction.lean) · [Exact rational test](ForbiddenQuartets.lean) · [Counting argument](ProjectiveCapacity.lean)
 
 On I = [24/55, 7/16], call a point z slow if arbitrarily close points t in I have secant slope (f(t) − f(z)) / (t − z) at most 1/3. Let f denote Minkowski’s question-mark function and g(z) = (4 + z) / (12 − 5z).
 
@@ -12,4 +16,4 @@ Crossings that are not slow are isolated because the secant slope of g is at mos
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1`, and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. Once its mathlib cache is available, run `./verify.sh /absolute/path/to/formal-conjectures`. The script verifies the source checksums, builds 34 modules in dependency order, and prints four axiom audits. Each reports `propext`, `Classical.choice`, and `Quot.sound`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1`, and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. Once its mathlib cache is available, run `./verify.sh /absolute/path/to/formal-conjectures`. The script verifies the source checksums, builds 129 modules in dependency order, and prints four axiom audits. Each reports `propext`, `Classical.choice`, and `Quot.sound`.

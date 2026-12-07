@@ -1,0 +1,7 @@
+import AllOctaves
+import FixedDimensionAudit
+#print axioms MinkowskiProjective.all_children
+#print axioms MinkowskiProjective.many_holes
+#print axioms MinkowskiProjective.projective_fixed_dimension
+#print axioms MinkowskiProjective.strict_nine_tenths
+

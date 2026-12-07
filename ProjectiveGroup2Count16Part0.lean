@@ -1,0 +1,8 @@
+import ProjectiveGroup2Count15Part0
+namespace MinkowskiProjective
+namespace Group2
+set_option maxRecDepth 16000
+set_option maxHeartbeats 4000000
+theorem c4919131743461836868 : Capacity 4919131743461836868 9 := cut (s:=4919131743461836868) e288230376220917764 c4919131743461836864 c4919131743459739716 c4919131743394728004 c4630901367310125124
+end Group2
+end MinkowskiProjective
