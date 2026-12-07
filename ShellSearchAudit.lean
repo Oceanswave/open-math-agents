@@ -1,0 +1,14 @@
+import RationalShadowAudit
+import ShellAllFloors16384
+import FixedRunFrequency
+import RationalPrefixFrequency
+import HeavyShellEvidence
+#print axioms OMA.R_oeis_a048820_R1_H3_R11_H1_R1.main
+#print axioms MinkowskiSeparation.ShellSearch.shell_witness
+#print axioms MinkowskiSeparation.ShellSearch.allFloors16384
+#print axioms OMA.R_oeis_a048820_R1_H3_R11_H1_R1_H1_R1.main
+#print axioms MinkowskiSeparation.RunGrowth.heavy_shell_evidence
+#print axioms MinkowskiSeparation.RunGrowth.between_fixed
+#print axioms MinkowskiSeparation.RunGrowth.rational_prefix
+#print axioms MinkowskiSeparation.RunGrowth.one_in_101
+
