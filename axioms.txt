@@ -1,4 +1,2 @@
-'PowerfulEuclid.prime_only' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PowerfulEuclid.project_semiprime_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PowerfulEuclid.all_remaining_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PowerfulEuclid.project_three_or_four_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.elkies_goel_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.full_large_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]

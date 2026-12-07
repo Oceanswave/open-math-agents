@@ -1,0 +1,12 @@
+import LinearChartForms
+import Form35281x100
+namespace Cofactor35281
+set_option maxRecDepth 32000 in
+set_option maxHeartbeats 9000000 in
+theorem excluded {b x y : ℕ} (bound : b ≤ 1353766959) (cop : x.Coprime y) (eq : x^4+y^4=b^3*35281^2) : False := by
+  apply PowerfulCofactorCharts.exclude 35281 1353766959 188 [(-15281,31800)] (by decide) (PowerfulCofactorCharts.exhaust_rows (by decide +kernel)) _ bound cop eq
+  intro t mem
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
+  rcases mem with rfl
+  · exact Cofactor35281Form100.verified
+end Cofactor35281
