@@ -1,3 +1,4 @@
-'MinkowskiLocalSlopes.Mesh.Blocks.Twelve.limsup_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiLocalSlopes.Mesh.Blocks.Twelve.fixed_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiLocalSlopes.Mesh.Blocks.Twelve.all_crossing_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiLocalSlopes.Mesh.Blocks.Twelve.all_crossing_image_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiLocalSlopes.Mesh.Blocks.Twelve.slow_image_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
-'MinkowskiLocalSlopes.Mesh.Blocks.Twelve.slow_crossing_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]

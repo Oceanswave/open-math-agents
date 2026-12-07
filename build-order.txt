@@ -28,4 +28,7 @@ TwelveSlow
 TwelveRates
 CrossingDimension
 TwelveDimension
-TwelveDimensionAudit
+AllCrossingsDimension
+PublishedFixedLocalization
+FullFixedPointDimension
+FixedDimensionAudit
