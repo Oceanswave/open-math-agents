@@ -5,6 +5,7 @@ checkout=$(cd "$1" && pwd)
 cd "$workspace"
 sha256sum -c sha256.txt >/dev/null
 python3 verify_digits.py
+python3 verify_cf_reference.py
 cd "$checkout"
 lake env bash -eu -c '
   cd "$1"
@@ -16,5 +17,5 @@ lake env bash -eu -c '
       lean -j1 -s 65536 -o "$mod.olean" "$src"
     fi
   done < build-order.txt
-  lean -j1 -s 65536 BinaryPrefixAudit.lean
+  lean -j1 -s 65536 ContinuedFractionAudit.lean
 ' bash "$workspace"

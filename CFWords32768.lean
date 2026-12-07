@@ -1,0 +1,255 @@
+import GaussPackets
+namespace MinkowskiCF.Certified
+def v32768x33280 : ℕ := 0x12acd9a3cbec449f7d03fb06b5940ce4f2d8c0fbc3035f282e9f26902af5b91d731de9d236042edb2fe6d96f8121de20eaff5c454d0a5fa67445dd67c01843aff82fac8c3b79c529d1b4b72d8b22cf5749d6b4f1ff657b06951df7a1f91c7459d17df6b72b9763e58abcf5c3acb881fa0ba0ae5da3d1a09b17da5fce12e09fc5f61606
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert32768x33280 : Packet 1046 v32768x33280 512:=leaf (h:=256) (by decide +kernel)
+def v33280x33792 : ℕ := 0x1c2c75deb75d0224d29d8a90b9d002beddebe0ac7b62403cf75bfd8ac7610e88cd47a9d307be029dc23001c4b6aaab5317bc38c9bc040f8a4e97ca515f30493d95c3dd0ac9485b8ce65ad854a6fb523b37767359c79380d73dc2fc9576963f88392f92997697a29fe6d2457ab544c71ea19b2a93a46f3d5a675d2e
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert33280x33792 : Packet 981 v33280x33792 512:=leaf (h:=256) (by decide +kernel)
+def v33792x34304 : ℕ := 0xecea720d09276e87488f046d5643b4b045c596367a3f75b8bcb15df2db27fce34d25a4834b85e218547f8bed0fe53e4d9b714d98f2ee0642149d2d7648fddd9c4ea27e7e3e3b3b071fe410f01fb4585d921bd6a495ad52b684dcf8c1e3030be1459d051aa1edb43b55105c62ccf65f6181b706c46762d71bb7dde7925f863e29b812
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert33792x34304 : Packet 1040 v33792x34304 512:=leaf (h:=256) (by decide +kernel)
+def v34304x34816 : ℕ := 0x2fa9ad79897848cd8df6c3a622b41af36cfa8ad392dba4fb8defbbefef03782a3935934e7ddd6bf34691ccb4e2ab46cd35d26e984a5116cd0bf5c5e2ead27291d85cdb8259b8feab343819f2ff7bdecb55552b8cbef24af41d83c505de3edd51b29fb324ad6306d9265d8af53f58fd19bea9f7601b2cdd1a
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert34304x34816 : Packet 959 v34304x34816 512:=leaf (h:=256) (by decide +kernel)
+def v34816x35328 : ℕ := 0x9b56d25051f30279390b79b9241f2113b313d040b920fb64f86d8c4b273d9baf6a0f4926e986476db054ac1bcfb1d14cab7f6a4323eacfeb4cc585a39f1244afa2e568f13135a9a7e5f68a49abd86e9b7257a42a1600669a44af537dfad4ee37c5403497497fe1bad8c7541505b701a85410a9e07a8fe2fbc196f2
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert34816x35328 : Packet 984 v34816x35328 512:=leaf (h:=256) (by decide +kernel)
+def v35328x35840 : ℕ := 0xa0b11c36d7c6c8d147661b98ac0baff7c845b5a0db8e3f93a37e9896dc974b1fb5556643ee11f57d70d251e0083c6bac741b7803815aaaac2c27c7ac85d7ef01bd2b78fc54c8b22d96e8fbfda3b0557316909d3f4ace5c3d1152d61ba064116c93dd140c4f83b8d97f87eb5a220934cbe886906fdb8066d75a73bae0c2b713a
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert35328x35840 : Packet 1023 v35328x35840 512:=leaf (h:=256) (by decide +kernel)
+def v35840x36352 : ℕ := 0xfadc3aea807c182d21baeccdc48e6b0e9720cf9aa1f88562ab22a69fb40c88494d23d098587a965f3c4bb688d291bf73257230cac3c7a32d05720a44665fd5e31574efb117c06634e6edea0a4524eb0eeeacbb0321d388d828db45fce2db46fd6171bc3f92090e2cc51dd4089a453b0a3a688d40632d82cfb77d1ca126
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert35840x36352 : Packet 1001 v35840x36352 512:=leaf (h:=256) (by decide +kernel)
+def v36352x36864 : ℕ := 0x5627a0e1f166d09f825aca83557eceb163da18edb88eef7c7829f7335b06e8fbf0fb331b49e70ada2ef93747eb0399611d898fc228639b462742602043d12f40b3e143a5ccdfaf282a3add8bba88afb44aa08403ee74a73a0a4a9e96fde0961509d6bcd5972a73f9c2c10f333857d3060d9c6a79c474d2503e0fc97a027729d0682a6e
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert36352x36864 : Packet 1047 v36352x36864 512:=leaf (h:=256) (by decide +kernel)
+def v36864x37376 : ℕ := 0x55e27323a67ad6649cf0061adbe09f6fb1ffabfeaeb3739d93374681d280aff417204a6846cc3500692fa22e571955e6c11a3cec98a4e9867cd9505b51ba61f97454c21e05d611b904bd34c82509a1391efbe1231695e55caf07347c192120e5087c13051de9796df2417245af06e6bec8140551973aec65a2a98d784277074e
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert36864x37376 : Packet 1024 v36864x37376 512:=leaf (h:=256) (by decide +kernel)
+def v37376x37888 : ℕ := 0x17cba8ddb72cdb31cdf6821b3bea7cc55c385956d2415be9509370aa085657512c04dd5596cad3bdec8677392eb88760ca54efd992ec8fe5a0094d5e5a953d18ba6a8103af0fdea972e527f7688d51476f9290858c5a343b7976dffcf9bbf4f3584cec9a73c5e6a27bec902bd08d2ddf3270629eed50a32
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert37376x37888 : Packet 954 v37376x37888 512:=leaf (h:=256) (by decide +kernel)
+def v37888x38400 : ℕ := 0x51aef499cd40d8888f6b5ad70cb86977e71cfe931602b7d80ba23b90b91d5cfb68b33274747c56e8c0b6f767c07b231e298c1a9e8795bb9e17a121e20ab7260bc4df49296442c4cd5c400006bd7eb6a1d83153ead698eeea3dd7b8986d02773cba7c0a168f66de81e351eb19b13b45ab81ac77e77175b8435be7f02d89c6758996
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert37888x38400 : Packet 1031 v37888x38400 512:=leaf (h:=256) (by decide +kernel)
+def v38400x38912 : ℕ := 0x1ce932a59ec80a4397c087889ff8ea8e652780e78828c9993f884fed769fae5ade9b124a7fc27ca03755bd3c0004806af0c0df5206f7a0ef8e576eea04d0a371e4cb31bfeed2dbf95fb9be50a7d90421bb116e59f0f8f450b4c4487dc1e4f0bb06df2a11094f94f5e072074d7f5443790d2f83d762def54eca2e8695aa2dd4bd2225aba6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert38400x38912 : Packet 1055 v38400x38912 512:=leaf (h:=256) (by decide +kernel)
+def v38912x39424 : ℕ := 0x1bffef32b39e386adf2742eb9362b8c000cfd0779e56abb488ad4e5dc23aa0037c0423527cd7ee9ef6404eced5fe4210d9d013beb415d9c7993e744fc87ca0ab373e9be46777798e017110e17a5d054b8d9527444e49f528a14fbbef5b42802734a50d7c6f2b13e0eceb6f8d696c9047b03c8df0e61f5296e58bd2cfbf1c69b62da075c6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert38912x39424 : Packet 1057 v38912x39424 512:=leaf (h:=256) (by decide +kernel)
+def v39424x39936 : ℕ := 0x693c9daed53e94b6387a307391527dabc47891f451d5e39c09a9bd1e72ac46e1a27b2ec4deb2b9111f6aad290a63c78e6b0606e7032ad032f4f953fa425632d8bad4472da9ab085cadc8283c393092ea608f50eae484c1be9ad0039e48a8409f8f8b9048cf6ecd015fb018771ea1ac38726477af36efb97a2b9e0615a732
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert39424x39936 : Packet 1008 v39424x39936 512:=leaf (h:=256) (by decide +kernel)
+def v39936x40448 : ℕ := 0xbeb576693a780b3cca0ae53ec990d3681c48e193fa2f15dc2a14197405d0d5116e50c7007afc5c7f8d113eb5105bc5ea4a3e937dd75dfe9db26c14cc641573778d4b6c21a3103374815e143eaa7016499b265033bbea84eb67e17a4b91d4040f4a64f90820f27bf0701a92469a7e0afd30675ebb1294882afad376679d522
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert39936x40448 : Packet 1013 v39936x40448 512:=leaf (h:=256) (by decide +kernel)
+def v40448x40960 : ℕ := 0x39dbb909cfce653cb6035b207e32e46e3c1b0566b1136aec5896215636b653caf960866623357e9a3a6d1cf8d79f4677928c8b1ea624eea3d7d7d7a460fa3de0e134bb25bcf2fecfbf1e5cbfd797123cb4bf6bdb38a123af01c605351184e00caaad1e26ab51f298b079ffece6b61d4202a692b36b1ac60305e24a893b7cbdc6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert40448x40960 : Packet 1023 v40448x40960 512:=leaf (h:=256) (by decide +kernel)
+def v40960x41472 : ℕ := 0x7d649130fc7b8497ff44d25beb06d9fe8d72eab9108e0cee3a543f162ace90c5205c36d3f5b005a818c08e57fba19d5ba328038979ecc46a5ff8545d8394af8090d134c1737bea6e472a6cc6d49f272c36a4f013694c96970c1dd6be8a716fb67666614f904839455134440ca0e4e3f9776027916268852bd9da8e97a17010e2
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert40960x41472 : Packet 1024 v40960x41472 512:=leaf (h:=256) (by decide +kernel)
+def v41472x41984 : ℕ := 0x3b2e8e4b5ef9ee2397fca25b8bcf11d73c2ad5f7d12a90bec4cbe678c3a7983abeb6d9aaad923b6b1717bfe47146c9c9d6aacee7026d5cf1c9298006eb6584d1a9e6e04058725aba714e7768ca00553bab68345fd65d20c645dd4fbeaf9297dac70f1cc2c0fac954e2b4b3643ecd3e4729a409afd47c0c074271e22c6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert41472x41984 : Packet 994 v41472x41984 512:=leaf (h:=256) (by decide +kernel)
+def v41984x42496 : ℕ := 0xf982460e034ce8c44d31699424d2aa47d396a4c7d97bc1d5906d4d06f92dacafaf543aca5823880fde8c5a3a613bb8fdee5d120893669d66a262bb69f847ed98a14fb09e5b2a2e97d09df4735bb9dd2b9fb8537d7e90abcd69834bf562ee56b73516f771aadf779a6c75f7f959fee42f0f2337184d7379cae2d2
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert41984x42496 : Packet 976 v41984x42496 512:=leaf (h:=256) (by decide +kernel)
+def v42496x43008 : ℕ := 0x1903894705a380acc6cb3c0006a0fe3264c0628130bb15946172eb05e00dd44672ed691240c570bc2cf5e52ad7973c9281ad59ca7a9aa14096760843b50544728b7558dacfe72803489fa45eec5932c95598bab22131b1cd1cd2792cfd367edfedcba13487de9e19bd3dd2e034afddfcca3487390bde2f1c2987b7aa2faf2
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert42496x43008 : Packet 1009 v42496x43008 512:=leaf (h:=256) (by decide +kernel)
+def v43008x43520 : ℕ := 0x215ca22adb4a8874bf826c3a418430651f58ad885a3fd563a7375a4594ca03d53a5507a028b0c4ff68427923b8c84cf2f530b0bd215d76e0c2f52a72689bc618e34792d46cabd120ce5723c6000eaa21e8a83be96369fe399326e9bb1bd6db6d337e54b14b91b8b6ecb1393d4d085b024edd35805b668121b7f6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert43008x43520 : Packet 976 v43008x43520 512:=leaf (h:=256) (by decide +kernel)
+def v43520x44032 : ℕ := 0x6492d92945635920830c8c7b371aacdfd4871188db827c4a23c7347a0d869c9c7e8b0aa18b74052033cba5b4e856d194cda5e3cc251fe20c77e9e01eb19c41c951497bb9ba641201aecc710934f93ada4fd375903f5902edeab6cfe031b4e3f491c2d469e1e2d9ac1c2c5d2509fc4d43e2c22309e2ef0050ba9f7e6dce5d484cca
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert43520x44032 : Packet 1034 v43520x44032 512:=leaf (h:=256) (by decide +kernel)
+def v44032x44544 : ℕ := 0x7504e360e0e90753cc2794b129b994986db071d90e82d943c571033beb8663fd9f648bd81850051ba541b707b95ab0cd3a8d7c710e7d39753d4ee6fe632a647e7371e5ca5b9860ae3c9555ea0af9028f8ac6fee0acd68c8f683aacfda5f8a284682d4b0386d01a590d6dc12c05a465f56892327c8a0b4611856084c2372dd6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert44032x44544 : Packet 1015 v44032x44544 512:=leaf (h:=256) (by decide +kernel)
+def v44544x45056 : ℕ := 0x2fdf6b70bb82bc940c83bc306c9175d6af6158529a666112808096f014e2136a0086e3247bec7b739e5206a4af627044a1259bc6c94697e98f3e281ee20f1a9254780a4667729bf23387353080b2ec2ab0c95e5656b2c41ed55ad0c4f7029ea36db0cf4c1f8abe2001b3849e564d2cdaafefbd18d1d4879026b71cf9d5721e
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert44544x45056 : Packet 1015 v44544x45056 512:=leaf (h:=256) (by decide +kernel)
+def v45056x45568 : ℕ := 0x10ab4db0171447afe93f606eabd1586139a22a5d074ab34eb7b8ccad736689f94102daf43850606d57d8743b7454ce9221db9e652c62cee191c73c1335dd752ee9ceca3bb02bbc383353e0296733501e808c00f15b7854eb4c79e9970290dad90ed1de8397ee5ebbb8c08644517b397b3dfc31672958306ff75d3fd6272504be
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert45056x45568 : Packet 1021 v45056x45568 512:=leaf (h:=256) (by decide +kernel)
+def v45568x46080 : ℕ := 0x40a211899e1c00afe10d418d0e51916b1af3516c063d6dd8265d878a0ad71bb60be250b513f7183237c77cc78031971865f4bd5804acd89b84637c73e171a1daa5c8532485a63433c23e3372573ebfca380c562cbc54e8b4f8261f25f8d04526327c1a343308e80c749ad5b632aa120f74531f9622a211c8127a2414b16320e3fa02577f22
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert45568x46080 : Packet 1063 v45568x46080 512:=leaf (h:=256) (by decide +kernel)
+def v46080x46592 : ℕ := 0xdfdf8c7a1ced0af335e2b85388930d290fdec6407206424d5016e920072c506f203c90a7351dd3f3889cd9b037e7bc545928898b608643992886c90ca482975b9feb7be0281de2a19fd605043eb95db74382d65c3fb47b4ca611e331b4168606bc5b66780f6bb99a31ee51dd469ce6ba9291117a37d166fcc0c7e841b62b4374e5975a
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert46080x46592 : Packet 1048 v46080x46592 512:=leaf (h:=256) (by decide +kernel)
+def v46592x47104 : ℕ := 0xd3c359c2248e51c16568a7057691d5ea4723ccfacd39d35da079ea1892e415663884c525c5641bb716a1149e74aac20d347a8423136a12c6dcc81dbd621b8bfaa34751ed0753c1556a969f5b00f7adfdbe7b0d73c5c6b44aacedb5c890c640ac5f1cbaccb864461ef1429de2e42a1f3c1f7bdb933152dac93e
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert46592x47104 : Packet 968 v46592x47104 512:=leaf (h:=256) (by decide +kernel)
+def v47104x47616 : ℕ := 0x4055472f53356a9c46836c3ed0209a544a5eb9a72ec64ef47498e4fbc1901bb087510ce6dacb54fc326d759d08a4958a3714b556561d39943ac3e68c88100581ccfd558ee2ecfdb3c5bdfb1348b715211ba91ff0079df38d3f2fc2b4325508d974c53828692a3aa74ed5e12d6e6dcd6fbb0c2ac2fd9c61333402
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert47104x47616 : Packet 975 v47104x47616 512:=leaf (h:=256) (by decide +kernel)
+def v47616x48128 : ℕ := 0x1c21d9fe5eda43db4f963bb6f1ab6cabdae2bfb48166c3f59c5974034aaebca798e157c6d2fe3d410da6f76d80eb47c7b597f94acc18cd3ecd902c65ef98b476c2aa53f4e6b9699cce0bc1b49235c9ffa2cef4434b17eceed46fddc5c6a52e7923abda61ad99b886b79d5d6229a3e5e46e868fd175d5c4e83776c42
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert47616x48128 : Packet 986 v47616x48128 512:=leaf (h:=256) (by decide +kernel)
+def v48128x48640 : ℕ := 0x3ac037f5fead4bc911ed78c8bdb2ebd8f2a0aa48741301d506ba14b35260be39370be057ed2c075c7314bcd64a848a3a6dca932b68f9567e54aff1ff5b621cc81f042f5621f98d4e78c302e4be04c8e0e31c1538b2f34679424912b244e2a8d745025a04d427adc2d69ba73be93b9a756747097f948830835e499999a
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert48128x48640 : Packet 995 v48128x48640 512:=leaf (h:=256) (by decide +kernel)
+def v48640x49152 : ℕ := 0x1b9044485a045c84ae9ad7c941efbe9cdab55af54293dd00acbd6b8102041bc5b476596c4e423d3849466d65bb7feb81bc00580eb7c1d7a38f7ebb9ebe4abc17caead70dd9085bad1cf50d9b04c95bbc6dc8a5a0e408cd9177463e228beab8525f087679b8f99d6fc09b3beddb1a348935401a298309939c4b3eebb6fd9986
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 18000000 in
+theorem cert48640x49152 : Packet 1013 v48640x49152 512:=leaf (h:=256) (by decide +kernel)
+def v32768x33792 : ℕ := v32768x33280*2^981+v33280x33792
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert32768x33792 : Packet 2027 v32768x33792 1024:=join cert32768x33280 cert33280x33792 (by decide +kernel)
+def v33792x34816 : ℕ := v33792x34304*2^959+v34304x34816
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert33792x34816 : Packet 1999 v33792x34816 1024:=join cert33792x34304 cert34304x34816 (by decide +kernel)
+def v32768x34816 : ℕ := v32768x33792*2^1999+v33792x34816
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert32768x34816 : Packet 4026 v32768x34816 2048:=join cert32768x33792 cert33792x34816 (by decide +kernel)
+def v34816x35840 : ℕ := v34816x35328*2^1023+v35328x35840
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert34816x35840 : Packet 2007 v34816x35840 1024:=join cert34816x35328 cert35328x35840 (by decide +kernel)
+def v35840x36864 : ℕ := v35840x36352*2^1047+v36352x36864
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert35840x36864 : Packet 2048 v35840x36864 1024:=join cert35840x36352 cert36352x36864 (by decide +kernel)
+def v34816x36864 : ℕ := v34816x35840*2^2048+v35840x36864
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert34816x36864 : Packet 4055 v34816x36864 2048:=join cert34816x35840 cert35840x36864 (by decide +kernel)
+def v32768x36864 : ℕ := v32768x34816*2^4055+v34816x36864
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert32768x36864 : Packet 8081 v32768x36864 4096:=join cert32768x34816 cert34816x36864 (by decide +kernel)
+def v36864x37888 : ℕ := v36864x37376*2^954+v37376x37888
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert36864x37888 : Packet 1978 v36864x37888 1024:=join cert36864x37376 cert37376x37888 (by decide +kernel)
+def v37888x38912 : ℕ := v37888x38400*2^1055+v38400x38912
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert37888x38912 : Packet 2086 v37888x38912 1024:=join cert37888x38400 cert38400x38912 (by decide +kernel)
+def v36864x38912 : ℕ := v36864x37888*2^2086+v37888x38912
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert36864x38912 : Packet 4064 v36864x38912 2048:=join cert36864x37888 cert37888x38912 (by decide +kernel)
+def v38912x39936 : ℕ := v38912x39424*2^1008+v39424x39936
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert38912x39936 : Packet 2065 v38912x39936 1024:=join cert38912x39424 cert39424x39936 (by decide +kernel)
+def v39936x40960 : ℕ := v39936x40448*2^1023+v40448x40960
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert39936x40960 : Packet 2036 v39936x40960 1024:=join cert39936x40448 cert40448x40960 (by decide +kernel)
+def v38912x40960 : ℕ := v38912x39936*2^2036+v39936x40960
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert38912x40960 : Packet 4101 v38912x40960 2048:=join cert38912x39936 cert39936x40960 (by decide +kernel)
+def v36864x40960 : ℕ := v36864x38912*2^4101+v38912x40960
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert36864x40960 : Packet 8165 v36864x40960 4096:=join cert36864x38912 cert38912x40960 (by decide +kernel)
+def v32768x40960 : ℕ := v32768x36864*2^8165+v36864x40960
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert32768x40960 : Packet 16246 v32768x40960 8192:=join cert32768x36864 cert36864x40960 (by decide +kernel)
+def v40960x41984 : ℕ := v40960x41472*2^994+v41472x41984
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert40960x41984 : Packet 2018 v40960x41984 1024:=join cert40960x41472 cert41472x41984 (by decide +kernel)
+def v41984x43008 : ℕ := v41984x42496*2^1009+v42496x43008
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert41984x43008 : Packet 1985 v41984x43008 1024:=join cert41984x42496 cert42496x43008 (by decide +kernel)
+def v40960x43008 : ℕ := v40960x41984*2^1985+v41984x43008
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert40960x43008 : Packet 4003 v40960x43008 2048:=join cert40960x41984 cert41984x43008 (by decide +kernel)
+def v43008x44032 : ℕ := v43008x43520*2^1034+v43520x44032
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert43008x44032 : Packet 2010 v43008x44032 1024:=join cert43008x43520 cert43520x44032 (by decide +kernel)
+def v44032x45056 : ℕ := v44032x44544*2^1015+v44544x45056
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert44032x45056 : Packet 2030 v44032x45056 1024:=join cert44032x44544 cert44544x45056 (by decide +kernel)
+def v43008x45056 : ℕ := v43008x44032*2^2030+v44032x45056
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert43008x45056 : Packet 4040 v43008x45056 2048:=join cert43008x44032 cert44032x45056 (by decide +kernel)
+def v40960x45056 : ℕ := v40960x43008*2^4040+v43008x45056
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert40960x45056 : Packet 8043 v40960x45056 4096:=join cert40960x43008 cert43008x45056 (by decide +kernel)
+def v45056x46080 : ℕ := v45056x45568*2^1063+v45568x46080
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert45056x46080 : Packet 2084 v45056x46080 1024:=join cert45056x45568 cert45568x46080 (by decide +kernel)
+def v46080x47104 : ℕ := v46080x46592*2^968+v46592x47104
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert46080x47104 : Packet 2016 v46080x47104 1024:=join cert46080x46592 cert46592x47104 (by decide +kernel)
+def v45056x47104 : ℕ := v45056x46080*2^2016+v46080x47104
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert45056x47104 : Packet 4100 v45056x47104 2048:=join cert45056x46080 cert46080x47104 (by decide +kernel)
+def v47104x48128 : ℕ := v47104x47616*2^986+v47616x48128
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert47104x48128 : Packet 1961 v47104x48128 1024:=join cert47104x47616 cert47616x48128 (by decide +kernel)
+def v48128x49152 : ℕ := v48128x48640*2^1013+v48640x49152
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert48128x49152 : Packet 2008 v48128x49152 1024:=join cert48128x48640 cert48640x49152 (by decide +kernel)
+def v47104x49152 : ℕ := v47104x48128*2^2008+v48128x49152
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert47104x49152 : Packet 3969 v47104x49152 2048:=join cert47104x48128 cert48128x49152 (by decide +kernel)
+def v45056x49152 : ℕ := v45056x47104*2^3969+v47104x49152
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert45056x49152 : Packet 8069 v45056x49152 4096:=join cert45056x47104 cert47104x49152 (by decide +kernel)
+def v40960x49152 : ℕ := v40960x45056*2^8069+v45056x49152
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert40960x49152 : Packet 16112 v40960x49152 8192:=join cert40960x45056 cert45056x49152 (by decide +kernel)
+def v32768x49152 : ℕ := v32768x40960*2^16112+v40960x49152
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 15000000 in
+theorem cert32768x49152 : Packet 32358 v32768x49152 16384:=join cert32768x40960 cert40960x49152 (by decide +kernel)
+end MinkowskiCF.Certified
