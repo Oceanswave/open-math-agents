@@ -1,0 +1,9 @@
+import EightWindowTable
+namespace MinkowskiProjective.Bounds.Eight
+set_option maxRecDepth 60000
+set_option maxHeartbeats 30000000
+theorem leaf164 : Cert ws 64 (⟨⟨-117440512,268435456,33554432,234881024⟩,⟨-109051904,268435456,67108864,251658240⟩⟩ : Region) (List.range 256) := inspect_sound (t:=(.node .d (.node .c .leaf .leaf) (.node .c (.node .d .leaf (.node .c .leaf .leaf)) (.node .d (.node .c .leaf (.node .a .leaf .leaf)) (.node .c .leaf .leaf))))) (by decide +kernel)
+theorem leaf165 : Cert ws 64 (⟨⟨-109051904,268435456,33554432,234881024⟩,⟨-100663296,268435456,67108864,243269632⟩⟩ : Region) (List.range 256) := inspect_sound (t:=(.node .c (.node .a (.node .c .leaf .leaf) .leaf) (.node .a .leaf (.node .d .leaf (.node .c .leaf .leaf))))) (by decide +kernel)
+theorem leaf166 : Cert ws 64 (⟨⟨-109051904,268435456,33554432,243269632⟩,⟨-104857600,268435456,50331648,251658240⟩⟩ : Region) (List.range 256) := inspect_sound (t:=(.node .d (.node .c (.node .a .leaf (.node .c .leaf .leaf)) .leaf) (.node .c (.node .a .leaf (.node .d (.node .c .leaf .leaf) (.node .c .leaf .leaf))) .leaf))) (by decide +kernel)
+theorem leaf167 : Cert ws 64 (⟨⟨-104857600,268435456,33554432,243269632⟩,⟨-100663296,268435456,50331648,247463936⟩⟩ : Region) (List.range 256) := inspect_sound (t:=(.node .c (.node .a (.node .c (.node .d .leaf (.node .a .leaf .leaf)) (.node .d .leaf (.node .a .leaf (.node .c .leaf .leaf)))) (.node .c .leaf (.node .d .leaf (.node .a (.node .c .leaf .leaf) .leaf)))) (.node .a (.node .d .leaf .leaf) (.node .d (.node .c .leaf .leaf) (.node .c (.node .a (.node .c (.node .d .leaf .leaf) .leaf) (.node .c (.node .d .leaf (.node .a .leaf .leaf)) (.node .d .leaf (.node .a .leaf .leaf)))) (.node .a .leaf (.node .d .leaf (.node .c (.node .a .leaf (.node .c .leaf .leaf)) .leaf)))))))) (by decide +kernel)
+end MinkowskiProjective.Bounds.Eight

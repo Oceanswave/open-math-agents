@@ -1,5 +1,11 @@
 # Hausdorff dimension of the fixed points of Minkowski’s question-mark function
 
+The Hausdorff dimension of the **entire** fixed-point set of Minkowski’s question-mark function on [0,1] is at most **3/4**. In any dyadic ordinate interval, at most **64 of its 256 equal subintervals** can contain a fixed point. Iterating that bound gives the dimension estimate. The exact number of fixed points remains open. [Dimension theorem](ThreeQuarters.lean) · [From parameter faces to the covering bound](WindowFaces.lean)
+
+The proof writes each subinterval intersection as integer inequalities on the four coefficients of a fractional linear function. Scaling the coefficients reduces the search to six faces. A binary subdivision of those faces has 149,594 nodes and 74,800 leaves. Lean checks that each leaf meets at most 64 interval tests. An independent integer implementation replays the same subdivision. [Lean checker](BoxTreeChecker.lean) · [Independent checker](verify_dimension_tree.py) · [Subdivision data](box-tree-8-64.json)
+
+## Earlier bounds
+
 The fixed points of Minkowski’s question-mark function on [0, 1] form a set of Hausdorff dimension at most **log(42)/log(64)**, which is strictly below 9/10. The theorem applies to every function satisfying the project’s defining equations. The conjectured cardinality is five. [Proof of the dimension bound](AllOctaves.lean)
 
 In every dyadic interval, at most 42 of its 64 equal open subintervals contain a fixed point. Thus at least 22 have empty interiors relative to the fixed-point set. After m rounds of subdivision there are at most 42ᵐ surviving intervals of width 64⁻ᵐ times the starting width. Dyadic endpoints form a countable set. This proves the bound on Hausdorff dimension. [Subdivision and covering](ProjectiveTree.lean) · [Hausdorff measure argument](ProjectiveHausdorff.lean)
@@ -16,4 +22,4 @@ Crossings that are not slow are isolated because the secant slope of g is at mos
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1`, and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. Once its mathlib cache is available, run `./verify.sh /absolute/path/to/formal-conjectures`. The script verifies the source checksums, builds 129 modules in dependency order, and prints four axiom audits. Each reports `propext`, `Classical.choice`, and `Quot.sound`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. After loading the mathlib cache, run `./verify.sh /absolute/path/to/formal-conjectures` from a fresh copy of this archive. It verifies the manifest, independently replays the integer boxes, compiles the 628 Lean sources, and reports the axioms of the final theorems. The [axiom reports](axioms.txt) contain only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `38569c7e37fd871561e6024e0da70f3f5e4b6bc0164bb572996aec8d9e8a5d2f`.

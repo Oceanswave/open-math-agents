@@ -1,0 +1,88 @@
+import BoxCheck224
+import BoxCheck227
+import BoxCheck228
+import BoxCheck229
+import BoxCheck230
+import BoxCheck231
+import BoxCheck232
+import BoxCheck233
+import BoxCheck234
+import BoxCheck235
+import BoxCheck236
+import BoxCheck237
+import BoxCheck238
+import BoxCheck239
+import BoxCheck240
+import BoxCheck241
+import BoxCheck242
+import BoxCheck243
+import BoxGlue10
+import BoxGlue13
+namespace MinkowskiProjective.Bounds.Eight
+set_option maxRecDepth 60000
+set_option maxHeartbeats 30000000
+theorem joint896 : Cert ws 64 (⟨⟨-50331648,251658240,268435456,83886080⟩,⟨-41943040,260046848,268435456,100663296⟩⟩ : Region) (List.range 256) := divideCert .a leaf910 leaf911
+theorem joint897 : Cert ws 64 (⟨⟨-50331648,251658240,268435456,67108864⟩,⟨-41943040,260046848,268435456,100663296⟩⟩ : Region) (List.range 256) := divideCert .d leaf909 joint896
+theorem joint898 : Cert ws 64 (⟨⟨-50331648,251658240,268435456,67108864⟩,⟨-41943040,268435456,268435456,100663296⟩⟩ : Region) (List.range 256) := divideCert .b joint897 leaf912
+theorem joint899 : Cert ws 64 (⟨⟨-50331648,251658240,268435456,67108864⟩,⟨-33554432,268435456,268435456,100663296⟩⟩ : Region) (List.range 256) := divideCert .a joint898 leaf913
+theorem joint900 : Cert ws 64 (⟨⟨-50331648,234881024,268435456,67108864⟩,⟨-33554432,268435456,268435456,100663296⟩⟩ : Region) (List.range 256) := divideCert .b joint895 joint899
+theorem joint901 : Cert ws 64 (⟨⟨-67108864,234881024,268435456,67108864⟩,⟨-33554432,268435456,268435456,100663296⟩⟩ : Region) (List.range 256) := divideCert .a leaf899 joint900
+theorem joint902 : Cert ws 64 (⟨⟨-50331648,260046848,268435456,100663296⟩,⟨-41943040,268435456,268435456,117440512⟩⟩ : Region) (List.range 256) := divideCert .a leaf917 leaf918
+theorem joint903 : Cert ws 64 (⟨⟨-50331648,260046848,268435456,100663296⟩,⟨-41943040,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d joint902 leaf919
+theorem joint904 : Cert ws 64 (⟨⟨-50331648,251658240,268435456,100663296⟩,⟨-41943040,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b leaf916 joint903
+theorem joint905 : Cert ws 64 (⟨⟨-50331648,251658240,268435456,100663296⟩,⟨-33554432,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint904 leaf920
+theorem joint906 : Cert ws 64 (⟨⟨-50331648,234881024,268435456,100663296⟩,⟨-33554432,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b leaf915 joint905
+theorem joint907 : Cert ws 64 (⟨⟨-67108864,234881024,268435456,100663296⟩,⟨-33554432,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a leaf914 joint906
+theorem joint908 : Cert ws 64 (⟨⟨-67108864,234881024,268435456,67108864⟩,⟨-33554432,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d joint901 joint907
+theorem joint909 : Cert ws 64 (⟨⟨-67108864,201326592,268435456,67108864⟩,⟨-33554432,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b joint887 joint908
+theorem joint910 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,100663296⟩,⟨-25165824,218103808,268435456,117440512⟩⟩ : Region) (List.range 256) := divideCert .b leaf922 leaf923
+theorem joint911 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,100663296⟩,⟨-16777216,218103808,268435456,117440512⟩⟩ : Region) (List.range 256) := divideCert .a joint910 leaf924
+theorem joint912 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,125829120⟩,⟨-29360128,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b leaf926 leaf927
+theorem joint913 : Cert ws 64 (⟨⟨-29360128,201326592,268435456,125829120⟩,⟨-25165824,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b leaf928 leaf929
+theorem joint914 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,125829120⟩,⟨-25165824,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint912 joint913
+theorem joint915 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,117440512⟩,⟨-25165824,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d leaf925 joint914
+theorem joint916 : Cert ws 64 (⟨⟨-33554432,209715200,268435456,117440512⟩,⟨-25165824,218103808,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d leaf930 leaf931
+theorem joint917 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,117440512⟩,⟨-25165824,218103808,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b joint915 joint916
+theorem joint918 : Cert ws 64 (⟨⟨-25165824,201326592,268435456,125829120⟩,⟨-20971520,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b leaf933 leaf934
+theorem joint919 : Cert ws 64 (⟨⟨-25165824,201326592,268435456,125829120⟩,⟨-16777216,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint918 leaf935
+theorem joint920 : Cert ws 64 (⟨⟨-25165824,201326592,268435456,117440512⟩,⟨-16777216,209715200,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d leaf932 joint919
+theorem joint921 : Cert ws 64 (⟨⟨-25165824,201326592,268435456,117440512⟩,⟨-16777216,218103808,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b joint920 leaf936
+theorem joint922 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,117440512⟩,⟨-16777216,218103808,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint917 joint921
+theorem joint923 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,100663296⟩,⟨-16777216,218103808,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d joint911 joint922
+theorem joint924 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,100663296⟩,⟨-16777216,234881024,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b joint923 leaf937
+theorem joint925 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,100663296⟩,⟨0,234881024,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint924 leaf938
+theorem joint926 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,67108864⟩,⟨0,234881024,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d leaf921 joint925
+theorem joint927 : Cert ws 64 (⟨⟨-33554432,201326592,268435456,67108864⟩,⟨0,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b joint926 leaf939
+theorem joint928 : Cert ws 64 (⟨⟨-67108864,201326592,268435456,67108864⟩,⟨0,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint909 joint927
+theorem joint929 : Cert ws 64 (⟨⟨-67108864,201326592,268435456,0⟩,⟨0,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .d joint881 joint928
+theorem joint930 : Cert ws 64 (⟨⟨-67108864,134217728,268435456,0⟩,⟨0,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .b joint842 joint929
+theorem joint931 : Cert ws 64 (⟨⟨-134217728,134217728,268435456,0⟩,⟨0,268435456,268435456,134217728⟩⟩ : Region) (List.range 256) := divideCert .a joint643 joint930
+theorem joint932 : Cert ws 64 (⟨⟨-100663296,234881024,268435456,134217728⟩,⟨-67108864,268435456,268435456,167772160⟩⟩ : Region) (List.range 256) := divideCert .b leaf943 leaf944
+theorem joint933 : Cert ws 64 (⟨⟨-134217728,234881024,268435456,134217728⟩,⟨-67108864,268435456,268435456,167772160⟩⟩ : Region) (List.range 256) := divideCert .a leaf942 joint932
+theorem joint934 : Cert ws 64 (⟨⟨-134217728,234881024,268435456,134217728⟩,⟨-67108864,268435456,268435456,201326592⟩⟩ : Region) (List.range 256) := divideCert .d joint933 leaf945
+theorem joint935 : Cert ws 64 (⟨⟨-134217728,201326592,268435456,134217728⟩,⟨-67108864,268435456,268435456,201326592⟩⟩ : Region) (List.range 256) := divideCert .b leaf941 joint934
+theorem joint936 : Cert ws 64 (⟨⟨-134217728,201326592,268435456,134217728⟩,⟨-67108864,268435456,268435456,268435456⟩⟩ : Region) (List.range 256) := divideCert .d joint935 leaf946
+theorem joint937 : Cert ws 64 (⟨⟨-134217728,134217728,268435456,134217728⟩,⟨-67108864,268435456,268435456,268435456⟩⟩ : Region) (List.range 256) := divideCert .b leaf940 joint936
+theorem joint938 : Cert ws 64 (⟨⟨-16777216,184549376,268435456,134217728⟩,⟨0,201326592,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .a leaf951 leaf952
+theorem joint939 : Cert ws 64 (⟨⟨-16777216,184549376,268435456,134217728⟩,⟨0,201326592,268435456,167772160⟩⟩ : Region) (List.range 256) := divideCert .d joint938 leaf953
+theorem joint940 : Cert ws 64 (⟨⟨-16777216,167772160,268435456,134217728⟩,⟨0,201326592,268435456,167772160⟩⟩ : Region) (List.range 256) := divideCert .b leaf950 joint939
+theorem joint941 : Cert ws 64 (⟨⟨-33554432,167772160,268435456,134217728⟩,⟨0,201326592,268435456,167772160⟩⟩ : Region) (List.range 256) := divideCert .a leaf949 joint940
+theorem joint942 : Cert ws 64 (⟨⟨-33554432,167772160,268435456,134217728⟩,⟨0,201326592,268435456,201326592⟩⟩ : Region) (List.range 256) := divideCert .d joint941 leaf954
+theorem joint943 : Cert ws 64 (⟨⟨-33554432,134217728,268435456,134217728⟩,⟨0,201326592,268435456,201326592⟩⟩ : Region) (List.range 256) := divideCert .b leaf948 joint942
+theorem joint944 : Cert ws 64 (⟨⟨-67108864,134217728,268435456,134217728⟩,⟨0,201326592,268435456,201326592⟩⟩ : Region) (List.range 256) := divideCert .a leaf947 joint943
+theorem joint945 : Cert ws 64 (⟨⟨-67108864,134217728,268435456,134217728⟩,⟨0,201326592,268435456,268435456⟩⟩ : Region) (List.range 256) := divideCert .d joint944 leaf955
+theorem joint946 : Cert ws 64 (⟨⟨-41943040,209715200,268435456,134217728⟩,⟨-33554432,218103808,268435456,142606336⟩⟩ : Region) (List.range 256) := divideCert .b leaf959 leaf960
+theorem joint947 : Cert ws 64 (⟨⟨-41943040,209715200,268435456,134217728⟩,⟨-33554432,218103808,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .d joint946 leaf961
+theorem joint948 : Cert ws 64 (⟨⟨-50331648,209715200,268435456,134217728⟩,⟨-33554432,218103808,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .a leaf958 joint947
+theorem joint949 : Cert ws 64 (⟨⟨-50331648,201326592,268435456,134217728⟩,⟨-33554432,218103808,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .b leaf957 joint948
+theorem joint950 : Cert ws 64 (⟨⟨-50331648,201326592,268435456,134217728⟩,⟨-33554432,218103808,268435456,167772160⟩⟩ : Region) (List.range 256) := divideCert .d joint949 leaf962
+theorem joint951 : Cert ws 64 (⟨⟨-37748736,218103808,268435456,142606336⟩,⟨-33554432,222298112,268435456,146800640⟩⟩ : Region) (List.range 256) := divideCert .b leaf966 leaf967
+theorem joint952 : Cert ws 64 (⟨⟨-37748736,218103808,268435456,146800640⟩,⟨-33554432,222298112,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .b leaf968 leaf969
+theorem joint953 : Cert ws 64 (⟨⟨-37748736,218103808,268435456,142606336⟩,⟨-33554432,222298112,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .d joint951 joint952
+theorem joint954 : Cert ws 64 (⟨⟨-37748736,222298112,268435456,146800640⟩,⟨-33554432,224395264,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .a leaf971 leaf972
+theorem joint955 : Cert ws 64 (⟨⟨-37748736,222298112,268435456,146800640⟩,⟨-33554432,226492416,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .b joint954 leaf973
+theorem joint956 : Cert ws 64 (⟨⟨-37748736,222298112,268435456,142606336⟩,⟨-33554432,226492416,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .d leaf970 joint955
+theorem joint957 : Cert ws 64 (⟨⟨-37748736,218103808,268435456,142606336⟩,⟨-33554432,226492416,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .b joint953 joint956
+theorem joint958 : Cert ws 64 (⟨⟨-41943040,218103808,268435456,142606336⟩,⟨-33554432,226492416,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .a leaf965 joint957
+theorem joint959 : Cert ws 64 (⟨⟨-41943040,218103808,268435456,134217728⟩,⟨-33554432,226492416,268435456,150994944⟩⟩ : Region) (List.range 256) := divideCert .d leaf964 joint958
+end MinkowskiProjective.Bounds.Eight

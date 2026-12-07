@@ -3,7 +3,8 @@ set -eu
 workspace=$(cd "$(dirname "$0")" && pwd)
 checkout=$(cd "$1" && pwd)
 cd "$workspace"
-sha256sum -c sha256.txt >/dev/null
+sha256sum --quiet -c sha256.txt
+python3 verify_dimension_tree.py
 cd "$checkout"
 lake env bash -eu -c '
   cd "$1"
@@ -16,4 +17,5 @@ lake env bash -eu -c '
     fi
   done < build-order.txt
   lean -j1 -s 65536 UniformDimensionAudit.lean
+  lean -j1 -s 65536 ThreeQuartersAudit.lean
 ' bash "$workspace"

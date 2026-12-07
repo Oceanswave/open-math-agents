@@ -2,3 +2,5 @@
 'MinkowskiProjective.many_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiProjective.projective_fixed_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiProjective.strict_nine_tenths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiProjective.Bounds.Eight.uniform64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiProjective.Bounds.Eight.fixed_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
