@@ -1,0 +1,65 @@
+import GrowTo132
+namespace PrimeFourthCover.Grow
+open PrimeFourthBand PrimeFourthRows
+private theorem end_weights : weights=w132 := by rw [weights,primes_explicit];decide +kernel
+private theorem last_ok : Valid weights band132 := end_weights.symm ▸ good132
+theorem upper9 (q : ℕ) (lo : 35911354≤q) (hi : q≤1417710523) : Reach 9 q := finish _ last_ok _ 35911354 1417710523 (by decide +kernel) q lo hi hi
+theorem upper10 (q : ℕ) (lo : 2094317≤q) (hi : q≤1417710523) : Reach 10 q := finish _ last_ok _ 2094317 1417710523 (by decide +kernel) q lo hi hi
+theorem upper11 (q : ℕ) (lo : 1796974≤q) (hi : q≤1417710523) : Reach 11 q := finish _ last_ok _ 1796974 1417710523 (by decide +kernel) q lo hi hi
+theorem upper12 (q : ℕ) (lo : 1664574≤q) (hi : q≤1417710523) : Reach 12 q := finish _ last_ok _ 1664574 1417710523 (by decide +kernel) q lo hi hi
+theorem upper13 (q : ℕ) (lo : 1625470≤q) (hi : q≤1417710523) : Reach 13 q := finish _ last_ok _ 1625470 1417710523 (by decide +kernel) q lo hi hi
+theorem upper14 (q : ℕ) (lo : 1737921≤q) (hi : q≤1417710523) : Reach 14 q := finish _ last_ok _ 1737921 1417710523 (by decide +kernel) q lo hi hi
+theorem upper15 (q : ℕ) (lo : 2020438≤q) (hi : q≤1417710523) : Reach 15 q := finish _ last_ok _ 2020438 1417710523 (by decide +kernel) q lo hi hi
+theorem upper16 (q : ℕ) (lo : 2258117≤q) (hi : q≤1417710523) : Reach 16 q := finish _ last_ok _ 2258117 1417710523 (by decide +kernel) q lo hi hi
+theorem upper17 (q : ℕ) (lo : 2625876≤q) (hi : q≤1417710523) : Reach 17 q := finish _ last_ok _ 2625876 1417710523 (by decide +kernel) q lo hi hi
+theorem upper18 (q : ℕ) (lo : 3211149≤q) (hi : q≤1417710523) : Reach 18 q := finish _ last_ok _ 3211149 1417710523 (by decide +kernel) q lo hi hi
+theorem upper19 (q : ℕ) (lo : 3819727≤q) (hi : q≤1417710523) : Reach 19 q := finish _ last_ok _ 3819727 1417710523 (by decide +kernel) q lo hi hi
+theorem upper20 (q : ℕ) (lo : 4550860≤q) (hi : q≤1417710523) : Reach 20 q := finish _ last_ok _ 4550860 1417710523 (by decide +kernel) q lo hi hi
+theorem upper21 (q : ℕ) (lo : 5247412≤q) (hi : q≤1417710523) : Reach 21 q := finish _ last_ok _ 5247412 1417710523 (by decide +kernel) q lo hi hi
+theorem upper22 (q : ℕ) (lo : 6470462≤q) (hi : q≤1417710523) : Reach 22 q := finish _ last_ok _ 6470462 1417710523 (by decide +kernel) q lo hi hi
+theorem upper23 (q : ℕ) (lo : 7595736≤q) (hi : q≤1417710523) : Reach 23 q := finish _ last_ok _ 7595736 1417710523 (by decide +kernel) q lo hi hi
+theorem upper24 (q : ℕ) (lo : 8837457≤q) (hi : q≤1417710523) : Reach 24 q := finish _ last_ok _ 8837457 1417710523 (by decide +kernel) q lo hi hi
+theorem upper25 (q : ℕ) (lo : 10198523≤q) (hi : q≤1417710523) : Reach 25 q := finish _ last_ok _ 10198523 1417710523 (by decide +kernel) q lo hi hi
+theorem upper26 (q : ℕ) (lo : 11975044≤q) (hi : q≤1417710523) : Reach 26 q := finish _ last_ok _ 11975044 1417710523 (by decide +kernel) q lo hi hi
+theorem upper27 (q : ℕ) (lo : 14091985≤q) (hi : q≤1417710523) : Reach 27 q := finish _ last_ok _ 14091985 1417710523 (by decide +kernel) q lo hi hi
+theorem upper28 (q : ℕ) (lo : 16392152≤q) (hi : q≤1417710523) : Reach 28 q := finish _ last_ok _ 16392152 1417710523 (by decide +kernel) q lo hi hi
+theorem upper29 (q : ℕ) (lo : 19087753≤q) (hi : q≤1417710523) : Reach 29 q := finish _ last_ok _ 19087753 1417710523 (by decide +kernel) q lo hi hi
+theorem upper30 (q : ℕ) (lo : 22837521≤q) (hi : q≤1417710523) : Reach 30 q := finish _ last_ok _ 22837521 1417710523 (by decide +kernel) q lo hi hi
+theorem upper31 (q : ℕ) (lo : 27808395≤q) (hi : q≤1417710523) : Reach 31 q := finish _ last_ok _ 27808395 1417710523 (by decide +kernel) q lo hi hi
+theorem upper32 (q : ℕ) (lo : 33589595≤q) (hi : q≤1417710523) : Reach 32 q := finish _ last_ok _ 33589595 1417710523 (by decide +kernel) q lo hi hi
+theorem upper33 (q : ℕ) (lo : 39865172≤q) (hi : q≤1417710523) : Reach 33 q := finish _ last_ok _ 39865172 1417710523 (by decide +kernel) q lo hi hi
+theorem upper34 (q : ℕ) (lo : 46399502≤q) (hi : q≤1417710523) : Reach 34 q := finish _ last_ok _ 46399502 1417710523 (by decide +kernel) q lo hi hi
+theorem upper35 (q : ℕ) (lo : 54658333≤q) (hi : q≤1417710523) : Reach 35 q := finish _ last_ok _ 54658333 1417710523 (by decide +kernel) q lo hi hi
+theorem upper36 (q : ℕ) (lo : 64962389≤q) (hi : q≤1417710523) : Reach 36 q := finish _ last_ok _ 64962389 1417710523 (by decide +kernel) q lo hi hi
+theorem upper37 (q : ℕ) (lo : 76025880≤q) (hi : q≤1417710523) : Reach 37 q := finish _ last_ok _ 76025880 1417710523 (by decide +kernel) q lo hi hi
+theorem upper38 (q : ℕ) (lo : 87484457≤q) (hi : q≤1417710523) : Reach 38 q := finish _ last_ok _ 87484457 1417710523 (by decide +kernel) q lo hi hi
+theorem upper39 (q : ℕ) (lo : 99764855≤q) (hi : q≤1417710523) : Reach 39 q := finish _ last_ok _ 99764855 1417710523 (by decide +kernel) q lo hi hi
+theorem upper40 (q : ℕ) (lo : 113359891≤q) (hi : q≤1417710523) : Reach 40 q := finish _ last_ok _ 113359891 1417710523 (by decide +kernel) q lo hi hi
+theorem upper41 (q : ℕ) (lo : 127415735≤q) (hi : q≤1417710523) : Reach 41 q := finish _ last_ok _ 127415735 1417710523 (by decide +kernel) q lo hi hi
+theorem upper42 (q : ℕ) (lo : 143953760≤q) (hi : q≤1417710523) : Reach 42 q := finish _ last_ok _ 143953760 1417710523 (by decide +kernel) q lo hi hi
+theorem upper43 (q : ℕ) (lo : 162130720≤q) (hi : q≤1417710523) : Reach 43 q := finish _ last_ok _ 162130720 1417710523 (by decide +kernel) q lo hi hi
+theorem upper44 (q : ℕ) (lo : 182065514≤q) (hi : q≤1417710523) : Reach 44 q := finish _ last_ok _ 182065514 1417710523 (by decide +kernel) q lo hi hi
+theorem upper45 (q : ℕ) (lo : 162771074≤q) (hi : q≤1417710523) : Reach 45 q := finish _ last_ok _ 162771074 1417710523 (by decide +kernel) q lo hi hi
+theorem upper46 (q : ℕ) (lo : 184588217≤q) (hi : q≤1417710523) : Reach 46 q := finish _ last_ok _ 184588217 1417710523 (by decide +kernel) q lo hi hi
+theorem upper47 (q : ℕ) (lo : 207061469≤q) (hi : q≤1417710523) : Reach 47 q := finish _ last_ok _ 207061469 1417710523 (by decide +kernel) q lo hi hi
+theorem upper48 (q : ℕ) (lo : 231592050≤q) (hi : q≤1417710523) : Reach 48 q := finish _ last_ok _ 231592050 1417710523 (by decide +kernel) q lo hi hi
+theorem upper49 (q : ℕ) (lo : 257570548≤q) (hi : q≤1417710523) : Reach 49 q := finish _ last_ok _ 257570548 1417710523 (by decide +kernel) q lo hi hi
+theorem upper50 (q : ℕ) (lo : 284296581≤q) (hi : q≤1417710523) : Reach 50 q := finish _ last_ok _ 284296581 1417710523 (by decide +kernel) q lo hi hi
+theorem upper51 (q : ℕ) (lo : 315005126≤q) (hi : q≤1417710523) : Reach 51 q := finish _ last_ok _ 315005126 1417710523 (by decide +kernel) q lo hi hi
+theorem upper52 (q : ℕ) (lo : 352017101≤q) (hi : q≤1417710523) : Reach 52 q := finish _ last_ok _ 352017101 1417710523 (by decide +kernel) q lo hi hi
+theorem upper53 (q : ℕ) (lo : 390996067≤q) (hi : q≤1417710523) : Reach 53 q := finish _ last_ok _ 390996067 1417710523 (by decide +kernel) q lo hi hi
+theorem upper54 (q : ℕ) (lo : 430987421≤q) (hi : q≤1417710523) : Reach 54 q := finish _ last_ok _ 430987421 1417710523 (by decide +kernel) q lo hi hi
+theorem upper55 (q : ℕ) (lo : 395077637≤q) (hi : q≤1417710523) : Reach 55 q := finish _ last_ok _ 395077637 1417710523 (by decide +kernel) q lo hi hi
+theorem upper56 (q : ℕ) (lo : 448818961≤q) (hi : q≤1417710523) : Reach 56 q := finish _ last_ok _ 448818961 1417710523 (by decide +kernel) q lo hi hi
+theorem upper57 (q : ℕ) (lo : 509228658≤q) (hi : q≤1417710523) : Reach 57 q := finish _ last_ok _ 509228658 1417710523 (by decide +kernel) q lo hi hi
+theorem upper58 (q : ℕ) (lo : 571043173≤q) (hi : q≤1417710523) : Reach 58 q := finish _ last_ok _ 571043173 1417710523 (by decide +kernel) q lo hi hi
+theorem upper59 (q : ℕ) (lo : 635740685≤q) (hi : q≤1417710523) : Reach 59 q := finish _ last_ok _ 635740685 1417710523 (by decide +kernel) q lo hi hi
+theorem upper60 (q : ℕ) (lo : 704950319≤q) (hi : q≤1417710523) : Reach 60 q := finish _ last_ok _ 704950319 1417710523 (by decide +kernel) q lo hi hi
+theorem upper61 (q : ℕ) (lo : 780538347≤q) (hi : q≤1417710523) : Reach 61 q := finish _ last_ok _ 780538347 1417710523 (by decide +kernel) q lo hi hi
+theorem upper62 (q : ℕ) (lo : 861192008≤q) (hi : q≤1417710523) : Reach 62 q := finish _ last_ok _ 861192008 1417710523 (by decide +kernel) q lo hi hi
+theorem upper63 (q : ℕ) (lo : 947161745≤q) (hi : q≤1417710523) : Reach 63 q := finish _ last_ok _ 947161745 1417710523 (by decide +kernel) q lo hi hi
+theorem upper64 (q : ℕ) (lo : 1036818673≤q) (hi : q≤1417710523) : Reach 64 q := finish _ last_ok _ 1036818673 1417710523 (by decide +kernel) q lo hi hi
+theorem upper65 (q : ℕ) (lo : 1132227194≤q) (hi : q≤1417710523) : Reach 65 q := finish _ last_ok _ 1132227194 1417710523 (by decide +kernel) q lo hi hi
+theorem upper66 (q : ℕ) (lo : 1235729681≤q) (hi : q≤1417710523) : Reach 66 q := finish _ last_ok _ 1235729681 1417710523 (by decide +kernel) q lo hi hi
+theorem upper67 (q : ℕ) (lo : 1343467021≤q) (hi : q≤1417710523) : Reach 67 q := finish _ last_ok _ 1343467021 1417710523 (by decide +kernel) q lo hi hi
+end PrimeFourthCover.Grow

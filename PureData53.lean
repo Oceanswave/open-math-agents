@@ -1,0 +1,366 @@
+import CaseCommon
+import LinkRules
+namespace Pure53
+open PrimeFourthWindows FullCountInput
+def bases : List ℕ := [0, 10, 71, 190, 538, 1081, 2247, 5194, 9042, 16851, 28625, 42870, 63202, 96079, 146568, 204259, 288222, 394104, 512430, 674722, 872465, 1133891, 1502763, 1936348, 2405310, 2951475, 3539634, 4218998, 5302934, 6530017, 7997831, 9553252, 11606937, 13773127, 16304682, 19245981, 22486799, 26219070, 30496677, 34968690, 40513954, 46295154, 52570731, 59105061, 67363892, 77667948, 88731439, 100190016, 112470414, 126065450, 140121294, 156659319, 174836279, 194771073, 216588216, 239061468, 263592049, 289570547, 316296580, 347005125, 384017100, 422996066, 462987420, 505062583, 555077636, 608818960, 669228657, 731043172, 795740684, 864950318, 940538346, 1021192007, 1107161744, 1196818672, 1292227193, 1395729680]
+def base (k : ℕ) := bases[k]?.getD 0
+private def mk (d : ℕ) (caps : List ℕ) : Shape := caps.zip (0::(inputs.map fun v => d-v))
+def s1 := mk 10 ([174407861,196224994])
+def s2 := mk 61 ([151934670,174407912,196224994])
+def s3 := mk 119 ([127404208,151934779,174407970,196224994])
+def s4 := mk 348 ([101426058,127404546,151935066,174408199,196224994])
+def s5 := mk 543 ([74700568,101426591,127405028,151935490,174408394,196224994])
+def s6 := mk 1166 ([43993189,74701724,101427696,127406075,151936308,174409017,196224994])
+def s7 := mk 2947 ([6984161,43996126,74704610,101430524,127408674,151938712,174410798,196224994])
+def s8 := mk 3848 ([0,6987999,43999913,74708339,101434024,127411979,151941394,174411699,196224994])
+def s9 := mk 7809 ([0,0,6995747,44007603,74715800,101441290,127418622,151946256,174415660,196224994])
+def s10 := mk 11774 ([0,0,0,7007402,44019029,74727031,101451898,127427449,151954182,174419625,196224994])
+def s11 := mk 14245 (List.replicate 4 0 ++ [7021299,44032731,74740110,101463196,127437846,151960618,174422096,196224994])
+def s12 := mk 20332 (List.replicate 5 0 ++ [7041088,44051897,74757495,101479680,127450369,151969176,174428183,196224994])
+def s13 := mk 32877 (List.replicate 6 0 ++ [7072799,44081827,74786524,101504748,127471472,151987808,174440728,196224994])
+def s14 := mk 50489 (List.replicate 7 0 ++ [7120341,44128468,74829204,101543463,127507716,152017965,174458340,196224994])
+def s15 := mk 57691 (List.replicate 8 0 ++ [7174184,44178350,74875121,101586909,127545075,152042779,174465542,196224994])
+def s16 := mk 83963 (List.replicate 9 0 ++ [7250338,44250539,74944839,101650540,127596161,152076253,174491814,196224994])
+def s17 := mk 105882 (List.replicate 10 0 ++ [7344446,44342176,75030389,101723545,127651554,152124444,174513733,196224994])
+def s18 := mk 118326 (List.replicate 11 0 ++ [7448527,44440170,75115838,101791382,127712189,152158807,174526177,196224994])
+def s19 := mk 162292 (List.replicate 12 0 ++ [7590487,44569585,75227641,101895983,127790518,152215217,174570143,196224994])
+def s20 := mk 197743 (List.replicate 13 0 ++ [7755353,44716839,75367693,102009763,127882379,152294634,174605594,196224994])
+def s21 := mk 261426 (List.replicate 14 0 ++ [7966290,44920574,75545156,102165307,128025479,152393768,174669277,196224994])
+def s22 := mk 368872 (List.replicate 15 0 ++ [8277471,45205483,75808146,102415853,128232059,152564897,174776723,196224994])
+def s23 := mk 433585 (List.replicate 16 0 ++ [8627093,45533186,76123405,102687146,128467901,152737056,174841436,196224994])
+def s24 := mk 468962 (List.replicate 17 0 ++ [8990173,45883822,76430075,102958365,128675437,152837146,174876813,196224994])
+def s25 := mk 546165 (List.replicate 18 0 ++ [9418012,46267695,76778497,103243104,128852730,152949726,174954016,196224994])
+def s26 := mk 588159 (List.replicate 19 0 ++ [9843879,46658111,77105230,103462391,129007304,153068923,174996010,196224994])
+def s27 := mk 679364 (List.replicate 20 0 ++ [10325500,47076049,77415722,103708170,129217706,153202122,175087215,196224994])
+def s28 := mk 1083936 (List.replicate 21 0 ++ [11148010,47791113,78066073,104323144,129755477,153697899,175491787,196224994])
+def s29 := mk 1227083 (List.replicate 22 0 ++ [12006221,48584611,78824194,105004062,130394401,154245618,175634934,196224994])
+def s30 := mk 1467814 (List.replicate 23 0 ++ [13040450,49583463,79745843,105883717,131182851,154629496,175875665,196224994])
+def s31 := mk 1555421 (List.replicate 24 0 ++ [14126909,50592719,80713105,106759774,131654336,154957834,175963272,196224994])
+def s32 := mk 2053685 (List.replicate 25 0 ++ [15634429,52058245,82087426,107729523,132480938,155543705,176461536,196224994])
+def s33 := mk 2166190 (List.replicate 26 0 ++ [17212460,53545071,83169680,108668630,133179314,156154474,176574041,196224994])
+def s34 := mk 2531555 (List.replicate 27 0 ++ [19064651,54992690,84474152,109732371,134155448,156632344,176939406,196224994])
+def s35 := mk 2941299 (List.replicate 28 0 ++ [20922014,56706906,85947637,111118249,135043062,157407453,177349150,196224994])
+def s36 := mk 3240818 (List.replicate 29 0 ++ [22935749,58479910,87633034,112305382,136117690,158116716,177648669,196224994])
+def s37 := mk 3732271 (List.replicate 30 0 ++ [25200206,60656760,89311620,113871463,137318406,158907688,178140122,196224994])
+def s38 := mk 4277607 (List.replicate 31 0 ++ [27922392,62880682,91423037,115617515,138654714,159944477,178685458,196224994])
+def s39 := mk 4472013 (List.replicate 32 0 ++ [30340720,65186505,93363495,117148229,139885909,160684219,178879864,196224994])
+def s40 := mk 5545264 (List.replicate 33 0 ++ [33719794,68200214,95967460,119452675,141698902,161951876,179953115,196224994])
+def s41 := mk 5781200 (List.replicate 33 0 ++ [522028,36969439,71040115,98507842,121501604,143202495,163261063,180189051,196224994])
+def s42 := mk 6275577 (List.replicate 34 0 ++ [4266050,40303717,74074874,101051148,123499574,145006059,163991376,180683428,196224994])
+def s43 := mk 6534330 (List.replicate 35 0 ++ [7859081,43597229,76876933,103307871,125561891,145995125,164744506,180942181,196224994])
+def s44 := mk 8258831 (List.replicate 36 0 ++ [12877094,48123789,80858157,107094689,128275458,148472756,166727760,182666682,196224994])
+def s45 := mk 10304056 (List.replicate 37 0 ++ [19448879,54150238,86690200,111853481,132798314,152501235,170497486,184711907,196224994])
+def s46 := mk 11063491 (List.replicate 38 0 ++ [26234763,60741716,92208427,117135772,137586228,157030396,173302146,185471342,196224994])
+def s47 := mk 11458577 (List.replicate 39 0 ++ [33221327,66655029,97885804,122318772,142510475,160230142,174456667,185866428,196224994])
+def s48 := mk 12280398 (List.replicate 39 0 ++ [5510371,39956461,73154227,103890625,128064840,146532042,162206484,175673574,186688249,196224994])
+def s49 := mk 13595036 (List.replicate 40 0 ++ [13560143,47770297,80473686,110951331,133401045,149823022,164738029,177810033,188002887,196224994])
+def s50 := mk 14055844 (List.replicate 41 0 ++ [21834787,55550564,87995200,116748344,137152833,152815375,167335296,179585479,188463695,196224994])
+def s51 := mk 16538025 (List.replicate 42 0 ++ [32097235,65554259,96274394,122982313,142627367,157894823,171592923,182528468,190945876,196224994])
+def s52 := mk 18176960 (List.replicate 42 0 ++ [8199032,43739865,75472388,104147298,130095782,149345750,163791385,176174847,186649584,192584811,196224994])
+def s53 := mk 19934794 (List.replicate 43 0 ++ [21599496,55415828,85103126,113018601,138571999,157000146,170131143,182053797,190046353,194342645,196224994])
+def s54 := mk 21817143 (List.replicate 44 0 ++ [35157808,66928915,95856778,123377167,148108744,165222253,177892442,187332915,193686536,196224994,0])
+def s55 := mk 22473252 (List.replicate 44 0 ++ [7616007,47327004,78338676,106871453,133570021,156986960,173639661,183827669,191629207,196224994,0,0])
+def s56 := mk 24530581 (List.replicate 45 0 ++ [21842532,60794094,91410680,119121636,144505566,167461697,181632217,190181290,196224994,0,0,0])
+def s57 := mk 25978498 (List.replicate 46 0 ++ [36757539,75314015,105108780,131505098,156428220,176902170,189433755,196224994] ++ List.replicate 4 0)
+def s58 := mk 26726033 (List.replicate 46 0 ++ [9742248,52024995,89759650,118239777,144175287,166616228,185451243,196224994] ++ List.replicate 5 0)
+def s59 := mk 30708545 (List.replicate 47 0 ++ [28992216,70453142,106873159,134892478,158345807,179147813,196224994] ++ List.replicate 6 0)
+def s60 := mk 37011975 (List.replicate 47 0 ++ [5594494,53723793,93870081,129829290,155366428,177180822,196224994] ++ List.replicate 7 0)
+def s61 := mk 38978966 (List.replicate 48 0 ++ [32293062,79107723,118793203,152270231,176168434,196224994] ++ List.replicate 8 0)
+def s62 := mk 39991354 (List.replicate 48 0 ++ [10469901,58689380,105043233,142246532,174084625,196224994] ++ List.replicate 9 0)
+def s63 := mk 42075163 (List.replicate 49 0 ++ [38950028,86708699,130580371,166144735,196224994] ++ List.replicate 10 0)
+def s64 := mk 50015053 (List.replicate 49 0 ++ [24267569,74909237,120185727,162418464,196224994] ++ List.replicate 11 0)
+def s65 := mk 53741324 (List.replicate 49 0 ++ [8799259,63953049,112112536,155750091,196224994] ++ List.replicate 12 0)
+def s66 := mk 60409697 (List.replicate 50 0 ++ [55153112,107824721,154345273,196224994] ++ List.replicate 13 0)
+def s67 := mk 61814515 (List.replicate 50 0 ++ [41379599,100429602,151462276,196224994] ++ List.replicate 14 0)
+def s68 := mk 64697512 (List.replicate 50 0 ++ [25423450,89539086,146950154,196224994] ++ List.replicate 15 0)
+def s69 := mk 69209634 (List.replicate 50 0 ++ [8663347,78095059,140571760,196224994] ++ List.replicate 16 0)
+def s70 := mk 75588028 (List.replicate 51 0 ++ [67713350,135506127,196224994] ++ List.replicate 17 0)
+def s71 := mk 80653661 (List.replicate 51 0 ++ [58710083,130190051,196224994] ++ List.replicate 18 0)
+def s72 := mk 85969737 (List.replicate 51 0 ++ [49271299,126502860,196224994] ++ List.replicate 19 0)
+def s73 := mk 89656928 (List.replicate 51 0 ++ [35425740,120751267,196224994] ++ List.replicate 20 0)
+def s74 := mk 95408521 (List.replicate 51 0 ++ [23096921,112657301,196224994] ++ List.replicate 21 0)
+def s75 := mk 103502487 (List.replicate 51 0 ++ [10003854,108422448,196224994] ++ List.replicate 22 0)
+def s76 := mk 107737340 (List.replicate 52 0 ++ [99564234,196224994] ++ List.replicate 22 0)
+def s77 := mk 116595554 (List.replicate 52 0 ++ [87736185,196224994] ++ List.replicate 22 0)
+def s78 := mk 128423603 (List.replicate 52 0 ++ [85266571,196224994] ++ List.replicate 22 0)
+def s79 := mk 130893217 (List.replicate 52 0 ++ [72380000,196224994] ++ List.replicate 22 0)
+def s80 := mk 143779788 (List.replicate 52 0 ++ [69692600,196224994] ++ List.replicate 22 0)
+def s81 := mk 146467188 (List.replicate 52 0 ++ [61404022,196224994] ++ List.replicate 22 0)
+def s82 := mk 154755766 (List.replicate 52 0 ++ [55686163,196224994] ++ List.replicate 22 0)
+def s83 := mk 160473625 (List.replicate 52 0 ++ [46814108,196224994] ++ List.replicate 22 0)
+def s84 := mk 169345680 (List.replicate 52 0 ++ [34418518,196224994] ++ List.replicate 22 0)
+def s85 := mk 181741270 (List.replicate 52 0 ++ [27971557,196224994] ++ List.replicate 22 0)
+def s86 := mk 188188231 (List.replicate 52 0 ++ [24684504,196224994] ++ List.replicate 22 0)
+def s87 := mk 191475284 (List.replicate 52 0 ++ [17981405,196224994] ++ List.replicate 22 0)
+def s88 := mk 198178383 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s89 := mk 219346552 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s90 := mk 234371394 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s91 := mk 242166869 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s92 := mk 258339575 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s93 := mk 266723142 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s94 := mk 279679019 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s95 := mk 307000902 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s96 := mk 311742141 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s97 := mk 356925699 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s98 := mk 373025107 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s99 := mk 401060175 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s100 := mk 418622279 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s101 := mk 436754938 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s102 := mk 442928057 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s103 := mk 461840496 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s104 := mk 494699149 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s105 := mk 515237580 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s106 := mk 536408990 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s107 := mk 543609010 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s108 := mk 565644440 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s109 := mk 588343089 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s110 := mk 603850478 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s111 := mk 611718133 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s112 := mk 660550758 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s113 := mk 703429984 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s114 := mk 712250315 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s115 := mk 730139562 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s116 := mk 757602647 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s117 := mk 785833279 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s118 := mk 795416501 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s119 := mk 854769496 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s120 := mk 875272801 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s121 := mk 906716613 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s122 := mk 949950439 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s123 := mk 1006145595 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s124 := mk 1052867449 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s125 := mk 1113536148 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s126 := mk 1163928766 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s127 := mk 1202831123 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s128 := mk 1242700611 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s129 := mk 1269825410 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s130 := mk 1325404700 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s131 := mk 1368271485 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def s132 := mk 1397421386 (List.replicate 53 0 ++ [196224994] ++ List.replicate 22 0)
+def steps : List Shape := [s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30,s31,s32,s33,s34,s35,s36,s37,s38,s39,s40,s41,s42,s43,s44,s45,s46,s47,s48,s49,s50,s51,s52,s53,s54,s55,s56,s57,s58,s59,s60,s61,s62,s63,s64,s65,s66,s67,s68,s69,s70,s71,s72,s73,s74,s75,s76,s77,s78,s79,s80,s81,s82,s83,s84,s85,s86,s87,s88,s89,s90,s91,s92,s93,s94,s95,s96,s97,s98,s99,s100,s101,s102,s103,s104,s105,s106,s107,s108,s109,s110,s111,s112,s113,s114,s115,s116,s117,s118,s119,s120,s121,s122,s123,s124,s125,s126,s127,s128,s129,s130,s131,s132]
+def ds1 : List ℕ := [10, 61, 119, 348, 543, 1166]
+def xs1 : List Shape := [s1,s2,s3,s4,s5,s6]
+set_option maxRecDepth 14000 in
+private def c1 : compatible 75 base 1 ds1 xs1=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v1 : validChain [(196224994,0)] xs1=true := by decide +kernel
+def ds2 : List ℕ := [2947, 3848, 7809, 11774, 14245, 20332]
+def xs2 : List Shape := [s7,s8,s9,s10,s11,s12]
+set_option maxRecDepth 14000 in
+private def c2 : compatible 75 base 7 ds2 xs2=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v2 : validChain s6 xs2=true := by decide +kernel
+def ds3 : List ℕ := [32877, 50489, 57691, 83963, 105882, 118326]
+def xs3 : List Shape := [s13,s14,s15,s16,s17,s18]
+set_option maxRecDepth 14000 in
+private def c3 : compatible 75 base 13 ds3 xs3=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v3 : validChain s12 xs3=true := by decide +kernel
+def ds4 : List ℕ := [162292, 197743, 261426, 368872, 433585, 468962]
+def xs4 : List Shape := [s19,s20,s21,s22,s23,s24]
+set_option maxRecDepth 14000 in
+private def c4 : compatible 75 base 19 ds4 xs4=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v4 : validChain s18 xs4=true := by decide +kernel
+def ds5 : List ℕ := [546165, 588159, 679364, 1083936, 1227083, 1467814]
+def xs5 : List Shape := [s25,s26,s27,s28,s29,s30]
+set_option maxRecDepth 14000 in
+private def c5 : compatible 75 base 25 ds5 xs5=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v5 : validChain s24 xs5=true := by decide +kernel
+def ds6 : List ℕ := [1555421, 2053685, 2166190, 2531555, 2941299, 3240818]
+def xs6 : List Shape := [s31,s32,s33,s34,s35,s36]
+set_option maxRecDepth 14000 in
+private def c6 : compatible 75 base 31 ds6 xs6=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v6 : validChain s30 xs6=true := by decide +kernel
+def ds7 : List ℕ := [3732271, 4277607, 4472013, 5545264, 5781200, 6275577]
+def xs7 : List Shape := [s37,s38,s39,s40,s41,s42]
+set_option maxRecDepth 14000 in
+private def c7 : compatible 75 base 37 ds7 xs7=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v7 : validChain s36 xs7=true := by decide +kernel
+def ds8 : List ℕ := [6534330, 8258831, 10304056, 11063491, 11458577, 12280398]
+def xs8 : List Shape := [s43,s44,s45,s46,s47,s48]
+set_option maxRecDepth 14000 in
+private def c8 : compatible 75 base 43 ds8 xs8=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v8 : validChain s42 xs8=true := by decide +kernel
+def ds9 : List ℕ := [13595036, 14055844, 16538025, 18176960, 19934794, 21817143]
+def xs9 : List Shape := [s49,s50,s51,s52,s53,s54]
+set_option maxRecDepth 14000 in
+private def c9 : compatible 75 base 49 ds9 xs9=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v9 : validChain s48 xs9=true := by decide +kernel
+def ds10 : List ℕ := [22473252, 24530581, 25978498, 26726033, 30708545, 37011975]
+def xs10 : List Shape := [s55,s56,s57,s58,s59,s60]
+set_option maxRecDepth 14000 in
+private def c10 : compatible 75 base 55 ds10 xs10=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v10 : validChain s54 xs10=true := by decide +kernel
+def ds11 : List ℕ := [38978966, 39991354, 42075163, 50015053, 53741324, 60409697]
+def xs11 : List Shape := [s61,s62,s63,s64,s65,s66]
+set_option maxRecDepth 14000 in
+private def c11 : compatible 75 base 61 ds11 xs11=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v11 : validChain s60 xs11=true := by decide +kernel
+def ds12 : List ℕ := [61814515, 64697512, 69209634, 75588028, 80653661, 85969737]
+def xs12 : List Shape := [s67,s68,s69,s70,s71,s72]
+set_option maxRecDepth 14000 in
+private def c12 : compatible 75 base 67 ds12 xs12=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v12 : validChain s66 xs12=true := by decide +kernel
+def ds13 : List ℕ := [89656928, 95408521, 103502487, 107737340, 116595554, 128423603]
+def xs13 : List Shape := [s73,s74,s75,s76,s77,s78]
+set_option maxRecDepth 14000 in
+private def c13 : compatible 75 base 73 ds13 xs13=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v13 : validChain s72 xs13=true := by decide +kernel
+def ds14 : List ℕ := [130893217, 143779788, 146467188, 154755766, 160473625, 169345680]
+def xs14 : List Shape := [s79,s80,s81,s82,s83,s84]
+set_option maxRecDepth 14000 in
+private def c14 : compatible 75 base 76 ds14 xs14=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v14 : validChain s78 xs14=true := by decide +kernel
+def ds15 : List ℕ := [181741270, 188188231, 191475284, 198178383, 219346552, 234371394]
+def xs15 : List Shape := [s85,s86,s87,s88,s89,s90]
+set_option maxRecDepth 14000 in
+private def c15 : compatible 75 base 76 ds15 xs15=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v15 : validChain s84 xs15=true := by decide +kernel
+def ds16 : List ℕ := [242166869, 258339575, 266723142, 279679019, 307000902, 311742141]
+def xs16 : List Shape := [s91,s92,s93,s94,s95,s96]
+set_option maxRecDepth 14000 in
+private def c16 : compatible 75 base 76 ds16 xs16=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v16 : validChain s90 xs16=true := by decide +kernel
+def ds17 : List ℕ := [356925699, 373025107, 401060175, 418622279, 436754938, 442928057]
+def xs17 : List Shape := [s97,s98,s99,s100,s101,s102]
+set_option maxRecDepth 14000 in
+private def c17 : compatible 75 base 76 ds17 xs17=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v17 : validChain s96 xs17=true := by decide +kernel
+def ds18 : List ℕ := [461840496, 494699149, 515237580, 536408990, 543609010, 565644440]
+def xs18 : List Shape := [s103,s104,s105,s106,s107,s108]
+set_option maxRecDepth 14000 in
+private def c18 : compatible 75 base 76 ds18 xs18=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v18 : validChain s102 xs18=true := by decide +kernel
+def ds19 : List ℕ := [588343089, 603850478, 611718133, 660550758, 703429984, 712250315]
+def xs19 : List Shape := [s109,s110,s111,s112,s113,s114]
+set_option maxRecDepth 14000 in
+private def c19 : compatible 75 base 76 ds19 xs19=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v19 : validChain s108 xs19=true := by decide +kernel
+def ds20 : List ℕ := [730139562, 757602647, 785833279, 795416501, 854769496, 875272801]
+def xs20 : List Shape := [s115,s116,s117,s118,s119,s120]
+set_option maxRecDepth 14000 in
+private def c20 : compatible 75 base 76 ds20 xs20=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v20 : validChain s114 xs20=true := by decide +kernel
+def ds21 : List ℕ := [906716613, 949950439, 1006145595, 1052867449, 1113536148, 1163928766]
+def xs21 : List Shape := [s121,s122,s123,s124,s125,s126]
+set_option maxRecDepth 14000 in
+private def c21 : compatible 75 base 76 ds21 xs21=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v21 : validChain s120 xs21=true := by decide +kernel
+def ds22 : List ℕ := [1202831123, 1242700611, 1269825410, 1325404700, 1368271485, 1397421386]
+def xs22 : List Shape := [s127,s128,s129,s130,s131,s132]
+set_option maxRecDepth 14000 in
+private def c22 : compatible 75 base 76 ds22 xs22=true := by decide +kernel
+set_option maxRecDepth 14000 in
+private def v22 : validChain s126 xs22=true := by decide +kernel
+private def dd23 : List ℕ := []
+private def xx23 : List Shape := []
+private theorem both23 : compatible 75 base 76 dd23 xx23=true ∧ validChain s132 xx23=true := ⟨rfl,rfl⟩
+private def dd22 := ds22++dd23
+private def xx22 := xs22++xx23
+private theorem both22 : compatible 75 base 76 dd22 xx22=true ∧ validChain s126 xx22=true :=
+  linkRules 75 base ds22 dd23 xs22 xx23 s126 c22 v22 both23
+private def dd21 := ds21++dd22
+private def xx21 := xs21++xx22
+private theorem both21 : compatible 75 base 76 dd21 xx21=true ∧ validChain s120 xx21=true :=
+  linkRules 75 base ds21 dd22 xs21 xx22 s120 c21 v21 both22
+private def dd20 := ds20++dd21
+private def xx20 := xs20++xx21
+private theorem both20 : compatible 75 base 76 dd20 xx20=true ∧ validChain s114 xx20=true :=
+  linkRules 75 base ds20 dd21 xs20 xx21 s114 c20 v20 both21
+private def dd19 := ds19++dd20
+private def xx19 := xs19++xx20
+private theorem both19 : compatible 75 base 76 dd19 xx19=true ∧ validChain s108 xx19=true :=
+  linkRules 75 base ds19 dd20 xs19 xx20 s108 c19 v19 both20
+private def dd18 := ds18++dd19
+private def xx18 := xs18++xx19
+private theorem both18 : compatible 75 base 76 dd18 xx18=true ∧ validChain s102 xx18=true :=
+  linkRules 75 base ds18 dd19 xs18 xx19 s102 c18 v18 both19
+private def dd17 := ds17++dd18
+private def xx17 := xs17++xx18
+private theorem both17 : compatible 75 base 76 dd17 xx17=true ∧ validChain s96 xx17=true :=
+  linkRules 75 base ds17 dd18 xs17 xx18 s96 c17 v17 both18
+private def dd16 := ds16++dd17
+private def xx16 := xs16++xx17
+private theorem both16 : compatible 75 base 76 dd16 xx16=true ∧ validChain s90 xx16=true :=
+  linkRules 75 base ds16 dd17 xs16 xx17 s90 c16 v16 both17
+private def dd15 := ds15++dd16
+private def xx15 := xs15++xx16
+private theorem both15 : compatible 75 base 76 dd15 xx15=true ∧ validChain s84 xx15=true :=
+  linkRules 75 base ds15 dd16 xs15 xx16 s84 c15 v15 both16
+private def dd14 := ds14++dd15
+private def xx14 := xs14++xx15
+private theorem both14 : compatible 75 base 76 dd14 xx14=true ∧ validChain s78 xx14=true :=
+  linkRules 75 base ds14 dd15 xs14 xx15 s78 c14 v14 both15
+private def dd13 := ds13++dd14
+private def xx13 := xs13++xx14
+private theorem both13 : compatible 75 base 73 dd13 xx13=true ∧ validChain s72 xx13=true :=
+  linkRules 75 base ds13 dd14 xs13 xx14 s72 c13 v13 both14
+private def dd12 := ds12++dd13
+private def xx12 := xs12++xx13
+private theorem both12 : compatible 75 base 67 dd12 xx12=true ∧ validChain s66 xx12=true :=
+  linkRules 75 base ds12 dd13 xs12 xx13 s66 c12 v12 both13
+private def dd11 := ds11++dd12
+private def xx11 := xs11++xx12
+private theorem both11 : compatible 75 base 61 dd11 xx11=true ∧ validChain s60 xx11=true :=
+  linkRules 75 base ds11 dd12 xs11 xx12 s60 c11 v11 both12
+private def dd10 := ds10++dd11
+private def xx10 := xs10++xx11
+private theorem both10 : compatible 75 base 55 dd10 xx10=true ∧ validChain s54 xx10=true :=
+  linkRules 75 base ds10 dd11 xs10 xx11 s54 c10 v10 both11
+private def dd9 := ds9++dd10
+private def xx9 := xs9++xx10
+private theorem both9 : compatible 75 base 49 dd9 xx9=true ∧ validChain s48 xx9=true :=
+  linkRules 75 base ds9 dd10 xs9 xx10 s48 c9 v9 both10
+private def dd8 := ds8++dd9
+private def xx8 := xs8++xx9
+private theorem both8 : compatible 75 base 43 dd8 xx8=true ∧ validChain s42 xx8=true :=
+  linkRules 75 base ds8 dd9 xs8 xx9 s42 c8 v8 both9
+private def dd7 := ds7++dd8
+private def xx7 := xs7++xx8
+private theorem both7 : compatible 75 base 37 dd7 xx7=true ∧ validChain s36 xx7=true :=
+  linkRules 75 base ds7 dd8 xs7 xx8 s36 c7 v7 both8
+private def dd6 := ds6++dd7
+private def xx6 := xs6++xx7
+private theorem both6 : compatible 75 base 31 dd6 xx6=true ∧ validChain s30 xx6=true :=
+  linkRules 75 base ds6 dd7 xs6 xx7 s30 c6 v6 both7
+private def dd5 := ds5++dd6
+private def xx5 := xs5++xx6
+private theorem both5 : compatible 75 base 25 dd5 xx5=true ∧ validChain s24 xx5=true :=
+  linkRules 75 base ds5 dd6 xs5 xx6 s24 c5 v5 both6
+private def dd4 := ds4++dd5
+private def xx4 := xs4++xx5
+private theorem both4 : compatible 75 base 19 dd4 xx4=true ∧ validChain s18 xx4=true :=
+  linkRules 75 base ds4 dd5 xs4 xx5 s18 c4 v4 both5
+private def dd3 := ds3++dd4
+private def xx3 := xs3++xx4
+private theorem both3 : compatible 75 base 13 dd3 xx3=true ∧ validChain s12 xx3=true :=
+  linkRules 75 base ds3 dd4 xs3 xx4 s12 c3 v3 both4
+private def dd2 := ds2++dd3
+private def xx2 := xs2++xx3
+private theorem both2 : compatible 75 base 7 dd2 xx2=true ∧ validChain s6 xx2=true :=
+  linkRules 75 base ds2 dd3 xs2 xx3 s6 c2 v2 both3
+private def dd1 := ds1++dd2
+private def xx1 := xs1++xx2
+private theorem both1 : compatible 75 base 1 dd1 xx1=true ∧ validChain [(196224994,0)] xx1=true :=
+  linkRules 75 base ds1 dd2 xs1 xx2 [(196224994,0)] c1 v1 both2
+theorem aligned : compatible 75 base 1 inputs steps=true := both1.1
+theorem safe : validChain [(196224994,0)] steps=true := both1.2
+end Pure53
