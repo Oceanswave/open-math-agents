@@ -1,0 +1,70 @@
+import SmallComplement
+namespace PowerfulEuclid.PrimeFactorBound.SmallComplement
+open PowerfulEuclid.Three
+def pairData5849x2780 : List ℕ := [23,
+19,
+3,
+5,
+9176995945903,
+3,
+31,
+11,
+3,
+53,
+13,
+3,
+7,
+5,
+3,
+59,
+3715870978963,
+3,
+5,
+7,
+3,
+2999056240487,
+29,
+3,
+10488186098745,
+2565394187090,
+3,
+17,
+5,
+3,
+7192701844140,
+43,
+3,
+5,
+47,
+3,
+13,
+31,
+3,
+19,
+7,
+3,
+107,
+5,
+3,
+97,
+23,
+3,
+5,
+13,
+3,
+11,
+139,
+3,
+7,
+37,
+3,
+2134679808900]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 30000000 in
+theorem audited5849x2780 : pairBand ⟨5849,149741292136⟩ 2780 pairData5849x2780=true := by decide +kernel
+set_option maxRecDepth 20000 in
+theorem exclusion5849x2780 {q : ℕ} (prime : q.Prime) (mod : q%8=1) (lo : 22241≤q) (hi : q<22705) : ExcludesPrime (5849*q) := by
+  apply in_pair_band audited5849x2780 (by change Nat.Prime 5849; norm_num) prime mod (by omega)
+  change q/8<2780+58
+  omega
+end PowerfulEuclid.PrimeFactorBound.SmallComplement

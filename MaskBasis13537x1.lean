@@ -1,0 +1,53 @@
+import SlicedSquareMasks
+namespace PowerfulEuclid.Cube.Primitive.Masks
+open PowerfulEuclid.Three PowerfulCRT
+private def basis : Frame:=⟨20948649,584782,115373,109018,-1⟩
+private def mods : List ℕ:=[16,3,5,7,11,13,17,19,23,29,31]
+private def data : Tables:=[(16,#[0xffff,0x5555,0xffff,0x5555,0xffff,0x5555,0xffff,0x5555,0xffff,0x5555,0xffff,0x5555,0xffff,0x5555,0xffff,0x5555]),
+(3,#[0x1,0x5,0x3]),
+(5,#[0x1f,0x15,0x19,0x7,0xb]),
+(7,#[0x7f,0x32,0xe,0x2a,0x54,0x70,0x4c]),
+(11,#[0x1,0x60f,0x2d5,0x369,0x19b,0x473,0x4e3,0x599,0x16d,0x2b5,0x707]),
+(13,#[0x1,0x1dbd,0xfdb,0x1fd5,0x13ef,0x1f8f,0x1bbb,0x1777,0x1c7f,0x1df3,0xaff,0x16fd,0xf6f]),
+(17,#[0x1ffff,0xe4ef,0x7e5d,0xab7b,0x1bfb,0x1e5a7,0x13767,0xe1df,0x155e7,0x19eab,0x1ee1d,0x19bb3,0x1969f,0x17f61,0x17b55,0xe9f9,0x1dc9d]),
+(19,#[0x7ffff,0x5869c,0x66952,0x11fc4,0x3938c,0x5d492,0x5703a,0x27e44,0x5e870,0x64d64,0x26b26,0xe17a,0x227e4,0x5c0ea,0x492ba,0x31c9c,0x23f88,0x4a966,0x3961a]),
+(23,#[0x7fffff,0x67885c,0x683bd0,0x561764,0x6dd10a,0x35aec0,0x373c12,0x396b30,0x29a2e6,0x14e1f2,0x5e7288,0x70d45a,0x5a2b0e,0x114e7a,0x4f8728,0x674594,0xcd69c,0x483cec,0x375ac,0x508bb6,0x26e86a,0xbdc16,0x3a11e6]),
+(29,#[0x1,0xc8e8304,0x28702b2,0x1bd10840,0x2645ac,0x180b4d08,0xa6a9808,0x807c528,0x101164f0,0x48e4914,0x1a510268,0x37030c2,0x360a262,0x42e820e,0x121104ea,0x15c82212,0x1c105d08,0x119141b0,0x10c303b0,0x5902296,0xa249c48,0x3c9a202,0x528f804,0x4065594,0x42cb406,0xd689900,0x8422f6,0x13503850,0x8305c4c]),
+(31,#[0x1,0x5c7a7c24,0x37f02e98,0x74598976,0xe7eeb40,0x278b1dcc,0x6a613796,0x6dc1c738,0x54ed3aa8,0x3747d05c,0x97bd0da,0x73de418a,0x2d9d6916,0x5e8c54da,0x78b7a542,0x473726e4,0x2764ece2,0x42a5ed1e,0x5b2a317a,0x6896b9b4,0x51827bce,0x5b0bde90,0x3a0be2ec,0x155cb72a,0x1ce383b6,0x69ec8656,0x33b8d1e4,0x2d77e70,0x6e919a2e,0x19740fec,0x243e5e3a])]
+set_option maxRecDepth 30000 in
+private theorem tables : make mods 13537 basis=data := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 30000000 in
+private theorem z0 : zone data 13537 basis 1 64=false := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 30000000 in
+private theorem z1 : zone data 13537 basis 65 128=false := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 30000000 in
+private theorem z2 : zone data 13537 basis 129 192=false := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 30000000 in
+private theorem z3 : zone data 13537 basis 193 256=false := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 30000000 in
+private theorem z4 : zone data 13537 basis 257 320=false := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 30000000 in
+private theorem z5 : zone data 13537 basis 321 374=false := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 2000000 in
+theorem clear13537x1 : slope [16,3,5,7,11,13,17,19,23,29,31] 13537 1575011 287686322446=false := by
+  apply clear_frame (f:=basis) (by decide +kernel) tables (l:=1) (u:=374) (by decide) (by decide)
+  intro n lo hi
+  by_cases h0 : n≤64
+  · exact zone_clear z0 (by omega) h0
+  by_cases h1 : n≤128
+  · exact zone_clear z1 (by omega) h1
+  by_cases h2 : n≤192
+  · exact zone_clear z2 (by omega) h2
+  by_cases h3 : n≤256
+  · exact zone_clear z3 (by omega) h3
+  by_cases h4 : n≤320
+  · exact zone_clear z4 (by omega) h4
+  exact zone_clear z5 (by omega) hi
+end PowerfulEuclid.Cube.Primitive.Masks

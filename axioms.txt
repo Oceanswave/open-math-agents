@@ -1,1 +1,1 @@
-'PowerfulEuclid.classified_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.conic_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
