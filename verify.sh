@@ -8,6 +8,7 @@ python3 verify_separation.py
 python3 verify_rational_jumps.py
 python3 verify_bounded_tree.py
 python3 verify_tail_chart.py
+python3 verify_nondyadic_shadows.py
 cd "$checkout"
 lake env bash -eu -c '
   cd "$1"
@@ -22,4 +23,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 RationalJumpAudit.lean
   lean -j1 -s 65536 BoundedTreeCertificate.lean
   lean -j1 -s 65536 TailChartAudit.lean
+  lean -j1 -s 65536 RationalShadowAudit.lean
 ' bash "$workspace"

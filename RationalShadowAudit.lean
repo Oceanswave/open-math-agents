@@ -1,0 +1,10 @@
+import NondyadicRationalForm
+import FiniteDiagonalPruning
+import RationalAncestorEvidence
+#print axioms MinkowskiSeparation.Shadow.all_nondyadic_rationals
+#print axioms MinkowskiSeparation.Shadow.all_fixed_points
+#print axioms MinkowskiSeparation.Shadow.rational_ancestors
+#print axioms MinkowskiSeparation.Shadow.finite_period_cutoff
+#print axioms MinkowskiSeparation.Shadow.short_period_cutoff
+#print axioms MinkowskiSeparation.CenterGrowth.quadratic_pruning
+
