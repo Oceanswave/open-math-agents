@@ -1,0 +1,9 @@
+import FiveMillionSignedArea
+#print axioms MinkowskiSeparation.Bisection.lower_forced_digits_five
+#print axioms MinkowskiSeparation.Bisection.endpoints_split_next_five
+#print axioms MinkowskiSeparation.Bisection.scan_five_million
+#print axioms MinkowskiSeparation.Bisection.area5715804
+#print axioms MinkowskiSeparation.Bisection.five_of_later_area_five
+#print axioms MinkowskiSeparation.Jump.global2857895
+#print axioms MinkowskiSeparation.Jump.local2857895
+

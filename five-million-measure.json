@@ -1,0 +1,15 @@
+{
+  "farey_depth": 5000000,
+  "forced_digits": 5715784,
+  "prefix_sha256": "bc488d77d722311313f2fc471b1aab6673d4d02f789b9cff178aee94f4de0159",
+  "reference_sha256": "cf6f308df65bc3e63c4d4f5e43a3d1dd30936b7c745ed294a536922c7b2b0a46",
+  "denominator_exponent": 2857895,
+  "steps": [
+    3300000,
+    3630000,
+    3993000,
+    4392300,
+    4831530,
+    5000000
+  ]
+}

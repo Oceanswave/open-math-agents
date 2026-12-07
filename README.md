@@ -1,5 +1,11 @@
 # Rational separation for Minkowski’s question-mark function
 
+## 5,715,784 common binary digits
+
+Every fixed point in (0,½) shares the first **5,715,784 binary digits**. At Farey depth 5,000,000 the two exact rational endpoints agree to this precision and separate at the next binary digit. The SHA-256 of the 5,715,784 binary characters without a newline is `bc488d77d722311313f2fc471b1aab6673d4d02f789b9cff178aee94f4de0159`. [Lean theorem](FiveMillionFarey.lean) · [First five million bits](signed-digits-5000000.txt) · [Exact independent reconstruction](verify_extended_farey.py)
+
+The signed split search excludes every discarded side at parent depths 16 through 5,715,783. Only the first side survives the initial interval test, and it fails one subdivision later. For every reduced rational p/q in (0,1) with 19 < q ≤ 2²⁸⁵⁷⁸⁹⁵ the displacement |?(p/q)−p/q| exceeds 1/(2q²). The signed denominator-product inequality b·d > 6·2ᴺ now holds at every absolute depth from 16 through 5,715,804. The infinite tail remains open. [Signed search](FiveMillionSignedScan.lean) · [Rational bound](RationalGapExponent2857895.lean) · [Product bound](FiveMillionSignedArea.lean)
+
 ## An exact comparison for each discarded interval
 
 At a signed split let r be the mediant, q its denominator, e the outer endpoint denominator, and M the dyadic denominator of ?(r). Write E = |?(r)−r|. The critical value C is the maximum over 0 ≤ t ≤ 1 of t/[q(q(1−t)+et)]−?(t)/M. If E > C the interval contains no fixed point. If E = C it contains a fixed point. If E < C the function has at least nine distinct fixed points on [0,1]. These comparisons hold at every depth. The values along the entire infinite signed path have yet to be classified. [Exact fixed-point criterion](ExcursionMaximum.lean) · [Nine-point implication](ExcursionNine.lean)
@@ -107,6 +113,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,025 Lean modules in dependency order. The [113 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `896f1406155570bacd6ae37d1df02f8832e95d48bdd85e2c7b9ccc9b2fd49460`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,296 Lean modules in dependency order. The [120 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `51da0e9df75fff5aa9bd08a8af894d6a98b2e6d4f64b73ef47ac2851e8afc3ae`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

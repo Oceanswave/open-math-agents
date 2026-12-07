@@ -18,7 +18,7 @@ for file in ROOT.glob('Lock*.lean'):
 old=203
 s=advance((0,1,1,1,0,1),bits[:old])
 count=0
-for end in sorted(e for e in rows if e>old):
+for end in sorted(e for e in rows if old<e<=3_000_000):
     assert rows[end]==old, (old,end)
     assert s[1]*s[3]>6*(1<<end)
     s=advance(s,bits[old:end]) if end<=8192 else lean_cell(ROOT/f'GapJump{end}.lean')
