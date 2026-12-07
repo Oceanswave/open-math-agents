@@ -1,0 +1,9 @@
+import SemiBand150001x17x1167w32
+import SemiBand150001x17x1199w32
+namespace PowerfulEuclid.Cube.Primitive
+open PowerfulEuclid.Three
+theorem semi150001x17x1167 {q : ℕ} (qp : q.Prime) (qm : q%8=1) (lt : 17<q) (mod : (17*q)%16=1) (lo : 9337≤q) (hi : q<9849) : SquareGoal (17*q) := by
+  by_cases h : q<9593
+  · exact semi150001x17x1167w32 qp qm lt mod lo h
+  · exact semi150001x17x1199w32 qp qm lt mod (by omega) hi
+end PowerfulEuclid.Cube.Primitive
