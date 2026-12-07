@@ -1,0 +1,3 @@
+'MinkowskiLocalSlopes.Mesh.Blocks.exceptional_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiLocalSlopes.Mesh.Blocks.slow_image_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiLocalSlopes.Mesh.Blocks.slow_crossing_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
