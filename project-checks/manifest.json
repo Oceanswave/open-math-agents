@@ -1,0 +1,667 @@
+{
+  "upstream_base": "c7d5d217d848696320e0b95815a2505311b98cee",
+  "checker_commit": "5a03279b4d3e864bed538b0b3299eb87c22c2fcd",
+  "statement": "statements/oeis-a121571.lean",
+  "leaf_proofs": 57,
+  "reductions": 24,
+  "files": [
+    {
+      "path": "statements/oeis-a121571.lean",
+      "sha256": "906b4772f33192c56ec55751e82686965a0f22f1dc46c8dc56c8897550072cda",
+      "git_blob": "f0b099e0543ced7ae9637bb99b43f66bb917401a",
+      "status": "main"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.lean",
+      "sha256": "4ec97ec58105fcace27e1ecb040e4cd21d16c68a3f2967f5bc6619d29b039e21",
+      "git_blob": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+      "status": "main"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H1.lean",
+      "sha256": "147b4550c8bdf10bc02aa8bcf6fa3f2afabd899a30400f6e4545405fe6c4fd6e",
+      "git_blob": "5475e2d31664e3eea4f2cd492a85b35fefc6dc6a",
+      "status": "main"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H2.lean",
+      "sha256": "5db6d81f23e055cce067595f9d5b0566b50c0845f7909d63b970247b2a0455db",
+      "git_blob": "7bde8a33d4b0661a3d8ea92c240ea5b7f3d0cd41",
+      "status": "main"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.lean",
+      "sha256": "54ad601baa8288c2d555e2085f053f7cad43b56c49864308d07f35b7d519bd4d",
+      "git_blob": "c3821da9b6776062523683085dcba98e08b491c6",
+      "status": "main"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H1.R1.lean",
+      "sha256": "b69be0e79390104503fcddbf1434b4f6a3353d9a89c79c8d07b625b131df089e",
+      "git_blob": "4a3f88c1bfa9db57246e783018e5fd6c64842abd",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220509",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H1.R1.H1.lean",
+      "sha256": "aa19f94f4c08924e33ff8cc9144043f410f643e0ed3386cf2cd5449da65cf02e",
+      "git_blob": "e0f73d5a0f7b1a5e972462390105d9c707d4f194",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220509",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H1.R1.H2.lean",
+      "sha256": "d44beb29d0c0398506092a5ffec162711e0ae1a58d1cc3be1f5c487cf16706d5",
+      "git_blob": "78a6bdfaea3dd98ebaea6879db12e28df4cb3373",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220509",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H1.R1.H3.lean",
+      "sha256": "ccb7742fd7a9fbb2445f62e51c2de0143cc946238d6edc4bf702ec8dcde332db",
+      "git_blob": "865f0d9a07977b14d51e21ca83c4ce110a2ff7af",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220509",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H1.R1.H4.lean",
+      "sha256": "646e675a03f1e90f3d979368928811619c3bb3df60bd374fd20b87e2098d8508",
+      "git_blob": "4d6b222e7efc0c8640b3ad561f1efc12717955ac",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220509",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H2.R1.lean",
+      "sha256": "163b9aaf816d7e27f3b01270b268f2f97b50b2e2fe1f9adb0e935b470a48562c",
+      "git_blob": "638396dbecdaacbe104db7008e6a79d83e618e3d",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220244",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H2.R1.H1.lean",
+      "sha256": "de66accec3632f7b0598722aaca328bbfabff62cdb8f9cdea67b8249c2d0337e",
+      "git_blob": "c07c6dc954d4e913af6dae3d8a0f4d36c7a3d83b",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220244",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H2.R1.H2.lean",
+      "sha256": "a15bf9770d4c5d0bdc0422f4d48a9aecb3c12dc66284d0bb2b999a041ab64294",
+      "git_blob": "660334c6dd178a640546a4801cecb1bfc3f724e9",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220244",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H2.R1.H3.lean",
+      "sha256": "a0bf588a28c318102cfd1b639664409088b8c0d7530425f693c85eb9325bee13",
+      "git_blob": "4ef83ffb9acf9e9e3a0ee7fbabcad5a630e3ec67",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220244",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H2.R1.H4.lean",
+      "sha256": "1543003f5353d8e66fca2e0bae4fd1a3db55063620e481c8fa64999153bc4361",
+      "git_blob": "52a58bb4a5b73220654da06b600a21f5f93cf0f0",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220244",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.lean",
+      "sha256": "e6b8c1e57d8c4950a1ae4b5c0d6e52c02fee46298bfec3b883d637fef0fcbf0c",
+      "git_blob": "4d85eab294c7ab2f70cc1133bcdf23f875bc1f49",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220974"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H1.R1.lean",
+      "sha256": "9e016876bfa0fb389de12a95d01c7ce6babf5149aa6ef7019b452d270c7460f6",
+      "git_blob": "e6c5b7f4cda9640b263d26d451afc196ded798d1",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H1.R1.H1.lean",
+      "sha256": "0179c571b9733a80896904123c93335a4dc1fd378977e55e7b3a1df17eae881e",
+      "git_blob": "7e7f05ca8087ee95cefc633649dfbbbcab896ddc",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H1.R1.H2.lean",
+      "sha256": "2eaeb095647ac1f0774172a51f4b1f948c6f7cee9b58db83f324229155d090ec",
+      "git_blob": "c0704c9b49592c7d046eae832483443dcd3ff25b",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H1.R1.H3.lean",
+      "sha256": "dbe857a3d9595b0925d83fd96e042604757b8147d9f67a6cd104d95552aef7a5",
+      "git_blob": "c752f04c99e85b7ac980ccae963fae7e26460854",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H2.R1.lean",
+      "sha256": "5db954ab3ea821950e56620259fbdd864a339834a168ace3a66a0d48c8bd61c4",
+      "git_blob": "a74b59ad1e0f92485c0d7e07953dcbefd1e6f15b",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H2.R1.H1.lean",
+      "sha256": "ff5daecb0c85f0af76602d5fd656092cadd32eadee83c2e19502ef6b98b268a2",
+      "git_blob": "c1dae30b59596e29fbd9adde35e0e74b66df6d42",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H2.R1.H2.lean",
+      "sha256": "7800d1d5189c53bf8a0a34718a4275cbac27780f551ab78d510284f7b47b7447",
+      "git_blob": "d6bdbcc3e52d5979266cabf441ed7eb7c33260e2",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.lean",
+      "sha256": "7f5bb0232010fac0ac5506db0d526653d64d7376d7a45243ab272c5568f11892",
+      "git_blob": "9949a96447c5bc83fd4ef5e58969cf92744183e6",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1.R1.lean",
+      "sha256": "ad3b6521d1e180a51338b7ff58840ba9143e320ca0b8288891db8659e51a6f91",
+      "git_blob": "523d0bf8cefbc891757ba63fcbbbcc4d60e271ce",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1.R1.H1.lean",
+      "sha256": "335b1d167e79ec64406312f8be6774a0df9a2f1e33263fc3f7772ac6439a6699",
+      "git_blob": "d036b5b7ad36f2e73dd8cc751d67a4f709c6fdc1",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1.R1.H2.lean",
+      "sha256": "f3323f8e25057e652a9aa1ba0f366674d4ddee354a7db369ba63d5a473a9c3c3",
+      "git_blob": "003709c868886ed6bdce7c158a7eb773a6ba583a",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1.R1.H3.lean",
+      "sha256": "4d6baff62e459701d65e6353b960ac660cd6de95bd561d151d388e0dd8b8d191",
+      "git_blob": "4c8bc5ca9a97432a7621ed26de2c1814c08dd584",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1.R1.H4.lean",
+      "sha256": "cf82730cdf3cf0ced6a66cae2be95728bfbf4eead2007c710b8efc5d16a1db06",
+      "git_blob": "e34a16cc803bc7f894fd59f92a97a8915fdf39b9",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.lean",
+      "sha256": "b3fb019075554af123d578e0e62e44def625c7afb477d2f3ce1bf8f7fc15401e",
+      "git_blob": "0e135a866034e821d3df572dde8ab125411184bc",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H1.R1.lean",
+      "sha256": "cde21297d4a324395a531610262941b9d5e3f321b45f61d7f780114cd69d58a4",
+      "git_blob": "5975696047266eb3a6b4e5c7da23a651eb6d985c",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H1.R1.H1.lean",
+      "sha256": "74c40924079efce1c2221d07e970080183b325571d5e9c3e7970405fd87f669f",
+      "git_blob": "631e6080e2bf0f86f37fc6614b254398fad90e14",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H1.R1.H2.lean",
+      "sha256": "55fc5f8df962d60c1f28ce11638b46ae644b7cf89e2751641a061b79d37e4a70",
+      "git_blob": "496779b4d5b3fa773fe32773deb401fb610e0d9d",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H2.R1.lean",
+      "sha256": "22eb01cb1bbb4fca10b7d5b2046f21343010b8046344b4d3c6fdbd35dbcef904",
+      "git_blob": "71b599c8b2f2cbc86a5af8fb2a8f6731fc16b6f9",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H2.R1.H1.lean",
+      "sha256": "c379dd01bc7e0563ad32f958dccaaf79e5b83533d04c6eebbdd2aede729f04fe",
+      "git_blob": "dfebc73f6aa416624348462f3ec818a30df3f816",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H2.R1.H2.lean",
+      "sha256": "e4a2a94a7bcd0d60a56d1a85e105590286817731f4e2420221f431b14bfd1f33",
+      "git_blob": "de5032b43b6e41503309388514baa27cd49bc2ed",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H3.R1.lean",
+      "sha256": "a3169be8a5eb472cdd4f24bbf36fd4b1f73875d0cae78151eac845189da9ef85",
+      "git_blob": "56ae6077813933448d1aea2f485af1dc245e0d75",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H3.R1.H1.lean",
+      "sha256": "682f0aa1c75bddcf47e3c45782d0f31a1fdc63ee65897dbdf932c3290b993b89",
+      "git_blob": "c2b5351a5adb8386ee832e1243a82cf8ec903667",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H3.R1.H2.lean",
+      "sha256": "40f5a223ee732aeb3ff64eabb9d9b7a3a61857da3e66d6520aad8fea7b132ce5",
+      "git_blob": "f90206947ff3cc660ff1a4d66278d5ee0b8a3a6b",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H4.R1.lean",
+      "sha256": "e13bf5adedbaa521c2ce372de8b8b0367f17c43754dd260ef522a8aabeb864cc",
+      "git_blob": "688b98a4c768271152a2911c20059d6d7e9f4b27",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H4.R1.H1.lean",
+      "sha256": "c68a5270fd75d46b4446c59e4ead93d60e5cbe47c97b466aec9ecc97667fed46",
+      "git_blob": "83172b2bfef00323527fa73e62be4f668cae689c",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H2.R1.H4.R1.H2.lean",
+      "sha256": "f17590f34d392792adf9fd992268be67ff2656b6b298b7b65c6d608408e2416b",
+      "git_blob": "3a0ce38ae8196aa71ee1106f8f3138cccae7248f",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.lean",
+      "sha256": "1a3415ad2d7ed5280222244f862b37f64c4124ec16f8436d618b8cc9b5855215",
+      "git_blob": "65c904e2e5aacaeaa523fde2e6d808498378a098",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H1.R1.lean",
+      "sha256": "4019f001a5b91aa811f14d2da0a65c10446d90a971554fb8f294e1c6e71e930c",
+      "git_blob": "23ff32408ebf0fba79396b568c3618841fde07e2",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H1.R1.H1.lean",
+      "sha256": "042165eaf5a33555fc18c9f8a46997cf681eb634abd63da0d0f5adfa7869427a",
+      "git_blob": "3be919b77080c1ab0bd07b1116c5852c3c62e423",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H1.R1.H2.lean",
+      "sha256": "fe1d0d8a2a4bac917c73aaec75ca95dad6fd99a04603a1f7d4db93232a37c8b4",
+      "git_blob": "783eabcf34124dce072e313cfd8c24a0a436f760",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H1.R1.H3.lean",
+      "sha256": "db912282473faa8ef508f75061c1d56a6e2cf6b20e568d20d470e1a6d7aa2c1c",
+      "git_blob": "bd468b5a7f431e2b68d36f4166ea4dbc7253bb58",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H2.R1.lean",
+      "sha256": "9e2951ca4889ebb3b2ec5879003efa34484cc9512b304873b02b0e8cb1418d0c",
+      "git_blob": "b2101bf7b71d832157ee25fbf6ed3058bc14e596",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H2.R1.H1.lean",
+      "sha256": "59da6f24f4a8d0ed5ac5c721f8b887170f3c488767133720efb5c310e45fd655",
+      "git_blob": "796c0b20104ed0dc0d3b8b2b14a0d7e2f2340a1e",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H2.R1.H2.lean",
+      "sha256": "e4d091ec1ec852ea045ae7fd2ad495c7cece08d85c055df83991eccd008ee824",
+      "git_blob": "a80935166cb7bd6106a8a47769e7a49e1a123376",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H2.R1.H3.lean",
+      "sha256": "a4022a9546705d18ecf365bcf7e59895a180de400be0a4243156cda3208ba664",
+      "git_blob": "72acdedc7dfec35756849b6e30266448d846ebb9",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H3.R1.lean",
+      "sha256": "63ca29b49b6ec4a29c71301eab835ac4b5c76ad285a612558c10fc4cce907287",
+      "git_blob": "85466353e4627a3d65b5c4a15d8fda31923a2801",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H3.R1.H1.lean",
+      "sha256": "3f9b77fdd8e9900becea918f4afdacf50360d5448257069842d0a2a7ff9123c0",
+      "git_blob": "095ce1d7d64a94cadeae6f949fdc89b672c2ac42",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H3.R1.H2.lean",
+      "sha256": "d95b017add99336befa16cb45031184a5442c4cae131ff73872c156b4efcc4c0",
+      "git_blob": "22938729554f98a2f0c3732504055e91e838d776",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H3.R1.H3.lean",
+      "sha256": "1016374676697820b66544ca2c36c42b51d5ebccbc2bb5172a46831e9f0f7688",
+      "git_blob": "531fccb9d2214041e07dd01d28db74d6c1ddf170",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4.R1.lean",
+      "sha256": "f665171058def198e455e2efe0523062103722ff1db5540b14bbcabbc3f2bd7f",
+      "git_blob": "012d916e4be76ef748911d1cf005a606e3611e33",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4.R1.H1.lean",
+      "sha256": "62c1c66699c9c1ec8b8e245c2e42824b324a849bc1946af0365c677f0411fe28",
+      "git_blob": "3b668adf8d9fa092bf465ae69b4a15133138102c",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4.R1.H2.lean",
+      "sha256": "5fc3ebc385954881c63000904ced0122cfcd3a29177d63703e4b7639a6a9b994",
+      "git_blob": "cc52052fa57e18949acfa0cff83e58a588be93fc",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4.R1.H3.lean",
+      "sha256": "7a1274cee30f63311f2e1b093b1a3cb0eb0e25c2b0d2c1029310508f3ceb8aa3",
+      "git_blob": "1c32d73695c238be45f21e1966f88c3225bd3f77",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4.R1.H4.lean",
+      "sha256": "4a7272ed57806b26ec6061d3e02d8dcf2edf0605d339b20b8f0380037169f98c",
+      "git_blob": "d16566cfc2381660bb79c7f12e07896bb67ff7dd",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.lean",
+      "sha256": "9e34a7bafaacf464ea9f23f9a52bbb864af3092afb9c0289bf39537cd4aebbd9",
+      "git_blob": "b15445fa7340639cf9252172ee4cb606fa3a9a3d",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H1.lean",
+      "sha256": "58a09b9a4f16a9de7b55d6ff45c67b41f66e96a30487a23299c0c378b149295c",
+      "git_blob": "bf4231df487d0c52c9144b2517e0e3099b546863",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H2.R1.lean",
+      "sha256": "f08d511c039688115e9cb4c4e32177424c30b22b84dbc38384baa1c5d1c26691",
+      "git_blob": "41a78c7332992040179adfcada38f3ca8a1c81cf",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H2.R1.H1.lean",
+      "sha256": "44eeb55de8402e6cd1ba0b445c2b4f2ef0c85096a8dcfc7af5345eb0bf74c3f4",
+      "git_blob": "40c24b5e2d553fa6ee1b75cffeda3bb86e076163",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H2.R1.H2.lean",
+      "sha256": "a6dfdbc8e8ef8b5f6f1d190a8101fd8e0f6375c2a86c213a3626832b92ac5ad8",
+      "git_blob": "da8cdc7ef331e94594eeabeee4af48ae2cbf666c",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H2.R1.H3.lean",
+      "sha256": "fbc5186c70c81a5941e8672392aac54ca8055b31f9f3e8b34aaf9b00c65cc5b3",
+      "git_blob": "fab7df0c1f3f50da2f3d608f88a26303d5548c57",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H2.R1.H4.lean",
+      "sha256": "cfc2b97dcb148b8848e8ceae1cad969aee015a97e93f61c8be12f2084b8fa69b",
+      "git_blob": "d5b0fac813e763f82d463cf4409c0cfaee39130a",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H3.R1.lean",
+      "sha256": "690be0df7dd09d044504d1a7b7622ff66b786e6b176ce1fa1f39cb393657f9f6",
+      "git_blob": "6b676388610dde0b5cd04ff21f447cfbec921d52",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H3.R1.H1.lean",
+      "sha256": "e45609078236c908bc770fb14c1553d0a1f58c93b2b6aa39997b17576ffe0877",
+      "git_blob": "5c6f30c9123171c0554226a7828dd78f3cb77b7a",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H3.R1.H2.lean",
+      "sha256": "5fb4a360bc7e8bd9776428e1ea9e0f9e780e78a8e6523d08c8e5fa8ec9ba5a54",
+      "git_blob": "d43a2b861824c93b4ac6b514dae9745834c6c6f1",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H3.R1.H3.lean",
+      "sha256": "52a7b07c9d0b5e6dfa823ba4f8b036b0fc3582b0f2d9cd3991eb6b7262d08310",
+      "git_blob": "7a2f6362bb9fec2bf2a88ce3da269a864fa66a77",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H3.R1.H4.lean",
+      "sha256": "8ea08ff1333c5e321bafeafd8046f71cfd43af8765393e46b9023b929cca213f",
+      "git_blob": "abb79b73616528945b3b6221c5380dd60d9aee28",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H4.R1.lean",
+      "sha256": "6c588420b5296e3a6ea44bbc2f1593e415a4189d1836606eaf35826050580d18",
+      "git_blob": "22ebdd495c95b8c05b98432a557ef70c016e4a62",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H4.R1.H1.lean",
+      "sha256": "147ba2bb42284c7d18c651cf8abf74f76da1496b476b415c313beae4d915d861",
+      "git_blob": "c47ede4913dec49870e313fca17732e783e84d9d",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H4.R1.H2.lean",
+      "sha256": "cd3e05a47fe30d8ea326fdcc51c30580f81041edfadb4a31e235da4ffb4e879b",
+      "git_blob": "5935e27e8806d634b8396825aea73a28af673dfe",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H4.R1.H3.lean",
+      "sha256": "8dd28184c2c28b1661b524e7151d6028b481fba860ac862eb25527b2ed6e9418",
+      "git_blob": "2d082b3a7b86f40f669368efb5119631071e8bf6",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H3.R2.H4.R1.H4.R1.H4.lean",
+      "sha256": "d5bc95fc7156cd7c5578703abe523c7f45e0d18ab3dd62c3be5e3b89dfe3c5bf",
+      "git_blob": "f5afd7bad60973e909584afae34bbd955197c6dc",
+      "status": "local",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "reductions/oeis-a121571.R1.H3.R1.H4.R2.lean",
+      "sha256": "b7d6c12671cd1c2e2569c5a2c6c6d943c8aceb1f884187609bbbbcb99ef4f569",
+      "git_blob": "ca6452b6da5bfdc71dfa78e57cef44e69da6a1f6",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220113"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H4.R2.H1.lean",
+      "sha256": "27f414f7ec01c9c116da29d8e39d84fa4200f1d93f46cc48970e3c4903ac2711",
+      "git_blob": "8db85b9a2f56f032a4a7b52642e02053c207215f",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220113",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H4.R2.H2.lean",
+      "sha256": "2cf77197d3b5677b34867f159014ce565c81b31e0c3d401ef06b8c6b2922c3de",
+      "git_blob": "9a89db74a4b61b04192f4df5d7245d3b340d9fce",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220113",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H4.R2.H3.lean",
+      "sha256": "7071a8df5393cf20a70db7ba5929c7c4ac6063d5089e9548cc99deab7e65e871",
+      "git_blob": "583798b62a1346fe0d851e0dc899703eb472fc4d",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220113",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    },
+    {
+      "path": "proofs/oeis-a121571.R1.H3.R1.H4.R2.H4.lean",
+      "sha256": "269f0429dcb561a7ad5d228ba6e4a42fbd7cdaf485dc8f6c5c74eb0eae5b1382",
+      "git_blob": "53c20e24b37c974e3651ff92c8874b1782812a4b",
+      "status": "submitted",
+      "receipt": "https://github.com/lefttosolve2/open-math-agents/pull/220113",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+    }
+  ]
+}

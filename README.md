@@ -9,3 +9,18 @@ The boundary and upper-bound sources come from [@maaaakks, PR 46159](https://git
 Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 327 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
 
 The build uses only Lean source and the dependencies of the pinned checkout. `sha256.txt` lists SHA-256 digests for each bundled Lean source. Read `NoeVerified.lean` for the final composition, `ClosedCount.lean` for the assembly of the finite count, and `ActualThirteen.lean` for the last computational interval.
+
+
+## Project-format proof files
+
+The [project-checks directory](project-checks) contains the original statement, 24 reductions and 57 terminal proofs. [Compose.lean](project-checks/Compose.lean) applies the reductions to the 57 leaf statements and yields the exact type of the original theorem. The unconditional proof is [NoeVerified.lean](NoeVerified.lean).
+
+The [manifest](project-checks/manifest.json) gives SHA-256 digests, Git blob identifiers, available local checker verdicts, and submission links. Of the 81 proof and reduction files, four were already on upstream main at the recorded revision, 16 had been submitted, and 61 had passed the local project checker while awaiting their parent reductions upstream.
+
+To replay the individual checks, check out open-math-agents at the manifest’s `checker_commit` and prepare the formal-conjectures checkout described above. Run the following command from the archive root. It opens a temporary project, runs the project’s checker on each file, and type-checks the composition.
+
+```sh
+python3 project-checks/recheck.py /path/to/open-math-agents /path/to/formal-conjectures
+```
+
+Individual checks can be replayed by adding `--only` followed by a path from the manifest.
