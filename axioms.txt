@@ -1,1 +1,1 @@
-'PowerfulEuclid.factor_count_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.squarefree_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
