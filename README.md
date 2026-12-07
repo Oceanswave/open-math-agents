@@ -12,6 +12,14 @@ Every fixed point in (0, 1/2) has the same first **3,000,000 binary digits**. Th
 
 The separate signed scan can be repeated with `g++ -O3 -std=c++17 scan_signed_path.cpp -lgmpxx -lgmp -o scan_signed_path` followed by `./scan_signed_path 3000000 signed-digits-3000000.txt`.
 
+## A finite stopping test for each discarded interval
+
+Lean certifies what the independent signed scan found at every absolute depth from 16 through 2,999,999. Only the discarded interval at depth 16 passes its initial test. Its children both fail. The proof propagates strict containment of the Farey interval inside a finer dyadic interval to every intermediate depth. [Full scan theorem](CertifiedSignedScan.lean) · [Intermediate-depth lemma](IntermediateLock.lean)
+
+For later depths write u=d−2H, v=b−2L, m=min(u,v), and δ=|u−v|. The identity bu+dv=2¹⁷⁺ⁿ holds and δ is always positive. If either weight is negative, the first test rejects the interval. Otherwise put K=⌊m/δ⌋+1. If 2ᴷm < min(b,d), the interval is eliminated within K levels. The original conjecture is equivalent to eventual extinction just for the remaining indices with absolute depth at least 3,000,000, m>0, and 2ᴷm ≥ min(b,d). [Exact equivalence](SingleTestEquivalence.lean) · [Finite stopping proof](FiniteFanCutoff.lean) · [Project refinement and checker results](project-signed-proofs)
+
+A discarded interval that survives forever also forces a rational approximation at its mediant r=(a+c)/(b+d). Write q=b+d and N=16+n. For every integer k≥1 with bd>2ᴺ⁺¹⁺ᵏ, one has |f(r)−r| ≤ 1/(kq²). The test tightens as the ratio bd/2ᴺ grows. The remaining problem is to exclude persistent discarded intervals at unbounded depths. [Mediant theorem](SingleTestEquivalence.lean) · [Rational identity](PersistentMediantApproximation.lean) · [Independent small-register checks](verify_fan_cutoff.py)
+
 ## Earlier rational-separation bounds
 
 Let f denote Minkowski’s question-mark function, and write D = 2^1,143,286. The following results concern rational arguments strictly between 0 and 1. The Lean statements give the exact hypotheses.
@@ -59,6 +67,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 929 Lean modules in dependency order. The [53 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `4b116536fad275dc5bbf1163460c41f5b27018ce5e3d3519f0bf2977e27ffaaa`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 954 Lean modules in dependency order. The [61 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `f41a6555e3323c5855d5ec40634aeac3d73f3a5180cbd430fbb9c33f2fe31981`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
