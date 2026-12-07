@@ -6,6 +6,12 @@ The original question and example are due to Noam Elkies. The published minimum 
 
 For a smaller candidate write x⁴ + y⁴ = b³k² with b squarefree. The [composite proof](OnlyPrimeRemaining.lean) excludes every composite b in the remaining project case, including all 883,603 eligible pairs in its semiprime census. For a prime b, verified quartic directions give b ≥ 898,860,801, while independent Gaussian cofactor charts force k ≥ 65,537 and b ≤ 895,873,718. The bounds are incompatible. [Prime exclusions](WeightedPrimeGap898860801.lean) · [Cofactor charts](FusedBound65537.lean) · [Large-parameter theorem](FullLargeParameter.lean)
 
+## Independent project-format semiprime proofs
+
+The project checker accepted all 21 reductions and 32 terminal proofs for the semiprime child of the large-parameter branch. They cover the 883,603 eligible pairs of primes. The original proof archive above already includes the composite and prime arguments. This separate submission tree organizes the semiprime proof into files that meet the project checker’s size and time limits. [Project files, verdicts and checksums](project-semiprimes)
+
+Run `python3 project-semiprimes/verify_project_semiprimes.py` to check the tree, file digests, axiom reports, interval coverage, and the prime-pair census independently. The 53 local acceptances are recorded under `verdicts`. Upstream integration follows the project’s parent-reduction merge order.
+
 ## Verification
 
 Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,609 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. Both [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `2c07f7d7150490fb666c1a15740bdb4cd3946af984939e83916fa824a2dc6d38`.

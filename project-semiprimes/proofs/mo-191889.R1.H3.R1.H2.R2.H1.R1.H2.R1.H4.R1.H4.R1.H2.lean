@@ -1,0 +1,2458 @@
+import OMAReductions.R_mo_191889_R1_H3_R1_H2_R2_H1_R1_H2_R1_H4_R1_H4_R1
+import Mathlib
+import Mathlib.NumberTheory.LucasPrimality
+
+/-! Four projective directions modulo (ad)³, short-vector reconstruction, and an exact square test certify this semiprime interval. Credit: @Oceanswave. -/
+namespace PowerfulLattice
+
+/- Two primitive positive points in the same slope class agree when the
+determinant modulus exceeds the square of the search height. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem unique_short {M t h x y u v : ℕ} (large : h*h < M)
+    (xy : x ≤ h ∧ y ≤ h) (uv : u ≤ h ∧ v ≤ h) (hy : 0<y) (hv : 0<v)
+    (p : x.Coprime y) (q : u.Coprime v)
+    (c : x ≡ t*y [MOD M]) (d : u ≡ t*v [MOD M]) : x=u ∧ y=v := by
+  have congr : x*v ≡ u*y [MOD M] := by
+    calc
+      x*v ≡ (t*y)*v [MOD M] := c.mul_right v
+      _ = (t*v)*y := by ring
+      _ ≡ u*y [MOD M] := d.symm.mul_right y
+  have cross : x*v=u*y := by
+    change (x*v)%M=(u*y)%M at congr
+    rwa [Nat.mod_eq_of_lt ((Nat.mul_le_mul xy.1 uv.2).trans_lt large),
+      Nat.mod_eq_of_lt ((Nat.mul_le_mul uv.1 xy.2).trans_lt large)] at congr
+  have a : y ∣ v := p.symm.dvd_mul_left.mp (cross ▸ dvd_mul_left y u)
+  have b : v ∣ y := q.symm.dvd_mul_left.mp (cross.symm ▸ dvd_mul_left v x)
+  have yy := Nat.dvd_antisymm a b
+  subst v
+  exact ⟨Nat.eq_of_mul_eq_mul_right hy cross,rfl⟩
+
+
+/- In a primitive solution, the denominator is invertible and determines a
+fourth root of minus one modulo the cube of the squarefree part. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem fourth_root_slope {M x y : ℕ} (pos : 0<M) (cop : x.Coprime y)
+    (div : M ∣ x^4+y^4) : ∃ t : ℕ, t<M ∧ M ∣ t^4+1 ∧ x ≡ t*y [MOD M] := by
+  have invert : y.Coprime M := by
+    apply Nat.coprime_of_dvd
+    intro p prime py pm
+    have ys : p ∣ y^4 := dvd_pow py (by decide)
+    have xs : p ∣ x^4 := (Nat.dvd_add_iff_left ys).mpr (pm.trans div)
+    exact (Nat.not_coprime_of_dvd_of_dvd prime.one_lt (prime.dvd_of_dvd_pow xs) py) cop
+  letI : NeZero M := ⟨pos.ne'⟩
+  let w : ZMod M := (x:ZMod M)*(y:ZMod M)⁻¹
+  have inv := ZMod.coe_mul_inv_eq_one y invert
+  have line : w*(y:ZMod M)=x := by
+    dsimp [w];rw [mul_assoc,mul_comm _ (y:ZMod M),inv,mul_one]
+  have base : (x:ZMod M)^4+(y:ZMod M)^4=0 := by
+    exact_mod_cast (ZMod.natCast_eq_zero_iff _ _).mpr div
+  have root : w^4+1=0 := calc
+    _ = ((x:ZMod M)^4+(y:ZMod M)^4)*((y:ZMod M)⁻¹)^4 := by
+      dsimp [w]
+      rw [mul_pow,add_mul,← mul_pow (y:ZMod M) ((y:ZMod M)⁻¹),inv,one_pow]
+    _ = _ := by rw [base,zero_mul]
+  refine ⟨w.val,w.val_lt,(ZMod.natCast_eq_zero_iff _ _).mp ?_,
+    (ZMod.natCast_eq_natCast_iff _ _ _).mp ?_⟩
+  · simpa only [Nat.cast_add,Nat.cast_pow,Nat.cast_one,ZMod.natCast_zmod_val] using root
+  · simpa only [Nat.cast_mul,ZMod.natCast_zmod_val] using line.symm
+
+
+/- A pair of extended Euclidean remainders with determinant equal to
+the modulus generates all vectors in the congruence class. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem basis_covers {M t a b u v x y i j k : ℤ} (nz : M≠0)
+    (first : a=t*u+M*i) (second : b= -t*v+M*j) (point : x=t*y+M*k)
+    (det : a*v+b*u=M) :
+    ∃ m n : ℤ, x=m*a+n*b ∧ y=m*u-n*v := by
+  let m := k*v+j*y
+  let n := u*k-i*y
+  have mx : M*m=x*v+b*y := by dsimp [m];rw [point,second];ring
+  have nx : M*n=u*x-a*y := by dsimp [n];rw [point,first];ring
+  refine ⟨m,n,?_,?_⟩
+  · apply (mul_right_inj' nz).mp
+    calc M*x = x*(a*v+b*u) := by rw [det,mul_comm]
+         _ = (M*m)*a+(M*n)*b := by rw [mx,nx];ring
+         _ = M*(m*a+n*b) := by ring
+  · apply (mul_right_inj' nz).mp
+    calc M*y = y*(a*v+b*u) := by rw [det,mul_comm]
+         _ = (M*m)*u-(M*n)*v := by rw [mx,nx];ring
+         _ = M*(m*u-n*v) := by ring
+
+/- If the previous remainder and the new denominator both exceed the
+height, the basis cell certifies that its box contains no positive point. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem no_short_of_straddle {a b u v H m n x y : ℤ}
+    (ha : 0≤a) (hb : H<b) (hu : H<u) (hv : 0≤v) (hH : 0≤H)
+    (hx : 0<x ∧ x≤H) (hy : -H≤y ∧ y≤H)
+    (ex : x=m*a+n*b) (ey : y=m*u-n*v) : False := by
+  by_cases mm : 0 ≤ m
+  · by_cases nn : 0<n
+    · have bpos : b ≤ n*b := by nlinarith [mul_nonneg (show 0 ≤ n-1 by omega) (show 0≤b by omega)]
+      linarith [mul_nonneg mm ha,hx.2]
+    · have mp : 0 < m := by
+        by_contra! h
+        have zero : m=0 := by omega
+        rw [zero,zero_mul,zero_add] at ex
+        linarith [mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt nn) (show 0≤b by omega),hx.1]
+      have up : u ≤ m*u := by nlinarith [mul_nonneg (show 0 ≤ m-1 by omega) (show 0≤u by omega)]
+      linarith [mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt nn) hv,hy.2]
+  · have nn : 0<n := by
+      by_contra! h
+      linarith [mul_nonpos_of_nonpos_of_nonneg (le_of_lt (lt_of_not_ge mm)) ha,
+        mul_nonpos_of_nonpos_of_nonneg h (show 0≤b by omega),hx.1]
+    have up : m*u≤ -u := by nlinarith [mul_nonneg (show 0≤ -m-1 by omega) (show 0≤u by omega)]
+    linarith [mul_nonneg nn.le hv,hy.1]
+
+end PowerfulLattice
+
+namespace PowerfulLattice
+
+/- With modulus larger than twice the squared height, the first Euclidean
+remainder within the bound is the only possible primitive vector. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem only_candidate {M H a b u v x z m n : ℤ} (big : 2*H^2<M)
+    (rem : 0≤a ∧ a≤H) (prev : H<b) (den : 0<u) (other : 0≤v)
+    (det : a*v+b*u=M) (hx : 0<x ∧ x≤H) (hz : -H≤z ∧ z≤H)
+    (cx : x=m*a+n*b) (cz : z=m*u-n*v) (cop : IsCoprime x z) : x=a ∧ z=u := by
+  by_cases exceeds : H<u
+  · exact (no_short_of_straddle rem.1 prev exceeds other (by omega) hx hz cx cz).elim
+  have cross : M*n=u*x-a*z := by rw [←det,cx,cz];ring
+  have high : u*x-a*z≤2*H^2 := by
+    have ux := mul_le_mul (le_of_not_gt exceeds) hx.2 hx.1.le (show 0≤H by omega)
+    have az := mul_le_mul_of_nonneg_left hz.1 rem.1
+    have ah := mul_le_mul_of_nonneg_right rem.2 (show 0≤H by omega)
+    nlinarith
+  have low : -(2*H^2)≤u*x-a*z := by
+    have az := mul_le_mul_of_nonneg_left hz.2 rem.1
+    have ah := mul_le_mul_of_nonneg_right rem.2 (show 0≤H by omega)
+    nlinarith [mul_nonneg den.le hx.1.le,sq_nonneg H]
+  have pos : 0<M := by nlinarith [sq_nonneg H]
+  have zero : n=0 := by
+    by_contra! ne
+    rcases (lt_or_gt_of_ne ne) with neg|posn
+    · nlinarith [mul_nonneg (show 0≤ -n-1 by omega) pos.le]
+    · nlinarith [mul_nonneg (show 0≤ n-1 by omega) pos.le]
+  subst n
+  simp only [zero_mul,add_zero,sub_zero] at cx cz
+  have unit := cop.isUnit_of_dvd' (show m∣x from ⟨a,cx⟩) (show m∣z from ⟨u,cz⟩)
+  obtain one|minus := Int.isUnit_iff.mp unit
+  · simpa [one] using And.intro cx cz
+  · rw [minus,neg_one_mul] at cx
+    omega
+
+/- The exact coefficient bounds for all lattice vectors at smaller moduli.
+The signed denominator coordinate can use either orientation of the basis. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem box_limits {M a b u v x z m n H L R : ℤ} (pos : 0<M)
+    (a0 : 0<a) (u0 : 0<u) (det : a*v+b*u=M)
+    (cx : x=m*a+n*b) (cz : z=m*u-n*v) (hx : 1≤x ∧ x≤H) (hz : L≤z ∧ z≤R) :
+    u-a*R ≤ n*M ∧ n*M≤u*H-a*L ∧
+    1-b*n ≤ m*a ∧ m*a ≤ H-b*n ∧ L+v*n ≤ m*u ∧ m*u ≤ R+v*n := by
+  have cross : n*M=u*x-a*z := by rw [←det,cx,cz];ring
+  rw [cross]
+  constructor
+  · nlinarith [mul_le_mul_of_nonneg_left hx.1 u0.le, mul_le_mul_of_nonneg_left hz.2 a0.le]
+  constructor
+  · nlinarith [mul_le_mul_of_nonneg_left hx.2 u0.le, mul_le_mul_of_nonneg_left hz.1 a0.le]
+  exact ⟨by nlinarith [hx.1],by nlinarith [hx.2],by nlinarith [hz.1],by nlinarith [hz.2]⟩
+
+end PowerfulLattice
+
+namespace PowerfulEuclid
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+structure Frame where
+  b : ℕ
+  a : ℕ
+  u : ℕ
+  v : ℕ
+  s : ℤ
+  deriving Repr, DecidableEq
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def step (f : Frame) : Frame :=
+  ⟨f.a,f.b%f.a,f.v+(f.b/f.a)*f.u,f.u,-f.s⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def stop (h : ℕ) (f : Frame) : Frame :=
+  if again : h<f.a then stop h (step f) else f
+termination_by f.a
+decreasing_by exact Nat.mod_lt _ (by omega)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+structure Valid (H M t : ℕ) (f : Frame) : Prop where
+  descending : f.a<f.b
+  above : H<f.b
+  positive : 0<f.u
+  sign : f.s=1 ∨ f.s= -1
+  determinant : f.a*f.v+f.b*f.u=M
+  lineA : ∃ i : ℤ, (f.a:ℤ)=(t:ℤ)*f.s*f.u+(M:ℤ)*i
+  lineB : ∃ j : ℤ, (f.b:ℤ)= -(t:ℤ)*f.s*f.v+(M:ℤ)*j
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem start {H M t : ℕ} (large : H<M) (small : t<M) :
+    Valid H M t ⟨M,t,1,0,1⟩ :=
+  ⟨small,large,Nat.zero_lt_one,Or.inl rfl,by simp,⟨0,by simp⟩,⟨1,by simp⟩⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem step_valid {H M t : ℕ} {f : Frame} (inv : Valid H M t f)
+    (again : H<f.a) : Valid H M t (step f) := by
+  have gcdstep := Nat.div_add_mod f.b f.a
+  have divided : 0<f.b/f.a := Nat.div_pos inv.descending.le (by omega)
+  obtain ⟨i,hi⟩ := inv.lineA
+  obtain ⟨j,hj⟩ := inv.lineB
+  have integral : (f.a:ℤ)*(f.b/f.a:ℕ)+(f.b%f.a:ℕ)=f.b := by exact_mod_cast gcdstep
+  refine ⟨Nat.mod_lt _ (by omega),again,?_,?_,?_,?_,?_⟩
+  · dsimp [step]
+    have := Nat.mul_pos divided inv.positive
+    omega
+  · dsimp [step];rcases inv.sign with a|a <;> simp [a]
+  · dsimp [step]
+    calc _ = f.a*f.v+(f.a*(f.b/f.a)+f.b%f.a)*f.u := by ring
+         _ = M := by rw [gcdstep,inv.determinant]
+  · refine ⟨j-(f.b/f.a:ℕ)*i,?_⟩
+    dsimp [step]
+    try simp only [Nat.cast_add,Nat.cast_mul]
+    linear_combination (norm := (push_cast; ring)) integral + hj - ((f.b/f.a:ℕ):ℤ)*hi
+  · refine ⟨i,?_⟩
+    dsimp [step];linear_combination hi
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem stop_valid {H M t : ℕ} (f : Frame) (inv : Valid H M t f) :
+    Valid H M t (stop H f) ∧ (stop H f).a≤H := by
+  rw [stop]
+  split
+  next again => exact stop_valid (step f) (step_valid inv again)
+  next done => exact ⟨inv,by omega⟩
+termination_by f.a
+decreasing_by exact Nat.mod_lt _ (by omega)
+
+/- The extended Euclidean algorithm constructs the required bounded
+remainder basis from the modulus and a canonical modular slope. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem finite_basis {H M t : ℕ} (large : H<M) (small : t<M) :
+    let f := stop H ⟨M,t,1,0,1⟩
+    Valid H M t f ∧ f.a≤H := stop_valid _ (start large small)
+
+end PowerfulEuclid
+
+namespace PowerfulHensel
+
+/- The four residues generated by a single fourth root of -1 exhaust the
+roots in any field. This factorization also identifies the branch to lift. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem four_roots {F : Type*} [Field F] {u r : F}
+    (ur : u^4= -1) (rr : r^4= -1) :
+    u=r ∨ u= -r ∨ u=r^3 ∨ u= -(r^3) := by
+  have factor : (u-r)*(u+r)*(u-r^3)*(u+r^3)=0 := by
+    linear_combination ur + (r^4-1-r^2*u^2)*rr
+  rcases mul_eq_zero.mp factor with f|f
+  · rcases mul_eq_zero.mp f with g|g
+    · rcases mul_eq_zero.mp g with h|h
+      · exact Or.inl (sub_eq_zero.mp h)
+      · right;left;linear_combination h
+    · right;right;left;exact sub_eq_zero.mp g
+  · right;right;right;linear_combination f
+
+/- Reduction modulo p distinguishes fourth roots modulo p^e for odd p.
+The cofactor in the fourth-power difference is a unit on each simple root. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem lift_unique {p e x y : ℕ} (prime : p.Prime) (odd : p≠2)
+    (unit : ¬p∣y) (agree : x ≡ y [MOD p])
+    (four : x^4 ≡ y^4 [MOD p^e]) : x ≡ y [MOD p^e] := by
+  letI : Fact p.Prime := ⟨prime⟩
+  have same := (ZMod.natCast_eq_natCast_iff _ _ _).mpr agree
+  have yn : (y:ZMod p)≠0 := fun h => unit ((ZMod.natCast_eq_zero_iff _ _).mp h)
+  have two : (2:ZMod p)≠0 := by
+    intro z
+    have dv := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast z)
+    exact odd ((Nat.prime_dvd_prime_iff_eq prime Nat.prime_two).mp dv)
+  have add_n : ¬p∣x+y := by
+    intro d
+    have z := (ZMod.natCast_eq_zero_iff _ _).mpr d
+    push_cast at z
+    rw [same,← two_mul] at z
+    exact mul_ne_zero two yn z
+  have square_n : ¬p∣x^2+y^2 := by
+    intro d
+    have z := (ZMod.natCast_eq_zero_iff _ _).mpr d
+    push_cast at z
+    rw [same,← two_mul] at z
+    exact mul_ne_zero two (pow_ne_zero 2 yn) z
+  have inv (a : ℕ) (h : ¬p∣a) : IsUnit (a:ZMod (p^e)) :=
+    (ZMod.isUnit_iff_coprime _ _).mpr ((prime.coprime_iff_not_dvd.mpr h).symm.pow_right _)
+  have u : IsUnit ((x:ZMod (p^e))+y) := by simpa only [Nat.cast_add] using inv _ add_n
+  have v : IsUnit ((x:ZMod (p^e))^2+y^2) := by
+    simpa only [Nat.cast_add,Nat.cast_pow] using inv _ square_n
+  have eq := (ZMod.natCast_eq_natCast_iff _ _ _).mpr four
+  push_cast at eq
+  have diff : ((x:ZMod (p^e))-y)*(x+y)*(x^2+(y:ZMod (p^e))^2)=0 := by
+    linear_combination eq
+  have zero := v.mul_left_eq_zero.mp diff
+  exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (sub_eq_zero.mp (u.mul_left_eq_zero.mp zero))
+
+
+/- A single exhibited root supplies the entire certificate of roots modulo
+an odd prime power. In particular testing its two signs and the two signs
+of its cube accounts for every slope modulo p³. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem four_roots_prime_power {p e : ℕ} (prime : p.Prime) (odd : p≠2) (ep : 0<e)
+    {u r : ZMod (p^e)} (ur : u^4= -1) (rr : r^4= -1) :
+    u=r ∨ u= -r ∨ u=r^3 ∨ u= -(r^3) := by
+  letI : Fact p.Prime := ⟨prime⟩
+  letI : NeZero (p^e) := ⟨pow_ne_zero _ prime.ne_zero⟩
+  let f : ZMod (p^e) →+* ZMod p := ZMod.castHom (dvd_pow (dvd_refl p) ep.ne') _
+  have down (z : ZMod (p^e)) : (z.val : ZMod p)=f z := by
+    calc
+      (z.val : ZMod p)=f (z.val : ZMod (p^e)) := (map_natCast f z.val).symm
+      _ = f z := by rw [ZMod.natCast_zmod_val]
+  have reduce {v : ZMod (p^e)} (h : v^4= -1) : (f v)^4= -1 := by
+    simpa only [map_pow,map_neg,map_one] using congrArg f h
+  have lift {v : ZMod (p^e)} (powv : v^4= -1) (same : f u=f v) : u=v := by
+    have inv : ¬p∣v.val := by
+      intro div
+      have vn := (ZMod.natCast_eq_zero_iff _ _).mpr div
+      rw [down] at vn
+      have h := reduce powv
+      rw [vn] at h
+      simpa using h
+    have modp : u.val ≡ v.val [MOD p] :=
+      (ZMod.natCast_eq_natCast_iff _ _ _).mp ((down _).trans (same.trans (down _).symm))
+    have four : u.val^4 ≡ v.val^4 [MOD p^e] := (ZMod.natCast_eq_natCast_iff _ _ _).mp (by
+      simp only [Nat.cast_pow,ZMod.natCast_zmod_val,ur,powv])
+    have eq := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (lift_unique prime odd inv modp four)
+    simpa only [ZMod.natCast_zmod_val] using eq
+  have cube : (r^3)^4= -1 := by rw [← pow_mul,show 3*4=4*3 by decide,pow_mul,rr];ring
+  have negative (a : ZMod (p^e)) (eq : a^4= -1) : (-a)^4= -1 := by rw [show (-a)^4=a^4 by ring,eq]
+  rcases four_roots (reduce ur) (reduce rr) with a|b|c|d
+  · exact Or.inl (lift rr a)
+  · exact Or.inr (Or.inl (lift (negative r rr) (by simpa only [map_neg] using b)))
+  · exact Or.inr (Or.inr (Or.inl (lift cube (by simpa only [map_pow] using c))))
+  · exact Or.inr (Or.inr (Or.inr (lift (negative _ cube) (by simpa only [map_neg,map_pow] using d))))
+
+end PowerfulHensel
+
+namespace PowerfulCRT
+
+/- A complete residue list may be composed without retesting every integer
+up to the product modulus. Values are canonical nonnegative residues. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Covers (m : ℕ) (rs : List ℕ) : Prop :=
+  ∀ x : ℕ, m ∣ x^4+1 → x%m ∈ rs
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem base : Covers 1 [0] := by simp [Covers,Nat.mod_one]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def combine (m n : ℕ) (co : m.Coprime n) (as bs : List ℕ) :=
+  as.flatMap fun a => bs.map fun b => (Nat.chineseRemainder co a b).val
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem product {m n : ℕ} {as bs : List ℕ} (hm : 0 < m) (hn : 0 < n)
+    (co : m.Coprime n) (A : Covers m as) (B : Covers n bs) :
+    Covers (m*n) (combine m n co as bs) := by
+  intro x root
+  have a := A x ((dvd_mul_right m n).trans root)
+  have b := B x ((dvd_mul_left n m).trans root)
+  have eq := Nat.chineseRemainder_modEq_unique co (Nat.mod_modEq x m).symm (Nat.mod_modEq x n).symm
+  have lt := Nat.chineseRemainder_lt_mul co (x%m) (x%n) hm.ne' hn.ne'
+  change x%(m*n)=_%(m*n) at eq
+  rw [Nat.mod_eq_of_lt lt] at eq
+  exact List.mem_flatMap.mpr ⟨_,a,List.mem_map.mpr ⟨_,b,eq.symm⟩⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def signs {m : ℕ} (r : ZMod m) : List ℕ :=
+  [r.val,(-r).val,(r^3).val, (-(r^3)).val]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem primeCube {p : ℕ} (prime : p.Prime) (odd : p≠2) (r : ZMod (p^3))
+    (valid : r^4= -1) : Covers (p^3) (signs r) := by
+  letI : NeZero (p^3) := ⟨pow_ne_zero _ prime.ne_zero⟩
+  intro x hx
+  have zero := (ZMod.natCast_eq_zero_iff (x^4+1) (p^3)).mpr hx
+  push_cast at zero
+  have root : (x:ZMod (p^3))^4= -1 := by linear_combination zero
+  rcases PowerfulHensel.four_roots_prime_power prime odd (by decide) root valid with h|h|h|h <;>
+    have e := congrArg ZMod.val h <;> rw [ZMod.val_natCast] at e <;> simp [signs,e]
+
+end PowerfulCRT
+
+namespace PowerfulEuclid
+
+/- A canonical modulus slope and the terminal Euclidean basis cover every
+positive primitive solution of bounded height. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem frame_for_point {M H t x y : ℕ} {f : Frame} (inv : Valid H M t f)
+    (point : x ≡ t*y [MOD M]) :
+    ∃ m n : ℤ, (x:ℤ)=m*f.a+n*f.b ∧ f.s*y=m*f.u-n*f.v := by
+  obtain ⟨i,hi⟩ := inv.lineA
+  obtain ⟨j,hj⟩ := inv.lineB
+  have con := Int.natCast_modEq_iff.mpr point.symm
+  obtain ⟨k,hk⟩ := Int.modEq_iff_add_fac.mp con
+  push_cast at hk
+  have pt : (x:ℤ)=(t*f.s)*(f.s*y)+M*k := by
+    rcases inv.sign with h|h <;> simpa [h] using hk
+  have nz : (M:ℤ)≠0 := by
+    have pos := Nat.mul_pos (lt_of_le_of_lt (Nat.zero_le _) inv.above) inv.positive
+    have det := inv.determinant
+    exact_mod_cast (show M≠0 by omega)
+  exact PowerfulLattice.basis_covers nz hi (by simpa [neg_mul] using hj) pt
+    (by exact_mod_cast inv.determinant)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem large_point {M H t x y : ℕ} (large : H<M) (big : 2*H^2<M) (small : t<M)
+    (point : x ≡ t*y [MOD M]) (cop : x.Coprime y) (hx : 0<x ∧ x≤H) (hy : 0<y ∧ y≤H) :
+    let f:=stop H ⟨M,t,1,0,1⟩
+    f.s=1 ∧ x=f.a ∧ y=f.u := by
+  let f:=stop H ⟨M,t,1,0,1⟩
+  have h : Valid H M t f ∧ f.a≤H := finite_basis large small
+  obtain ⟨m,n,cx,cz⟩ := frame_for_point h.1 point
+  have hz : -(H:ℤ)≤f.s*y ∧ f.s*y≤H := by
+    rcases h.1.sign with s|s <;> rw [s] <;> simp only [one_mul,neg_one_mul] <;> omega
+  have intcop : IsCoprime (x:ℤ) (f.s*y) := by
+    apply Int.isCoprime_iff_nat_coprime.mpr
+    rcases h.1.sign with s|s <;> simpa [s] using cop
+  have ⟨a,z⟩ := PowerfulLattice.only_candidate (M:=(M:ℤ)) (H:=(H:ℤ))
+    (by exact_mod_cast big) (show (0:ℤ)≤f.a ∧ (f.a:ℤ)≤H by exact_mod_cast And.intro (Nat.zero_le _) h.2)
+    (by exact_mod_cast h.1.above) (by exact_mod_cast h.1.positive) (Int.natCast_nonneg f.v)
+    (by exact_mod_cast h.1.determinant) (by exact_mod_cast hx) hz cx cz intcop
+  have plus : f.s=1 := h.1.sign.resolve_right (fun bad => by
+    rw [bad,neg_one_mul] at z
+    have := h.1.positive
+    omega)
+  rw [plus,one_mul] at z
+  exact ⟨plus,by exact_mod_cast a,by exact_mod_cast z⟩
+
+/- It suffices to test the Euclidean candidate once per enumerated root. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem all_large {M H x y : ℕ} (large : H<M) (big : 2*H^2<M)
+    {rs : List ℕ} (complete : PowerfulCRT.Covers M rs) (div : M∣x^4+y^4)
+    (cop : x.Coprime y) (hx : 0<x ∧ x≤H) (hy : 0<y ∧ y≤H) :
+    ∃ t∈rs, let f:=stop H ⟨M,t,1,0,1⟩; f.s=1 ∧ x=f.a ∧ y=f.u := by
+  obtain ⟨t,lt,root,line⟩ := PowerfulLattice.fourth_root_slope
+    (lt_of_le_of_lt (Nat.zero_le _) large) cop div
+  have listed := complete t root
+  rw [Nat.mod_eq_of_lt lt] at listed
+  exact ⟨t,listed,large_point large big lt line cop hx hy⟩
+
+end PowerfulEuclid
+
+namespace PowerfulEuclid
+open Finset
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem root_coprime_SmallBox {M t : ℕ} (root : M∣t^4+1) : t.Coprime M := by
+  apply Nat.coprime_of_dvd
+  intro p prime pt pm
+  have first : p∣t^4 := dvd_pow pt (by decide)
+  exact prime.not_dvd_one ((Nat.dvd_add_iff_right first).mpr (pm.trans root))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem reduced_stop_SmallBox (H : ℕ) (f : Frame) (orig : f.a.Coprime f.b) :
+    (stop H f).a.Coprime (stop H f).b := by
+  rw [stop]
+  split
+  next again =>
+    apply reduced_stop_SmallBox
+    change (f.b%f.a).gcd f.a=1
+    rw [←Nat.gcd_rec]
+    exact orig
+  next done => exact orig
+termination_by f.a
+decreasing_by exact Nat.mod_lt _ (by omega)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def ceil (x d : ℤ) : ℤ := -((-x)/d)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem ceil_le_SmallBox {a d x : ℤ} (pos : 0<d) : ceil a d≤x ↔ a≤x*d := by
+  unfold ceil
+  have h : -((-a)/d)≤x ↔ -x≤(-a)/d := by omega
+  rw [h,Int.le_ediv_iff_mul_le pos,neg_mul,neg_le_neg_iff]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def span (l r : ℤ) : List ℤ :=
+  (List.range (r-l+1).toNat).map fun (i : ℕ) => l+(i:ℤ)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem span_mem_SmallBox {l r x : ℤ} : x∈span l r ↔ l≤x ∧ x≤r := by
+  simp only [span,List.mem_map,List.mem_range]
+  constructor
+  · rintro ⟨i,hi,e⟩
+    have hn : 0≤(i:ℤ) := Int.natCast_nonneg _
+    omega
+  · rintro ⟨lo,hi⟩
+    exact ⟨(x-l).toNat,by omega,by omega⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def denominators (M H L R a u : ℤ) : List ℤ := span (ceil (u-a*R) M) ((u*H-a*L)/M)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def numerators (H L R a b u v n : ℤ) : List ℤ :=
+  span (max (ceil (1-b*n) a) (ceil (L+v*n) u)) (min ((H-b*n)/a) ((R+v*n)/u))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem small_coordinates {M H t x y : ℕ} (large : H<M) (low : 0<H)
+    (small : t<M) (root : M∣t^4+1) (point : x ≡ t*y [MOD M])
+    (hx : 0<x ∧ x≤H) (hy : 0<y ∧ y≤H) :
+    let f:=stop H ⟨M,t,1,0,1⟩
+    let L : ℤ := if f.s=1 then 1 else -(H:ℤ)
+    let R : ℤ := if f.s=1 then H else -1
+    ∃ n∈denominators M H L R f.a f.u,
+      ∃ m∈numerators H L R f.a f.b f.u f.v n,
+        (x:ℤ)=m*f.a+n*f.b ∧ f.s*y=m*f.u-n*f.v := by
+  let f:=stop H ⟨M,t,1,0,1⟩
+  let L : ℤ := if f.s=1 then 1 else -(H:ℤ)
+  let R : ℤ := if f.s=1 then H else -1
+  have h : Valid H M t f ∧ f.a≤H := finite_basis large small
+  have cop : f.a.Coprime f.b := reduced_stop_SmallBox _ _ (root_coprime_SmallBox root)
+  have a0 : 0<f.a := by
+    by_contra! z
+    have eq : f.a=0 := by omega
+    rw [eq,Nat.coprime_zero_left] at cop
+    have := h.1.above
+    omega
+  obtain ⟨m,n,cx,cz⟩ := frame_for_point h.1 point
+  have posM : (0:ℤ)<M := by exact_mod_cast (lt_trans low large)
+  have posA : (0:ℤ)<f.a := by exact_mod_cast a0
+  have posU : (0:ℤ)<f.u := by exact_mod_cast h.1.positive
+  have hx' : 1≤(x:ℤ) ∧ (x:ℤ)≤H := by omega
+  have hz : L≤f.s*y ∧ f.s*y≤R := by
+    rcases h.1.sign with s|s <;> simp [L,R,s] <;> omega
+  obtain ⟨lb,ub,la,ua,lu,uu⟩ := PowerfulLattice.box_limits posM posA posU
+    (by exact_mod_cast h.1.determinant) cx cz hx' hz
+  refine ⟨n,span_mem_SmallBox.mpr ⟨(ceil_le_SmallBox posM).mpr lb,(Int.le_ediv_iff_mul_le posM).mpr ub⟩,m,
+    span_mem_SmallBox.mpr ⟨max_le ((ceil_le_SmallBox posA).mpr la) ((ceil_le_SmallBox posU).mpr lu),
+      le_min ((Int.le_ediv_iff_mul_le posA).mpr ua) ((Int.le_ediv_iff_mul_le posU).mpr uu)⟩,cx,cz⟩
+
+end PowerfulEuclid
+
+namespace PowerfulEuclid
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def passes (b H t cap : ℕ) : Bool :=
+  let f:=stop H ⟨b^3,t,1,0,1⟩
+  let value := f.a^4+f.u^4
+  let q := value/b^3
+  decide (f.s=1 ∧ 0<f.a ∧ f.a<f.u ∧ f.u≤H ∧ f.a.Coprime f.u ∧ value<cap ∧ (Nat.sqrt q)^2=q)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem certify_large {b H cap : ℕ} {roots : List ℕ} (large : H<b^3) (big : 2*H^2<b^3)
+    (complete : PowerfulCRT.Covers (b^3) roots) (checked : roots.any (fun t => passes b H t cap)=false)
+    {x y k : ℕ} (xp : 0<x) (xy : x<y) (yp : y≤H) (cop : x.Coprime y)
+    (eq : x^4+y^4=b^3*k^2) (capv : x^4+y^4<cap) : False := by
+  have root : b^3∣x^4+y^4 := ⟨k^2,eq⟩
+  obtain ⟨t,ht,sign,ax,uy⟩ := all_large large big complete root cop
+    ⟨xp,xy.le.trans yp⟩ ⟨lt_trans xp xy,yp⟩
+  have bp : 0<b^3 := lt_of_le_of_lt (Nat.zero_le _) large
+  have q : (x^4+y^4)/b^3=k^2 := by rw [eq,Nat.mul_div_cancel_left _ bp]
+  have ok : passes b H t cap=true := by
+    simp only [passes,←ax,←uy]
+    simp [sign,xp,xy,yp,capv,q]
+    exact cop
+  have y : roots.any (fun t => passes b H t cap)=true := List.any_eq_true.mpr ⟨t,ht,ok⟩
+  simp [checked] at y
+
+/- A small explicit CRT certificate can be verified using only residues. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem product_certificate {m n : ℕ} (cop : m.Coprime n) {as bs cs : List ℕ}
+    (a : PowerfulCRT.Covers m as) (b : PowerfulCRT.Covers n bs)
+    (tab : as.all (fun u => bs.all (fun v => cs.any (fun w =>
+      decide (w < m*n ∧ w%m=u ∧ w%n=v))))=true) : PowerfulCRT.Covers (m*n) cs := by
+  intro x hx
+  have ha := a x ((dvd_mul_right m n).trans hx)
+  have hb := b x ((dvd_mul_left n m).trans hx)
+  obtain ⟨w,hw,check⟩ := List.any_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp tab _ ha) _ hb)
+  obtain ⟨lt,e1,e2⟩ := of_decide_eq_true check
+  have eq : w ≡ x [MOD m*n] := (Nat.modEq_and_modEq_iff_modEq_mul cop).mp ⟨e1,e2⟩
+  change w%(m*n)=x%(m*n) at eq
+  rwa [←eq,Nat.mod_eq_of_lt lt]
+
+end PowerfulEuclid
+
+namespace PowerfulEuclid
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def smallTest (b H cap : ℕ) (f : Frame) (m n : ℤ) : Bool :=
+  let x := (m*f.a+n*f.b).toNat
+  let y := (f.s*(m*f.u-n*f.v)).toNat
+  let z := x^4+y^4
+  let q := z/b^3
+  decide (0<x ∧ x<y ∧ y≤H ∧ x.Coprime y ∧ z<cap ∧ (Nat.sqrt q)^2=q)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def smallPasses (b H cap t : ℕ) : Bool :=
+  let f:=stop H ⟨b^3,t,1,0,1⟩
+  let L : ℤ := if f.s=1 then 1 else -(H:ℤ)
+  let R : ℤ := if f.s=1 then H else -1
+  (denominators (b^3) H L R f.a f.u).any fun n =>
+    (numerators H L R f.a f.b f.u f.v n).any fun m => smallTest b H cap f m n
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem certify_small {b H cap : ℕ} {roots : List ℕ} (large : H<b^3)
+    (complete : PowerfulCRT.Covers (b^3) roots)
+    (checked : roots.any (smallPasses b H cap)=false)
+    {x y k : ℕ} (xp : 0<x) (xy : x<y) (yp : y≤H) (cop : x.Coprime y)
+    (eq : x^4+y^4=b^3*k^2) (capv : x^4+y^4<cap) : False := by
+  have bp : 0<b^3 := lt_of_le_of_lt (Nat.zero_le _) large
+  obtain ⟨t,ht,root,line⟩ := PowerfulLattice.fourth_root_slope bp cop (show b^3∣x^4+y^4 from ⟨k^2,eq⟩)
+  have listed := complete t root
+  rw [Nat.mod_eq_of_lt ht] at listed
+  let f:=stop H ⟨b^3,t,1,0,1⟩
+  have hu := (finite_basis large ht).1.sign
+  obtain ⟨n,hn,m,hm,px,py⟩ := small_coordinates large (xp.trans_le (xy.le.trans yp)) ht root line
+      ⟨xp,xy.le.trans yp⟩ ⟨xp.trans xy,yp⟩
+  change (x:ℤ)=m*f.a+n*f.b at px
+  change f.s*y=m*f.u-n*f.v at py
+  have yy : f.s*(m*f.u-n*f.v)=y := by
+    rw [←py]
+    change f.s=1 ∨ f.s= -1 at hu
+    rcases hu with a|a <;> simp [a]
+  have q : (x^4+y^4)/b^3=k^2 := by rw [eq,Nat.mul_div_cancel_left _ bp]
+  have yes : smallTest b H cap f m n=true := by
+    simp only [smallTest,←px,yy,Int.toNat_natCast]
+    simp [xp,xy,yp,capv,q]
+    exact cop
+  have pos : roots.any (smallPasses b H cap)=true :=
+    List.any_eq_true.mpr ⟨t,listed,List.any_eq_true.mpr ⟨n,hn,List.any_eq_true.mpr ⟨m,hm,yes⟩⟩⟩
+  simp [checked] at pos
+
+end PowerfulEuclid
+
+namespace PowerfulEuclid
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def hasSimple (bad : List ℕ) (z : ℕ) : Bool :=
+  bad.any fun p => decide (p∣z ∧ ¬p^2∣z)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem noSimple (b k : ℕ) {bad : List ℕ} (primes : ∀ p∈bad,p.Prime) :
+    hasSimple bad (b^3*k^2)=false := by
+  apply Bool.eq_false_iff.mpr
+  intro yes
+  obtain ⟨p,hp,e⟩ := List.any_eq_true.mp yes
+  obtain ⟨dv,no⟩ := of_decide_eq_true e
+  have pr := primes p hp
+  rcases pr.dvd_mul.mp dv with a|a
+  · have bp := pr.dvd_of_dvd_pow a
+    exact no (((pow_dvd_pow_of_dvd bp 2).trans (pow_dvd_pow b (by decide : 2≤3))).trans (dvd_mul_right _ _))
+  · exact no ((pow_dvd_pow_of_dvd (pr.dvd_of_dvd_pow a) 2).trans (dvd_mul_left _ _))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def maybePowerful (D H cap : ℕ) (bad : List ℕ) (t : ℕ) : Bool :=
+  let f:=stop H ⟨D^3,t,1,0,1⟩
+  let z:=f.a^4+f.u^4
+  decide (f.s=1 ∧ 0<f.a ∧ f.a<f.u ∧ f.u≤H ∧ f.a.Coprime f.u ∧ z<cap) && !hasSimple bad z
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def ExcludesDivisor (D : ℕ) : Prop :=
+  ∀ b k x y : ℕ, D∣b → 0<x → x<y → y≤1325648472 → x.Coprime y →
+    x^4+y^4=b^3*k^2 → x^4+y^4<3088257489493360278725196965477359217 → False
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem exclude_divisor {D : ℕ} {roots bad : List ℕ} (large : 1325648472<D^3)
+    (big : 2*1325648472^2<D^3) (primes : ∀ p∈bad,p.Prime)
+    (complete : PowerfulCRT.Covers (D^3) roots)
+    (check : roots.any (maybePowerful D 1325648472 3088257489493360278725196965477359217 bad)=false) :
+    ExcludesDivisor D := by
+  intro b k x y Dvd xp xy yp cop eq cap
+  have div : D^3∣x^4+y^4 := eq ▸ (pow_dvd_pow_of_dvd Dvd 3).trans (dvd_mul_right _ _)
+  obtain ⟨t,ht,sign,ax,uy⟩ := all_large large big complete div cop
+    ⟨xp,xy.le.trans yp⟩ ⟨lt_trans xp xy,yp⟩
+  have clear := noSimple b k primes
+  rw [←eq] at clear
+  have yes : maybePowerful D 1325648472 3088257489493360278725196965477359217 bad t=true := by
+    simp only [maybePowerful,←ax,←uy,clear,Bool.not_false,Bool.and_true,decide_eq_true_eq]
+    exact ⟨sign,xp,xy,yp,cop,cap⟩
+  have pos := List.any_eq_true.mpr ⟨t,ht,yes⟩
+  rw [check] at pos
+  contradiction
+
+end PowerfulEuclid
+
+namespace PowerfulEuclid.Three
+open PowerfulCRT
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+structure RootData where
+  p : ℕ
+  lift : ℕ
+  deriving DecidableEq, Repr
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def RootData.rs (z : RootData) := signs ((z.lift:ℕ) : ZMod (z.p^3))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def RootData.ok (z : RootData) : Bool := decide (z.p.Prime ∧ z.p≠2 ∧ z.p^3∣z.lift^4+1)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem RootData.cover (z : RootData) (h : z.ok=true) : Covers (z.p^3) z.rs := by
+  obtain ⟨prime,odd,div⟩ := of_decide_eq_true h
+  have zero := (ZMod.natCast_eq_zero_iff (z.lift^4+1) (z.p^3)).mpr div
+  push_cast at zero
+  exact primeCube prime odd _ (by linear_combination zero)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+structure Triple where
+  a : RootData
+  b : RootData
+  c : RootData
+  bad : List ℕ
+  deriving Repr
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Triple.d (z : Triple) := z.a.p*z.b.p*z.c.p
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def compose (m n : ℕ) (A B : List ℕ) : List ℕ := if h : m.Coprime n then combine m n h A B else []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem compose_cover {m n : ℕ} {A B : List ℕ} (mp : 0 < m) (np : 0 < n)
+    (co : m.Coprime n) (ma : Covers m A) (nb : Covers n B) : Covers (m*n) (compose m n A B) := by
+  simpa only [compose,dif_pos co] using product mp np co ma nb
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Triple.rs (z : Triple) :=
+  compose (z.a.p^3*z.b.p^3) (z.c.p^3) (compose (z.a.p^3) (z.b.p^3) z.a.rs z.b.rs) z.c.rs
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Triple.ok (z : Triple) : Bool :=
+  z.a.ok && z.b.ok && z.c.ok && decide ((z.a.p^3).Coprime (z.b.p^3) ∧
+    (z.a.p^3*z.b.p^3).Coprime (z.c.p^3) ∧ 2*1325648472^2<z.d^3) &&
+  !(z.rs.any (maybePowerful z.d 1325648472 3088257489493360278725196965477359217 z.bad))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem Triple.sound (z : Triple) (valid : z.ok=true) (pr : ∀ p∈z.bad,p.Prime) : ExcludesDivisor z.d := by
+  obtain ⟨⟨⟨⟨a,b⟩,c⟩,ab,ac,big⟩,checked⟩ := by
+    simpa only [Triple.ok,Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true'] using valid
+  have pos {t : RootData} (h : t.ok=true) : 0<t.p^3 :=
+    pow_pos ((of_decide_eq_true (p:=t.p.Prime ∧ t.p≠2 ∧ t.p^3∣t.lift^4+1) h).1.pos) _
+  have vis := compose_cover (mul_pos (pos a) (pos b)) (pos c) ac
+    (compose_cover (pos a) (pos b) ab (z.a.cover a) (z.b.cover b)) (z.c.cover c)
+  have all : Covers (z.d^3) z.rs := by simpa only [Triple.d,mul_pow,Triple.rs] using vis
+  exact exclude_divisor (roots:=z.rs) (bad:=z.bad) (by omega) big pr all checked
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem batch {xs : List Triple} (tested : xs.all Triple.ok=true)
+    (pr : ∀ z∈xs,∀ p∈z.bad,p.Prime) : ∀ z∈xs, ExcludesDivisor z.d := by
+  intro z hz
+  exact z.sound (List.all_eq_true.mp tested z hz) (pr z hz)
+end PowerfulEuclid.Three
+
+namespace PowerfulEuclid.Three
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem fast_pow_PrimeCertificate {p : ℕ} (a : ZMod p) (n : ℕ) : npowBinRec n a=a^n := by
+  induction n with
+  | zero => simp [npowBinRec_zero]
+  | succ n ih => rw [npowBinRec_succ,ih,pow_succ]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem occurs_PrimeCertificate {q : ℕ} (qp : q.Prime) (fs : List ℕ) (ps : ∀ p∈fs,p.Prime) (dv : q∣fs.prod) : q∈fs := by
+  induction fs with
+  | nil => exact False.elim (qp.not_dvd_one (by simpa using dv))
+  | cons p fs ih =>
+    rw [List.prod_cons] at dv
+    rcases qp.dvd_mul.mp dv with one|tail
+    · exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq qp (ps p (by simp))).mp one))
+    · exact List.mem_cons_of_mem _ (ih (fun r h => ps r (by simp [h])) tail)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+abbrev Simple := {p : ℕ // p.Prime}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def lucasCheck (p a : ℕ) (fs : List Simple) : Bool :=
+  decide ((fs.map Subtype.val).prod=p-1 ∧ npowBinRec (p-1) (a:ZMod p)=1) &&
+  fs.all (fun q => decide (npowBinRec ((p-1)/q.val) (a:ZMod p)≠1))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem fromLucas (p a : ℕ) (fs : List Simple) (ok : lucasCheck p a fs=true) : p.Prime := by
+  obtain ⟨both,all⟩ := Bool.and_eq_true_iff.mp ok
+  obtain ⟨product,pow⟩ := of_decide_eq_true both
+  apply lucas_primality p (a:ZMod p)
+  · rwa [←fast_pow_PrimeCertificate]
+  · intro q prime div
+    have ps : ∀ r∈fs.map Subtype.val,r.Prime := by
+      intro r hr
+      obtain ⟨s,_,rfl⟩ := List.mem_map.mp hr
+      exact s.property
+    have mem := occurs_PrimeCertificate prime _ ps (product ▸ div)
+    obtain ⟨tag,ht,rfl⟩ := List.mem_map.mp mem
+    rw [←fast_pow_PrimeCertificate]
+    exact of_decide_eq_true (List.all_eq_true.mp all tag ht)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+structure Entry where
+  a : RootData
+  b : RootData
+  c : RootData
+  factors : List Simple
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Entry.triple (z : Entry) : Triple := ⟨z.a,z.b,z.c,z.factors.map Subtype.val⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Entry.good (z : Entry) := z.triple.ok
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem Entry.decided (z : Entry) (ok : z.good=true) : ExcludesDivisor z.triple.d := by
+  apply z.triple.sound ok
+  intro p hp
+  obtain ⟨f,_,rfl⟩ := List.mem_map.mp hp
+  exact f.property
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem entries_checked {xs : List Entry} (test : xs.all Entry.good=true) :
+    ∀ z∈xs, ExcludesDivisor z.triple.d := fun z hz => z.decided (List.all_eq_true.mp test z hz)
+end PowerfulEuclid.Three
+
+namespace PowerfulEuclid.Three
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def descend (H : ℕ) : ℕ → Frame → Option Frame
+  | 0, f => if f.a≤H then some f else none
+  | n+1, f => if H<f.a then descend H n (step f) else some f
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem descend_correct {H : ℕ} (n : ℕ) (f g : Frame) (hit : descend H n f=some g) :
+    stop H f=g := by
+  induction n generalizing f with
+  | zero =>
+    simp only [descend] at hit
+    split at hit
+    next acceptable =>
+      have eq := Option.some.inj hit
+      rw [stop, dif_neg (by omega),eq]
+    next => contradiction
+  | succ n ih =>
+    simp only [descend] at hit
+    split at hit
+    next go => rw [stop,dif_pos go]; exact ih _ hit
+    next done =>
+      have eq := Option.some.inj hit
+      rw [stop,dif_neg done,eq]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def frameCheck (H cap : ℕ) (bad : List ℕ) (f : Frame) : Bool :=
+  if f.s=1 ∧ 0<f.a ∧ f.a<f.u ∧ f.u≤H then
+    let z:=f.a^4+f.u^4
+    decide (f.a.Coprime f.u ∧ z<cap) && !hasSimple bad z
+  else false
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem frame_test {D H cap : ℕ} (bad : List ℕ) (t : ℕ) :
+    maybePowerful D H cap bad t=frameCheck H cap bad (stop H ⟨D^3,t,1,0,1⟩) := by
+  unfold frameCheck maybePowerful
+  split <;> simp_all [and_assoc]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def fastMaybe (D H cap : ℕ) (bad : List ℕ) (t : ℕ) : Bool :=
+  match descend H 96 ⟨D^3,t,1,0,1⟩ with
+  | none => true
+  | some f => frameCheck H cap bad f
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem fast_clear {D H cap t : ℕ} (bad : List ℕ) (h : fastMaybe D H cap bad t=false) :
+    maybePowerful D H cap bad t=false := by
+  cases eq : descend H 96 ⟨D^3,t,1,0,1⟩ with
+  | none => simp [fastMaybe,eq] at h
+  | some f => rw [frame_test,descend_correct _ _ _ eq];simpa only [fastMaybe,eq] using h
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def quick (z : Triple) : Bool :=
+  z.a.ok && z.b.ok && z.c.ok && decide ((z.a.p^3).Coprime (z.b.p^3) ∧
+    (z.a.p^3*z.b.p^3).Coprime (z.c.p^3) ∧ 2*1325648472^2<z.d^3) &&
+  !(z.rs.any (fastMaybe z.d 1325648472 3088257489493360278725196965477359217 z.bad))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem quick_ok (z : Triple) (h : quick z=true) : z.ok=true := by
+  obtain ⟨first,rest⟩ := Bool.and_eq_true_iff.mp h
+  apply Bool.and_eq_true_iff.mpr ⟨first,?_⟩
+  have clean : ∀ t∈z.rs, fastMaybe z.d 1325648472 3088257489493360278725196965477359217 z.bad t=false := by
+    simpa using rest
+  simpa using fun t ht => fast_clear z.bad (clean t ht)
+end PowerfulEuclid.Three
+
+namespace PowerfulEuclid.PrimeFactorBound
+open PowerfulEuclid.Three PowerfulCRT
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def H := 1325648472
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def N := 3088257489493360278725196965477359217
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def squareQuotient (v h : ℕ) := h≠0 && decide (h^3∣v ∧ (Nat.sqrt (v/h^3))^2=v/h^3)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def scan (B p t : ℕ) : Bool :=
+  match descend H 96 ⟨p^3,t,1,0,1⟩ with
+  | none=>true
+  | some f=>
+    if f.s=1 ∧ 0<f.a ∧ f.a<f.u ∧ f.u≤H ∧ f.a.Coprime f.u then
+      let w:=f.a^4+f.u^4
+      if w<N then (List.range (B/p+1)).any (squareQuotient (w/p^3)) else false
+    else false
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def check (B p v : ℕ) := if 1<v ∧ v<p ∧ v∣p then true else
+  let row : RootData := ⟨p,v⟩
+  decide (2*H^2<p^3 ∧ p^3∣v^4+1) && !(row.rs.any (scan B p))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Excludes (B p : ℕ) := ∀ b k x y : ℕ,b≤B → p∣b → 0<x → x<y → y≤H → x.Coprime y →
+    x^4+y^4=b^3*k^2 → x^4+y^4<N → False
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem sound {B p v : ℕ} (prime : p.Prime) (p2 : 2<p) (tested : check B p v=true) : Excludes B p := by
+  have good : ¬(1<v ∧ v<p ∧ v∣p) := by
+    rintro ⟨a,b,dv⟩
+    rcases (Nat.dvd_prime prime).mp dv with h|h <;> omega
+  simp only [check,if_neg good,Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true'] at tested
+  obtain ⟨⟨big,lift⟩,clear⟩:=tested
+  let z : RootData := ⟨p,v⟩
+  have ok : z.ok=true := by
+    change decide (p.Prime ∧ p≠2 ∧ p^3∣v^4+1)=true
+    exact decide_eq_true ⟨prime,by omega,lift⟩
+  intro b k x y cap div xp xy yh cop eq small
+  have larger : H<p^3 := (show H≤2*H^2 by decide).trans_lt big
+  have divides : p^3∣x^4+y^4 := eq ▸ (pow_dvd_pow_of_dvd div 3).trans (dvd_mul_right _ _)
+  obtain ⟨t,ht,sg,ax,uy⟩:=all_large larger big (z.cover ok) divides cop ⟨xp,xy.le.trans yh⟩ ⟨xp.trans xy,yh⟩
+  have no : scan B p t=false:=Bool.eq_false_iff.mpr ((List.any_eq_false.mp clear) t ht)
+  cases hit : descend H 96 ⟨p^3,t,1,0,1⟩ with
+  | none=>simp [scan,hit] at no
+  | some f=>
+    have frame:=descend_correct _ _ _ hit
+    rw [frame] at sg ax uy
+    have hpos:=Nat.pos_of_ne_zero (show b≠0 by rintro rfl;simp at eq;nlinarith [Nat.pow_pos xp (n:=4)])
+    obtain ⟨h,bh⟩:=div
+    have hp : 0<h := by rw [bh] at hpos;exact Nat.pos_of_mul_pos_left hpos
+    have hh : h≤B/p := (Nat.le_div_iff_mul_le prime.pos).mpr (by simpa [Nat.mul_comm] using bh ▸ cap)
+    have exact_ : (x^4+y^4)/p^3=h^3*k^2 := by rw [eq,bh,mul_pow,Nat.mul_assoc,Nat.mul_div_cancel_left _ (pow_pos prime.pos _)]
+    have sample : squareQuotient ((x^4+y^4)/p^3) h=true := by
+      simp [squareQuotient,exact_,hp.ne',Nat.mul_div_cancel_left _ (pow_pos hp 3)]
+    have witness := List.any_eq_true.mpr ⟨h,List.mem_range.mpr (show h<B/p+1 by omega),sample⟩
+    simp [scan,hit,←ax,←uy,sg,xp,xy,yh,cop,small,witness] at no
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def band (B base : ℕ) (vs : List ℕ) := vs.zipIdx.all fun (v,i)=>check B (8*(base+i)+1) v
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem in_band {B base p : ℕ} {vs : List ℕ} (pass : band B base vs=true) (prime : p.Prime)
+    (p2 : 2<p) (mod : p%8=1) (lower : base≤p/8) (upper : p/8<base+vs.length) : Excludes B p := by
+  let i:=p/8-base
+  have il : i<vs.length:=by dsimp [i];omega
+  have member : (vs[i],i)∈vs.zipIdx := by
+    exact List.mk_mem_zipIdx_iff_getElem?.mpr (List.getElem?_eq_getElem il)
+  have eq : 8*(base+i)+1=p := by dsimp [i];omega
+  have ok:=List.all_eq_true.mp pass _ member
+  change check B (8*(base+i)+1) vs[i]=true at ok
+  rw [eq] at ok
+  exact sound prime p2 ok
+end PowerfulEuclid.PrimeFactorBound
+
+namespace PowerfulEuclid.PrimeFactorBound
+open PowerfulEuclid.Three PowerfulCRT
+
+/- A divisor of the squarefree part can be composite. All the projective slopes
+modulo its cube and all bounded square quotients suffice. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem exclude_modulus {B D : ℕ} {roots : List ℕ} (positive : 0<D)
+    (big : 2*H^2<D^3) (cover : Covers (D^3) roots) (clear : roots.any (scan B D)=false) :
+    Excludes B D := by
+  intro b k x y cap div xp xy yh cop eq small
+  have larger : H<D^3 := (show H≤2*H^2 by decide).trans_lt big
+  have divides : D^3∣x^4+y^4 := eq ▸ (pow_dvd_pow_of_dvd div 3).trans (dvd_mul_right _ _)
+  obtain ⟨t,ht,sg,ax,uy⟩:=all_large larger big (cover) divides cop ⟨xp,xy.le.trans yh⟩ ⟨xp.trans xy,yh⟩
+  have no : scan B D t=false:=Bool.eq_false_iff.mpr ((List.any_eq_false.mp clear) t ht)
+  cases hit : descend H 96 ⟨D^3,t,1,0,1⟩ with
+  | none=>simp [scan,hit] at no
+  | some f=>
+    have frame:=descend_correct _ _ _ hit
+    rw [frame] at sg ax uy
+    have hpos:=Nat.pos_of_ne_zero (show b≠0 by rintro rfl;simp at eq;nlinarith [Nat.pow_pos xp (n:=4)])
+    obtain ⟨h,bh⟩:=div
+    have hp : 0<h := by rw [bh] at hpos;exact Nat.pos_of_mul_pos_left hpos
+    have hh : h≤B/D := (Nat.le_div_iff_mul_le positive).mpr (by simpa [Nat.mul_comm] using bh ▸ cap)
+    have exact_ : (x^4+y^4)/D^3=h^3*k^2 := by rw [eq,bh,mul_pow,Nat.mul_assoc,Nat.mul_div_cancel_left _ (pow_pos positive _)]
+    have sample : squareQuotient ((x^4+y^4)/D^3) h=true := by
+      simp [squareQuotient,exact_,hp.ne',Nat.mul_div_cancel_left _ (pow_pos hp 3)]
+    have witness := List.any_eq_true.mpr ⟨h,List.mem_range.mpr (show h<B/D+1 by omega),sample⟩
+    simp [scan,hit,←ax,←uy,sg,xp,xy,yh,cop,small,witness] at no
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def pairCheck (B : ℕ) (a c : RootData) :=
+  let d:=a.p*c.p
+  let roots:=compose (a.p^3) (c.p^3) a.rs c.rs
+  decide (a.p≠2 ∧ c.p≠2 ∧ a.p^3∣a.lift^4+1 ∧ c.p^3∣c.lift^4+1 ∧ a.p.Coprime c.p ∧ 2*H^2<d^3) && !(roots.any (scan B d))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem pair_sound {B : ℕ} {a c : RootData} (ap : a.p.Prime) (cp : c.p.Prime) (test : pairCheck B a c=true) : Excludes B (a.p*c.p) := by
+  simp only [pairCheck,Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true'] at test
+  obtain ⟨⟨a2,c2,al,cl,cop,big⟩,clear⟩:=test
+  have aa : a.ok=true:=decide_eq_true ⟨ap,a2,al⟩
+  have cc : c.ok=true:=decide_eq_true ⟨cp,c2,cl⟩
+  apply exclude_modulus (Nat.mul_pos ap.pos cp.pos) big _ clear
+  rw [Nat.mul_pow]
+  exact compose_cover (pow_pos ap.pos _) (pow_pos cp.pos _) ((cop.pow_left _).pow_right _)
+    (a.cover aa) (c.cover cc)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def withFactor (B : ℕ) (a : RootData) (q v : ℕ) := if 1<v ∧ v<q ∧ v∣q then true else pairCheck B a ⟨q,v⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def pairBand (B : ℕ) (a : RootData) (base : ℕ) (vs : List ℕ) :=
+  vs.zipIdx.all fun (v,i)=>withFactor B a (8*(base+i)+1) v
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem in_pair_band {B base q : ℕ} {a : RootData} {vs : List ℕ} (passed : pairBand B a base vs=true)
+    (first : a.p.Prime) (prime : q.Prime) (mod : q%8=1) (lo : base≤q/8) (hi : q/8<base+vs.length) : Excludes B (a.p*q) := by
+  let i:=q/8-base
+  have il : i<vs.length:=by dsimp [i];omega
+  have member : (vs[i],i)∈vs.zipIdx := List.mk_mem_zipIdx_iff_getElem?.mpr (List.getElem?_eq_getElem il)
+  have eq : 8*(base+i)+1=q := by dsimp [i];omega
+  have ok:=List.all_eq_true.mp passed _ member
+  change withFactor B a (8*(base+i)+1) vs[i]=true at ok
+  rw [eq] at ok
+  have no : ¬(1<vs[i] ∧ vs[i]<q ∧ vs[i]∣q) := by
+    rintro ⟨x,y,dvd⟩
+    rcases (Nat.dvd_prime prime).mp dvd with h|h <;> omega
+  simp only [withFactor,if_neg no] at ok
+  exact pair_sound first prime ok
+end PowerfulEuclid.PrimeFactorBound
+
+namespace PowerfulEuclid.Three
+open PowerfulCRT
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def coeff (m n c : ℕ) := m*n+1-c
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def goodCoeff (m n c : ℕ) : Bool :=
+  let a := coeff m n c
+  decide (m.Coprime n ∧ a ≡ 1 [MOD m] ∧ c ≡ 0 [MOD m] ∧ a ≡ 0 [MOD n] ∧ c ≡ 1 [MOD n])
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def fusion (m n c : ℕ) (xs ys : List ℕ) :=
+  xs.flatMap fun x => ys.map fun y => (x*coeff m n c+y*c)%(m*n)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem fusion_covers {m n c : ℕ} {xs ys : List ℕ} (rel : goodCoeff m n c=true)
+    (X : Covers m xs) (Y : Covers n ys) : Covers (m*n) (fusion m n c xs ys) := by
+  obtain ⟨co,am,bm,an,bn⟩ := of_decide_eq_true rel
+  intro t root
+  have hx := X t ((dvd_mul_right m n).trans root)
+  have hy := Y t ((dvd_mul_left n m).trans root)
+  refine List.mem_flatMap.mpr ⟨t%m,hx,List.mem_map.mpr ⟨t%n,hy,?_⟩⟩
+  apply (Nat.modEq_and_modEq_iff_modEq_mul co).mp
+  constructor
+  · have h := (((Nat.mod_modEq t m).mul am).add (bm.mul_left (t%n)))
+    simpa using h
+  · have h := ((an.mul_left (t%m)).add ((Nat.mod_modEq t n).mul bn))
+    simpa using h
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+structure Coded where
+  row : Entry
+  first : ℕ
+  last : ℕ
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Coded.data (v : Coded) :=
+  let z:=v.row
+  fusion (z.a.p^3*z.b.p^3) (z.c.p^3) v.last
+    (fusion (z.a.p^3) (z.b.p^3) v.first z.a.rs z.b.rs) z.c.rs
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Coded.accepts (v : Coded) : Bool :=
+  let z:=v.row.triple
+  z.a.ok && z.b.ok && z.c.ok && goodCoeff (z.a.p^3) (z.b.p^3) v.first &&
+    goodCoeff (z.a.p^3*z.b.p^3) (z.c.p^3) v.last && decide (2*1325648472^2<z.d^3) &&
+    !(v.data.any (fastMaybe z.d 1325648472 3088257489493360278725196965477359217 z.bad))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem Coded.sound (v : Coded) (ok : v.accepts=true) : ExcludesDivisor v.row.triple.d := by
+  obtain ⟨⟨⟨⟨⟨⟨a,b⟩,c⟩,first⟩,last⟩,big⟩,rest⟩ := by
+    simpa only [Coded.accepts,Bool.and_eq_true] using ok
+  have bigp : 2*1325648472^2<v.row.triple.d^3 := of_decide_eq_true big
+  have cover := fusion_covers last (fusion_covers first (v.row.a.cover a) (v.row.b.cover b)) (v.row.c.cover c)
+  apply exclude_divisor (roots:=v.data) (bad:=v.row.triple.bad) (by omega) bigp
+  · intro p hp
+    obtain ⟨f,_,rfl⟩ := List.mem_map.mp hp
+    exact f.property
+  · simpa only [Entry.triple,Triple.d,mul_pow,Coded.data] using cover
+  · have clear : ∀ t∈v.data, fastMaybe v.row.triple.d 1325648472 3088257489493360278725196965477359217 v.row.triple.bad t=false := by simpa using rest
+    simpa using fun t ht => fast_clear _ (clear t ht)
+end PowerfulEuclid.Three
+
+namespace PowerfulEuclid.Three.Directions
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def onLine (M t a c : ℕ) : Bool :=
+  decide (a ≡ t*c [MOD M] ∨ a+t*c ≡ 0 [MOD M])
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem collinear {M H t a c x y : ℕ} (pos : 0<a) (yp : 0<y)
+    (cap : H*(a+c)<M) (xh : x≤H) (yh : y≤H) (line : x ≡ t*y [MOD M])
+    (check : onLine M t a c=true) : x*c=y*a := by
+  have lim : x*c+y*a<M := calc
+    _ ≤ H*c+H*a := Nat.add_le_add (Nat.mul_le_mul_right _ xh) (Nat.mul_le_mul_right _ yh)
+    _ = H*(a+c) := by ring
+    _ < M := cap
+  rcases of_decide_eq_true check with plus|minus
+  · have a1 := line.mul_right c
+    have a2 := plus.mul_left y
+    have h : x*c ≡ y*a [MOD M] := a1.trans ((show t*y*c=y*(t*c) by ring) ▸ a2.symm)
+    change _%M=_%M at h
+    simpa only [Nat.mod_eq_of_lt (show x*c<M by omega),Nat.mod_eq_of_lt (show y*a<M by omega)] using h
+  · have h : x*c+y*a ≡ 0 [MOD M] := calc
+      _ ≡ (t*y)*c+y*a [MOD M] := (line.mul_right _).add_right _
+      _ = y*(a+t*c) := by ring
+      _ ≡ y*0 [MOD M] := minus.mul_left _
+      _ = 0 := by simp
+    have e : x*c+y*a=0 := by simpa only [Nat.ModEq,Nat.mod_eq_of_lt lim,Nat.zero_mod] using h
+    have := Nat.mul_pos yp pos
+    omega
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem normalized {a c x y : ℕ} (ap : 0<a) (xp : 0<x) (cop : x.Coprime y) (line : x*c=y*a) :
+    a/(a.gcd c)=x ∧ c/(a.gcd c)=y := by
+  obtain ⟨l,eq⟩ := cop.dvd_of_dvd_mul_left (show x∣y*a from line ▸ dvd_mul_right _ _)
+  have cp : c=y*l := Nat.eq_of_mul_eq_mul_left xp (by rw [line,eq];ring)
+  have lp : 0<l := by
+    by_contra! no
+    have zero : l=0 := by omega
+    simp [eq,zero] at ap
+  rw [eq,cp,Nat.gcd_mul_right,cop.gcd_eq_one]
+  simp [lp]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def harmless (M H cap : ℕ) (bad : List ℕ) (a c : ℕ) :=
+  let x:=a/a.gcd c
+  let y:=c/a.gcd c
+  let z:=x^4+y^4
+  if x≠y ∧ x≤H ∧ y≤H ∧ M∣z ∧ z<cap then hasSimple bad z else true
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem harmless_swap (M H cap : ℕ) (bad : List ℕ) (a c : ℕ) :
+    harmless M H cap bad a c=harmless M H cap bad c a := by
+  simp only [harmless,Nat.gcd_comm c a,Nat.add_comm ((c/(a.gcd c))^4) ((a/(a.gcd c))^4)]
+  by_cases h : a/a.gcd c=c/a.gcd c <;> simp [h,ne_comm,and_left_comm]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def usable (M H cap : ℕ) (bad : List ℕ) (v : ℕ×ℕ) :=
+  decide (0<v.1 ∧ 0<v.2 ∧ H*(v.1+v.2)<M) && harmless M H cap bad v.1 v.2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def parallel (M t : ℕ) (v : ℕ×ℕ) := onLine M t v.1 v.2 || onLine M t v.2 v.1
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem clash_Directions {M H cap x y t a c b k : ℕ} {bad : List ℕ} (pr : ∀ p∈bad,p.Prime)
+    (ap : 0<a) (xp : 0<x) (xy : x<y) (yh : y≤H) (cop : x.Coprime y)
+    (div : M∣x^4+y^4) (under : x^4+y^4<cap) (eq : x^4+y^4=b^3*k^2)
+    (line : x ≡ t*y [MOD M]) (low : H*(a+c)<M)
+    (check : onLine M t a c=true) (safe : harmless M H cap bad a c=true) : False := by
+  obtain ⟨rx,ry⟩ := normalized ap xp cop (collinear ap (xp.trans xy) low (xy.le.trans yh) yh line check)
+  have fact : x≠y ∧ x≤H ∧ y≤H ∧ M∣x^4+y^4 ∧ x^4+y^4<cap := ⟨xy.ne,xy.le.trans yh,yh,div,under⟩
+  simp only [harmless,rx,ry,if_pos fact] at safe
+  rw [eq,noSimple b k pr] at safe
+  contradiction
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem eliminates {D : ℕ} (pos : 0<D) {roots : List ℕ} (cover : PowerfulCRT.Covers (D^3) roots)
+    (dirs : List (ℕ×ℕ)) (bad : List ℕ) (pr : ∀ p∈bad,p.Prime)
+    (usable_ : dirs.all (usable (D^3) 1325648472 3088257489493360278725196965477359217 bad)=true)
+    (covers : roots.all (fun t => dirs.any (parallel (D^3) t))=true) : ExcludesDivisor D := by
+  intro b k x y dv xp xy yp cop eq cap
+  have div : D^3 ∣ x^4+y^4 := eq ▸ (pow_dvd_pow_of_dvd dv 3).trans (dvd_mul_right _ _)
+  obtain ⟨t,lt,root,line⟩ := PowerfulLattice.fourth_root_slope (pow_pos pos 3) cop div
+  have mem := cover t root
+  rw [Nat.mod_eq_of_lt lt] at mem
+  obtain ⟨v,hv,hit⟩ := List.any_eq_true.mp (List.all_eq_true.mp covers t mem)
+  obtain ⟨first,safe⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp usable_ v hv)
+  obtain ⟨ap,cp,low⟩ := of_decide_eq_true first
+  rcases Bool.or_eq_true_iff.mp hit with straight|swapped
+  · exact clash_Directions pr ap xp xy yp cop div cap eq line low straight safe
+  · exact clash_Directions pr cp xp xy yp cop div cap eq line (by rwa [Nat.add_comm]) swapped ((harmless_swap _ _ _ _ _ _).symm ▸ safe)
+end PowerfulEuclid.Three.Directions
+
+namespace PowerfulEuclid.PrimeFactorBound.ShortPairs
+open PowerfulEuclid.Three PowerfulEuclid.Three.Directions PowerfulCRT
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def vec (z i:ℕ) : ℕ×ℕ := ((z >>> (64+112*i))%2^56,(z >>> (120+112*i))%2^56)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def den (u:RootData) := u.p^3
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def guard (D:ℕ) (v:ℕ×ℕ) :=
+  decide (0<v.1 ∧ 0<v.2 ∧ H*(v.1+v.2)<D^3 ∧ v.1.Coprime v.2) &&
+  (H<v.1 || H<v.2 || N≤v.1^4+v.2^4 || v.1=v.2 ||
+    ((v.1^4+v.2^4)/D^3).sqrt^2≠(v.1^4+v.2^4)/D^3)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def directions (a d:RootData) (z:ℕ) :=
+  let m:=den a
+  let n:=den d
+  let c:=m*(z%2^64)
+  let vs:=(List.range 4).map (vec z)
+  goodCoeff m n c && decide (a.p≠2 ∧ d.p≠2 ∧ m∣a.lift^4+1 ∧ n∣d.lift^4+1) &&
+    vs.all (guard (a.p*d.p)) && (fusion m n c a.rs d.rs).all (fun t=>vs.any (parallel (m*n) t))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem clash_ShortPairRows {D a c x y k t:ℕ} (test:guard D (a,c)=true)
+    (xp:0<x) (yp:0<y) (xh:x≤H) (yh:y≤H) (co:x.Coprime y) (ne:x≠y)
+    (eq:x^4+y^4=D^3*k^2) (cap:x^4+y^4<N) (line:x ≡ t*y [MOD D^3])
+    (aligned:onLine (D^3) t a c=true) : False := by
+  obtain ⟨g,good⟩:=Bool.and_eq_true_iff.mp test
+  obtain ⟨ap,_,short,ac⟩:=of_decide_eq_true g
+  obtain ⟨ax,cy⟩:=normalized ap xp co (collinear ap yp short xh yh line aligned)
+  simp only [ac.gcd_eq_one,Nat.div_one] at ax cy
+  subst a;subst c
+  have pos : 0<D^3:=by omega
+  have val : (x^4+y^4)/D^3=k^2:=by rw [eq,Nat.mul_div_cancel_left _ pos]
+  simp [xh.not_gt,yh.not_gt,cap.not_ge,ne,val,Nat.sqrt_eq] at good
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem directions_sound {a d:RootData} {z:ℕ} (ap:a.p.Prime) (dp:d.p.Prime)
+    (pass:directions a d z=true) : Excludes (a.p*d.p) (a.p*d.p) := by
+  simp only [directions,Bool.and_eq_true,decide_eq_true_eq] at pass
+  obtain ⟨⟨⟨coeff,⟨an,dn,ar,dr⟩⟩,valid⟩,tested⟩:=pass
+  have cover:=fusion_covers coeff (a.cover (decide_eq_true ⟨ap,an,ar⟩)) (d.cover (decide_eq_true ⟨dp,dn,dr⟩))
+  intro b k x y bound dv xp xy yh co eq cap
+  have bp : 0<b:=by
+    by_contra! h
+    rw [show b=0 by omega] at eq
+    simp at eq
+    omega
+  have same : b=a.p*d.p:=le_antisymm bound (Nat.le_of_dvd bp dv)
+  subst b
+  have ppos:=Nat.mul_pos ap.pos dp.pos
+  have div : (a.p*d.p)^3∣x^4+y^4:=eq ▸ dvd_mul_right _ _
+  obtain ⟨t,lt,root,line⟩:=PowerfulLattice.fourth_root_slope (pow_pos ppos 3) co div
+  rw [Nat.mul_pow] at lt root
+  have member:=cover t root
+  rw [Nat.mod_eq_of_lt (show t<den a*den d from lt)] at member
+  obtain ⟨v,hv,par⟩:=List.any_eq_true.mp (List.all_eq_true.mp tested t member)
+  have g:=List.all_eq_true.mp valid v hv
+  rcases v with ⟨u,w⟩
+  change (onLine (a.p^3*d.p^3) t u w || onLine (a.p^3*d.p^3) t w u) = true at par
+  rw [←Nat.mul_pow] at par
+  rcases Bool.or_eq_true_iff.mp par with s|s
+  · exact clash_ShortPairRows g xp (xp.trans xy) (xy.le.trans yh) yh co xy.ne eq cap line s
+  · have flip : guard (a.p*d.p) (w,u)=true:=by
+      simpa only [guard,Nat.add_comm,and_assoc,and_left_comm,and_comm,Nat.coprime_comm,
+        eq_comm,Bool.or_assoc,Bool.or_left_comm,Bool.or_comm] using g
+    exact clash_ShortPairRows flip xp (xp.trans xy) (xy.le.trans yh) yh co xy.ne eq cap line s
+end PowerfulEuclid.PrimeFactorBound.ShortPairs
+
+namespace PowerfulEuclid.PrimeFactorBound.ShortPairs
+open PowerfulEuclid.Three PowerfulEuclid.Three.Directions PowerfulCRT
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem zroot_NormalizedQuarticSlopes {n r:ℕ} (dv:n∣r^4+1) : (r:ZMod n)^4= -1:=by
+  have z:=(ZMod.natCast_eq_zero_iff _ _).mpr dv
+  push_cast at z
+  linear_combination z
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem deroot_NormalizedQuarticSlopes {n r:ℕ} (zero:(r:ZMod n)^4= -1) : n∣r^4+1:=by
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  push_cast;linear_combination zero
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def sheets (a d:RootData) (c:ℕ) := fusion (den a) (den d) c [a.lift%(den a)] d.rs
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem include_sheet_NormalizedQuarticSlopes {a d:RootData} {c v:ℕ} (coeff:goodCoeff (den a) (den d) c=true)
+    (valid:d.ok=true) (root:den d∣v^4+1) (first:v ≡ a.lift [MOD den a]) :
+    v%(den a*den d)∈sheets a d c:=by
+  obtain ⟨co,am,bm,an,bn⟩:=of_decide_eq_true coeff
+  obtain h:=d.cover valid v root
+  unfold sheets fusion
+  apply List.mem_flatMap.mpr
+  refine ⟨a.lift%(den a),by simp,List.mem_map.mpr ⟨v%(den d),h,?_⟩⟩
+  apply (Nat.modEq_and_modEq_iff_modEq_mul co).mp
+  constructor
+  · have l:=(((Nat.mod_modEq a.lift (den a)).trans first.symm).mul am).add (bm.mul_left (v%(den d)))
+    simpa using l
+  · have l:=((an.mul_left (a.lift%(den a))).add ((Nat.mod_modEq v (den d)).mul bn))
+    simpa using l
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def Orbit4 {n:ℕ} (t w:ZMod n) := w=t ∨ w= -t ∨ w=t^3 ∨ w= -(t^3)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem orbit_root_NormalizedQuarticSlopes {n:ℕ} {t w:ZMod n} (root:t^4= -1) (h:Orbit4 t w) : w^4= -1:=by
+  have cube : (t^3)^4= -1:=by rw [←pow_mul,show 3*4=4*3 by decide,pow_mul,root];norm_num
+  rcases h with e|e|e|e
+  · rw [e];exact root
+  · rw [e];simpa only [Even.neg_pow (n:=4) (by decide : Even (4:ℕ))] using root
+  · rw [e];exact cube
+  · rw [e];simpa only [Even.neg_pow (n:=4) (by decide : Even (4:ℕ))] using cube
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem orbit_sheets {a d:RootData} {c t:ℕ} (ap:a.p.Prime) (an:a.p≠2) (ar:den a∣a.lift^4+1)
+    (dp:d.p.Prime) (dv:d.ok=true) (coeff:goodCoeff (den a) (den d) c=true)
+    (quartic:den a*den d∣t^4+1) : ∃ s∈sheets a d c,
+    Orbit4 (t:ZMod (den a*den d)) s := by
+  let M:=den a*den d
+  have mp:0<M:=Nat.mul_pos (pow_pos ap.pos _) (pow_pos dp.pos _)
+  let : NeZero M:=⟨mp.ne'⟩
+  let project:ZMod M→+*ZMod (den a):=ZMod.castHom (dvd_mul_right _ _) _
+  have rt:=zroot_NormalizedQuarticSlopes quartic
+  have rtA:=zroot_NormalizedQuarticSlopes ((dvd_mul_right (den a) (den d)).trans quartic)
+  have four:=PowerfulHensel.four_roots_prime_power ap an (by decide : 0<3) (zroot_NormalizedQuarticSlopes ar) rtA
+  have find : ∃ z:ZMod M,Orbit4 (t:ZMod M) z ∧ project z=a.lift:=by
+    rcases four with e|e|e|e
+    · exact ⟨t,Or.inl rfl,by rw [map_natCast];exact e.symm⟩
+    · exact ⟨-(t:ZMod M),Or.inr (Or.inl rfl),by rw [map_neg,map_natCast];exact e.symm⟩
+    · exact ⟨(t:ZMod M)^3,Or.inr (Or.inr (Or.inl rfl)),by rw [map_pow,map_natCast];exact e.symm⟩
+    · exact ⟨-((t:ZMod M)^3),Or.inr (Or.inr (Or.inr rfl)),by rw [map_neg,map_pow,map_natCast];exact e.symm⟩
+  obtain ⟨z,orbit,pa⟩:=find
+  have zc : (z.val:ZMod M)=z:=ZMod.natCast_zmod_val _
+  have first : z.val ≡ a.lift [MOD den a]:=by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    rw [←map_natCast project,zc] <;> assumption
+  have all : M∣z.val^4+1:=by
+    apply deroot_NormalizedQuarticSlopes;rw [zc];exact orbit_root_NormalizedQuarticSlopes rt orbit
+  have pick:=include_sheet_NormalizedQuarticSlopes coeff dv ((dvd_mul_left (den d) (den a)).trans all) first
+  change z.val%M∈_ at pick
+  rw [Nat.mod_eq_of_lt z.val_lt] at pick
+  refine ⟨z.val,pick,?_⟩
+  change Orbit4 (t:ZMod M) (z.val:ZMod M)
+  rwa [zc]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem line_equiv_NormalizedQuarticSlopes {M s u v:ℕ} : onLine M s u v=true ↔
+    (u:ZMod M)=s*v ∨ (u:ZMod M)= -(s*v):=by
+  unfold onLine
+  rw [decide_eq_true_eq]
+  constructor
+  · rintro (l|r)
+    · left;simpa only [Nat.cast_mul] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr l
+    · right
+      have z:=(ZMod.natCast_eq_natCast_iff _ _ _).mpr r
+      push_cast at z;linear_combination z
+  · rintro (l|r)
+    · left;exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (by simpa only [Nat.cast_mul] using l)
+    · right;apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+      push_cast;linear_combination r
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem orbit_parallel {M t s u v:ℕ} (rt:M∣t^4+1) (orb:Orbit4 (t:ZMod M) s)
+    (line:onLine M s u v=true) : parallel M t (u,v)=true:=by
+  change (onLine M t u v || onLine M t v u)=true
+  rw [Bool.or_eq_true,line_equiv_NormalizedQuarticSlopes,line_equiv_NormalizedQuarticSlopes]
+  obtain al:=line_equiv_NormalizedQuarticSlopes.mp line
+  have root:=zroot_NormalizedQuarticSlopes rt
+  have rot (e:(u:ZMod M)=t^3*v ∨ (u:ZMod M)= -(t^3*v)) :
+      (v:ZMod M)=t*u ∨ (v:ZMod M)= -(t*u):=by
+    rcases e with e|e
+    · right;rw [e];linear_combination (v:ZMod M)*root
+    · left;rw [e];linear_combination (v:ZMod M)*root
+  rcases orb with e|e|e|e
+  · left;simpa only [e] using al
+  · left;rw [e,neg_mul,neg_neg,or_comm] at al;exact al
+  · right;apply rot;simpa only [e] using al
+  · right;apply rot;rw [e,neg_mul,neg_neg,or_comm] at al;exact al
+
+
+end PowerfulEuclid.PrimeFactorBound.ShortPairs
+
+namespace PowerfulEuclid.PrimeFactorBound.ShortPairs
+open PowerfulEuclid.Three PowerfulEuclid.Three.Directions PowerfulCRT
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def checkSheets (D:ℕ) : List ℕ → List (ℕ×ℕ) → Bool
+  | [],_=>true
+  | _::_,[]=>false
+  | t::ts,v::vs=> guard D v && onLine (D^3) t v.1 v.2 && checkSheets D ts vs
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem sheet_witness {D:ℕ} {ts:List ℕ} {vs:List (ℕ×ℕ)} (ok:checkSheets D ts vs=true)
+    {t:ℕ} (mem:t∈ts) : ∃ u w:ℕ,guard D (u,w)=true ∧ onLine (D^3) t u w=true:=by
+  induction ts generalizing vs with
+  | nil=>simp at mem
+  | cons head tail ih=>
+    cases vs with
+    | nil=>simp [checkSheets] at ok
+    | cons v vs=>
+      obtain ⟨⟨g,l⟩,next⟩:=Bool.and_eq_true_iff.mp ok |> fun h=>And.intro (Bool.and_eq_true_iff.mp h.1) h.2
+      rcases List.mem_cons.mp mem with rfl|m
+      · exact ⟨v.1,v.2,g,l⟩
+      · exact ih next m
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def fourSheet (a d:RootData) (z:ℕ) :=
+  let c:=den a*(z%2^64)
+  goodCoeff (den a) (den d) c &&
+    decide (a.p≠2 ∧ d.p≠2 ∧ den a∣a.lift^4+1 ∧ den d∣d.lift^4+1) &&
+    checkSheets (a.p*d.p) (sheets a d c) [vec z 0,vec z 1,vec z 2,vec z 3]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem fourSheet_sound {a d:RootData} {z:ℕ} (ap:a.p.Prime) (dp:d.p.Prime)
+    (pass:fourSheet a d z=true) : Excludes (a.p*d.p) (a.p*d.p):=by
+  simp only [fourSheet,Bool.and_eq_true,decide_eq_true_eq] at pass
+  obtain ⟨⟨coeff,an,dn,ar,dr⟩,checked⟩:=pass
+  intro b k x y bound dv xp xy yh co eq cap
+  have bp : 0<b:=by
+    by_contra! h
+    rw [show b=0 by omega] at eq
+    simp at eq;omega
+  have same : b=a.p*d.p:=le_antisymm bound (Nat.le_of_dvd bp dv)
+  subst b
+  have ppos :=Nat.mul_pos ap.pos dp.pos
+  have div : (a.p*d.p)^3∣x^4+y^4:=eq ▸ dvd_mul_right _ _
+  obtain ⟨t,_,root,line⟩:=PowerfulLattice.fourth_root_slope (pow_pos ppos 3) co div
+  have rt : den a*den d∣t^4+1:=by simpa only [den,Nat.mul_pow] using root
+  obtain ⟨s,mem,orb⟩:=orbit_sheets ap an ar dp (decide_eq_true ⟨dp,dn,dr⟩) coeff rt
+  obtain ⟨u,w,g,along⟩:=sheet_witness checked mem
+  have par :=orbit_parallel rt orb (by simpa only [den,Nat.mul_pow] using along : onLine (den a*den d) s u w=true)
+  change (onLine (a.p^3*d.p^3) t u w || onLine (a.p^3*d.p^3) t w u)=true at par
+  rw [←Nat.mul_pow] at par
+  rcases Bool.or_eq_true_iff.mp par with s|s
+  · exact PowerfulEuclid.PrimeFactorBound.ShortPairs.clash_ShortPairRows g xp (xp.trans xy) (xy.le.trans yh) yh co xy.ne eq cap line s
+  · have flip : guard (a.p*d.p) (w,u)=true:=by
+      simpa only [guard,Nat.add_comm,and_assoc,and_left_comm,and_comm,Nat.coprime_comm,
+        eq_comm,Bool.or_assoc,Bool.or_left_comm,Bool.or_comm] using g
+    exact PowerfulEuclid.PrimeFactorBound.ShortPairs.clash_ShortPairRows flip xp (xp.trans xy) (xy.le.trans yh) yh co xy.ne eq cap line s
+
+end PowerfulEuclid.PrimeFactorBound.ShortPairs
+
+namespace PowerfulEuclid.PrimeFactorBound.NativeSemi
+open PowerfulEuclid.Three PowerfulEuclid.Three.Directions ShortPairs
+/- Prefixes of Euclid's algorithm supply candidate vectors. Every returned
+code is checked by the independent congruence and determinant test. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def findVector (M t:ℕ) : ℕ→ℕ→ℕ→ℕ→ℕ→Option (ℕ×ℕ)
+  | 0,_,_,_,_=>none
+  | n+1,r0,r,v0,v=>
+    if r=0 then none else
+      if H*(r+v)<M then
+        let g:=r.gcd v
+        let x:=r/g
+        let y:=v/g
+        if x<2^56 ∧ y<2^56 ∧ onLine M t x y then some (x,y)
+        else findVector M t n r (r0%r) v (v0+(r0/r)*v)
+      else findVector M t n r (r0%r) v (v0+(r0/r)*v)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def appendVectors (M:ℕ) : ℕ→List ℕ→Option ℕ
+  | _,[]=>some 0
+  | i,t::ts=>do
+    let (x,y)←findVector M t 128 M t 0 1
+    let rest←appendVectors M (i+1) ts
+    return rest+((x+(y<<<56))<<<(64+112*i))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def computeCode (a d:RootData) :=
+  let m:=den a
+  let n:=den d
+  let inv:=((Nat.gcdA m n)%(n:ℤ)).toNat
+  match appendVectors (m*n) 0 (sheets a d (m*inv)) with
+  | none=>0
+  | some z=>z+inv
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def check (a d:RootData) : Bool :=
+  let b:=a.p*d.p
+  if a.p<d.p ∧ 1520417≤b ∧ b%16=1 ∧ b≤1554494099 then
+    fourSheet a d (computeCode a d) || pairCheck b a d
+  else true
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def scanPairs (as_ ds:List RootData) : Bool:=ds.all fun d=>as_.all fun a=>check a d
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem checked_pair {as_ ds:List RootData} (passed:scanPairs as_ ds=true)
+    {a d:RootData} (ha:a∈as_) (hd:d∈ds) (ap:a.p.Prime) (dp:d.p.Prime) (lt:a.p<d.p)
+    (floor:1520417≤a.p*d.p) (res:(a.p*d.p)%16=1) (cap:a.p*d.p≤1554494099) :
+    Excludes (a.p*d.p) (a.p*d.p):=by
+  have test:=List.all_eq_true.mp (List.all_eq_true.mp passed d hd) a ha
+  simp only [check,if_pos (And.intro lt (And.intro floor (And.intro res cap))),Bool.or_eq_true] at test
+  exact test.elim (fourSheet_sound ap dp) (pair_sound ap dp)
+end PowerfulEuclid.PrimeFactorBound.NativeSemi
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def examine (a d : RootData) :=
+  let b:=a.p*d.p
+  if a.p<d.p ∧ 1520417≤b ∧ b%16=1 then pairCheck b a d else true
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def tile (small high : List RootData) := small.all fun a=>high.all (examine a)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem tile_sound {small high : List RootData} (checked : tile small high=true)
+    {a d : RootData} (ma : a∈small) (md : d∈high) (ap : a.p.Prime) (dp : d.p.Prime)
+    (lt : a.p<d.p) (large : 1520417≤a.p*d.p) (shape : (a.p*d.p)%16=1) :
+    Excludes (a.p*d.p) (a.p*d.p) := by
+  have yes:=List.all_eq_true.mp (List.all_eq_true.mp checked a ma) d md
+  simp only [examine,if_pos (And.intro lt (And.intro large shape))] at yes
+  exact pair_sound ap dp yes
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket164864w1024:List RootData:=[⟨164881,3807437402232445⟩,⟨164953,3428525942210153⟩,⟨165001,3819606271240489⟩,⟨165041,3026045812236344⟩,⟨165049,1708796279995674⟩,⟨165089,3876498856732893⟩,⟨165161,3186873918638364⟩,⟨165233,1357298768505514⟩,⟨165313,3885576281140366⟩,⟨165449,3529847385625378⟩,⟨165457,2288738415882494⟩,⟨165553,338895341729632⟩,⟨165569,602512057700270⟩,⟨165601,3752220969382196⟩,⟨165617,4336276362192992⟩,⟨165673,1763762014327231⟩,⟨165713,3757260316287254⟩,⟨165721,3425021900159101⟩,⟨165817,433950732426152⟩,⟨165833,2066640377334972⟩,⟨165857,1626068627036779⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket164864w1024:Array ℕ:=#[3,79,0,3,269,5,3,83,131,3,5,0,3,7,19,3,139,0,3,47,5,3,0,0,3,5,383,3,0,29,3,13,11,3,7,5,3,0,331,3,5,7,3,11,13,3,0,149,3,17,5,3,19,67,3,5,0,3,29,101,3,37,7,3,59,5,3,193,251,3,5,19,3,0,0,3,7,127,3,167,5,3,103,7,3,5,0,3,0,23,3,43,0,3,0,5,3,7,11,3,5,0,3,223,7,3,0,0,3,11,5,3,23,47,3,5,29,3,7,0,3,0,13,3,0,5,3,31]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket164864w1024 : ∀ i:Fin 128,let z:=8*(20608+i.val)+1;let w:=fs_SemiBucket164864w1024[i.val]!;z∈bucket164864w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose164864w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:164864≤z) (hi:z<165888) : ∃ A∈bucket164864w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-20608,by omega⟩
+  have eq : 8*(20608+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket164864w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket0w2048:List RootData:=[⟨17,4514⟩,⟨41,22629⟩,⟨73,91625⟩,⟨89,270241⟩,⟨97,391944⟩,⟨113,823562⟩,⟨137,1992655⟩,⟨193,1048998⟩,⟨233,1620736⟩,⟨241,470221⟩,⟨257,2786458⟩,⟨281,1340430⟩,⟨313,17624592⟩,⟨337,35979553⟩,⟨353,12280447⟩,⟨401,37850836⟩,⟨409,61375292⟩,⟨433,37219735⟩,⟨449,64726166⟩,⟨457,30275086⟩,⟨521,7970573⟩,⟨569,117638182⟩,⟨577,41787885⟩,⟨593,165369709⟩,⟨601,35876153⟩,⟨617,192585305⟩,⟨641,148549504⟩,⟨673,143276925⟩,⟨761,111519358⟩,⟨769,178618110⟩,⟨809,208395403⟩,⟨857,311671858⟩,⟨881,19800256⟩,⟨929,447880861⟩,⟨937,54386358⟩,⟨953,408870199⟩,⟨977,561203894⟩,⟨1009,774624188⟩,⟨1033,239771465⟩,⟨1049,503631655⟩,⟨1097,32470589⟩,⟨1129,1082183320⟩,⟨1153,478878826⟩,⟨1193,112848780⟩,⟨1201,1515860508⟩,⟨1217,336311035⟩,⟨1249,1002032394⟩,⟨1289,1369761798⟩,⟨1297,1228855626⟩,⟨1321,1805661319⟩,⟨1361,455951446⟩,⟨1409,1502178651⟩,⟨1433,1962672283⟩,⟨1481,1536068849⟩,⟨1489,1056900737⟩,⟨1553,3099759374⟩,⟨1601,3032254383⟩,⟨1609,356257714⟩,⟨1657,424957773⟩,⟨1697,4611300817⟩,⟨1721,4296762418⟩,⟨1753,4672292126⟩,⟨1777,4614323569⟩,⟨1801,3457165905⟩,⟨1873,5589426984⟩,⟨1889,6111234156⟩,⟨1913,2948972681⟩,⟨1993,4117993364⟩,⟨2017,6112578572⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket0w2048:Array ℕ:=#[0,3,0,5,3,0,7,3,5,0,3,0,0,3,0,11,3,0,5,3,7,13,3,5,0,3,11,7,3,0,0,3,0,5,3,0,17,3,5,0,3,7,0,3,0,19,3,13,5,3,0,0,3,5,0,3,0,0,3,11,13,3,7,5,3,0,23,3,5,7,3,0,0,3,0,0,3,0,5,3,0,11,3,5,0,3,13,17,3,23,7,3,11,5,3,0,0,3,5,13,3,0,19,3,7,29,3,0,5,3,0,7,3,5,11,3,0,0,3,0,31,3,0,5,3,7,0,3,5,0,3,0,7,3,29,23,3,0,5,3,19,0,3,5,0,3,7,11,3,0,0,3,0,5,3,17,0,3,5,19,3,0,0,3,13,0,3,7,5,3,0,37,3,5,7,3,0,13,3,0,11,3,31,5,3,0,0,3,5,17,3,11,29,3,0,7,3,19,5,3,0,0,3,5,23,3,17,0,3,7,41,3,0,5,3,0,7,3,5,0,3,29,0,3,11,0,3,23,5,3,7,43,3,5,0,3,0,7,3,0,17,3,13,5,3,37,11,3,5,0,3,7,0,3,19,13]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket0w2048 : ∀ i:Fin 256,let z:=8*(0+i.val)+1;let w:=fs_SemiBucket0w2048[i.val]!;z∈bucket0w2048.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose0w2048 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:0≤z) (hi:z<2048) : ∃ A∈bucket0w2048,A.p=z:=by
+  let i:Fin 256:=⟨z/8-0,by omega⟩
+  have eq : 8*(0+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket0w2048 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket2048w2048:List RootData:=[⟨2081,4400142450⟩,⟨2089,4895259667⟩,⟨2113,5373482832⟩,⟨2129,8775063953⟩,⟨2137,5948775183⟩,⟨2153,6059999827⟩,⟨2161,381074727⟩,⟨2273,7627505635⟩,⟨2281,8431783856⟩,⟨2297,6947844832⟩,⟨2377,8977041799⟩,⟨2393,10226552446⟩,⟨2417,11400857277⟩,⟨2441,6912542287⟩,⟨2473,6855367183⟩,⟨2521,12545141535⟩,⟨2593,10593375407⟩,⟨2609,3800158763⟩,⟨2617,3771621008⟩,⟨2633,11849315345⟩,⟨2657,13441307987⟩,⟨2689,5111284121⟩,⟨2713,2601240738⟩,⟨2729,6062373478⟩,⟨2753,14878787002⟩,⟨2777,4479009191⟩,⟨2801,6457882539⟩,⟨2833,17013258988⟩,⟨2857,8625001090⟩,⟨2897,4464890484⟩,⟨2953,2195739525⟩,⟨2969,19755986728⟩,⟨3001,13705521274⟩,⟨3041,22455941969⟩,⟨3049,10392560232⟩,⟨3089,13434291849⟩,⟨3121,7010065331⟩,⟨3137,16640208188⟩,⟨3169,1669006484⟩,⟨3209,8955122065⟩,⟨3217,11698901012⟩,⟨3257,16684867651⟩,⟨3313,8560786309⟩,⟨3329,1208188061⟩,⟨3361,6958106859⟩,⟨3433,28485576789⟩,⟨3449,34400426974⟩,⟨3457,14240200568⟩,⟨3529,28552589788⟩,⟨3593,36682792427⟩,⟨3617,11090473660⟩,⟨3673,30150017832⟩,⟨3697,20608500730⟩,⟨3761,24386488325⟩,⟨3769,15672493656⟩,⟨3793,26582562469⟩,⟨3833,29303591659⟩,⟨3881,8277840815⟩,⟨3889,40397698595⟩,⟨3929,13017077890⟩,⟨4001,59951993338⟩,⟨4049,58112628044⟩,⟨4057,58377519609⟩,⟨4073,42937746361⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket2048w2048:Array ℕ:=#[3,11,5,3,0,0,3,5,0,3,0,0,3,0,0,3,7,5,3,31,47,3,5,7,3,13,37,3,0,0,3,0,5,3,11,17,3,5,13,3,23,0,3,0,7,3,0,5,3,0,31,3,5,0,3,19,11,3,7,0,3,43,5,3,13,7,3,5,0,3,0,0,3,0,19,3,0,5,3,7,0,3,5,0,3,0,7,3,0,11,3,0,5,3,0,53,3,5,0,3,7,0,3,13,43,3,0,5,3,23,29,3,5,0,3,0,13,3,41,0,3,7,5,3,0,0,3,5,7,3,0,19,3,11,0,3,0,5,3,29,0,3,5,31,3,0,0,3,53,7,3,0,5,3,17,11,3,5,0,3,0,47,3,7,0,3,11,5,3,19,7,3,5,0,3,0,0,3,23,59,3,13,5,3,7,0,3,5,11,3,43,7,3,0,13,3,0,5,3,11,41,3,5,0,3,7,0,3,47,61,3,37,5,3,0,0,3,5,0,3,13,11,3,0,23,3,7,5,3,0,0,3,5,7,3,0,31,3,59,17,3,41,5,3,0,19,3,5,37,3,0,0,3,0,7,3]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket2048w2048 : ∀ i:Fin 256,let z:=8*(256+i.val)+1;let w:=fs_SemiBucket2048w2048[i.val]!;z∈bucket2048w2048.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose2048w2048 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:2048≤z) (hi:z<4096) : ∃ A∈bucket2048w2048,A.p=z:=by
+  let i:Fin 256:=⟨z/8-256,by omega⟩
+  have eq : 8*(256+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket2048w2048 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket4096w2048:List RootData:=[⟨4129,8173847628⟩,⟨4153,15663043054⟩,⟨4177,15423941471⟩,⟨4201,16415098275⟩,⟨4217,30488626871⟩,⟨4241,27054002981⟩,⟨4273,27007271188⟩,⟨4289,34098860883⟩,⟨4297,7042792602⟩,⟨4337,4754155122⟩,⟨4409,9258061597⟩,⟨4441,46014962981⟩,⟨4457,29648458307⟩,⟨4481,36093871191⟩,⟨4513,71149794138⟩,⟨4561,68000381689⟩,⟨4649,2122228783⟩,⟨4657,16478757056⟩,⟨4673,86218222387⟩,⟨4721,89111351754⟩,⟨4729,100413825589⟩,⟨4793,20156226798⟩,⟨4801,10526599101⟩,⟨4817,33348605278⟩,⟨4889,64675914480⟩,⟨4937,85232491520⟩,⟨4969,111139029861⟩,⟨4993,6901691548⟩,⟨5009,121341237805⟩,⟨5081,1439352045⟩,⟨5113,77472330299⟩,⟨5153,5490723765⟩,⟨5209,104485485372⟩,⟨5233,120938186628⟩,⟨5273,58689256124⟩,⟨5281,137155328729⟩,⟨5297,49964544367⟩,⟨5393,10547931212⟩,⟨5417,113867540281⟩,⟨5441,112682169879⟩,⟨5449,104182177374⟩,⟨5521,19269607270⟩,⟨5569,14799657493⟩,⟨5641,133149093971⟩,⟨5657,73698999393⟩,⟨5689,156502627750⟩,⟨5737,114121051886⟩,⟨5801,55494248720⟩,⟨5849,149741292136⟩,⟨5857,21919236902⟩,⟨5881,102399918292⟩,⟨5897,102935648951⟩,⟨5953,144726164019⟩,⟨6073,77408552469⟩,⟨6089,100989150325⟩,⟨6113,29750626881⟩,⟨6121,219488854206⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket4096w2048:Array ℕ:=#[17,5,3,13,0,3,5,0,3,11,0,3,7,0,3,0,5,3,0,7,3,5,0,3,0,0,3,19,29,3,0,5,3,7,17,3,5,23,3,0,7,3,11,0,3,0,5,3,0,67,3,5,0,3,7,13,3,29,0,3,23,5,3,43,11,3,5,41,3,0,0,3,0,31,3,7,5,3,0,0,3,5,7,3,19,17,3,0,0,3,0,5,3,47,13,3,5,11,3,0,59,3,17,7,3,0,5,3,11,0,3,5,0,3,0,29,3,7,71,3,13,5,3,0,7,3,5,0,3,23,11,3,0,13,3,31,5,3,7,0,3,5,0,3,29,7,3,0,0,3,0,5,3,17,73,3,5,53,3,7,19,3,0,11,3,0,5,3,0,0,3,5,13,3,11,23,3,37,0,3,7,5,3,67,0,3,5,7,3,71,41,3,43,0,3,0,5,3,13,0,3,5,29,3,17,0,3,11,7,3,53,5,3,0,37,3,5,19,3,0,0,3,7,0,3,0,5,3,31,7,3,5,0,3,47,43,3,13,17,3,11,5,3,7,23,3,5,0,3,0,7,3,0,0,3,17]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket4096w2048 : ∀ i:Fin 256,let z:=8*(512+i.val)+1;let w:=fs_SemiBucket4096w2048[i.val]!;z∈bucket4096w2048.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose4096w2048 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:4096≤z) (hi:z<6144) : ∃ A∈bucket4096w2048,A.p=z:=by
+  let i:Fin 256:=⟨z/8-512,by omega⟩
+  have eq : 8*(512+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket4096w2048 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket6144w2048:List RootData:=[⟨6217,85153056985⟩,⟨6257,5841592575⟩,⟨6329,213153407087⟩,⟨6337,175162325628⟩,⟨6353,205175796032⟩,⟨6361,133510478872⟩,⟨6449,248705147526⟩,⟨6473,5771003241⟩,⟨6481,271695153368⟩,⟨6521,271804416108⟩,⟨6529,157299219744⟩,⟨6553,63456883695⟩,⟨6569,93208152653⟩,⟨6577,116742003219⟩,⟨6673,243176074272⟩,⟨6689,130125527801⟩,⟨6737,61210535187⟩,⟨6761,208153264805⟩,⟨6793,41476557705⟩,⟨6833,205113965196⟩,⟨6841,190985967709⟩,⟨6857,25510350213⟩,⟨6961,313903511128⟩,⟨6977,114654961844⟩,⟨7001,197040236061⟩,⟨7057,109071918459⟩,⟨7121,150452056594⟩,⟨7129,248185220415⟩,⟨7177,156801690284⟩,⟨7193,50191583865⟩,⟨7297,107445803507⟩,⟨7321,245608480659⟩,⟨7369,342975441861⟩,⟨7393,224967247904⟩,⟨7417,208316764245⟩,⟨7433,171973760739⟩,⟨7457,390941895859⟩,⟨7481,15953419873⟩,⟨7489,248368754048⟩,⟨7529,202128224275⟩,⟨7537,291271734689⟩,⟨7561,202333504820⟩,⟨7577,104440895752⟩,⟨7649,82109105026⟩,⟨7673,346330338914⟩,⟨7681,330757180067⟩,⟨7753,111726028859⟩,⟨7793,429843335438⟩,⟨7817,133135132924⟩,⟨7841,110766456168⟩,⟨7873,334487210030⟩,⟨7937,478722651832⟩,⟨7993,49839873574⟩,⟨8009,400403141358⟩,⟨8017,307326145980⟩,⟨8081,279498215048⟩,⟨8089,323975231182⟩,⟨8161,14023875170⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket6144w2048:Array ℕ:=#[5,3,61,31,3,5,11,3,7,0,3,23,79,3,0,5,3,11,19,3,5,59,3,0,0,3,0,0,3,7,5,3,37,13,3,5,7,3,0,11,3,0,0,3,73,5,3,0,0,3,5,0,3,0,0,3,19,7,3,13,5,3,29,61,3,5,0,3,0,37,3,7,11,3,0,5,3,0,7,3,5,0,3,11,17,3,0,0,3,0,5,3,7,83,3,5,31,3,13,7,3,17,0,3,0,5,3,0,43,3,5,13,3,7,0,3,11,73,3,47,5,3,0,0,3,5,23,3,67,0,3,0,19,3,7,5,3,13,11,3,5,7,3,37,0,3,71,0,3,11,5,3,17,0,3,5,0,3,31,0,3,0,7,3,0,5,3,0,0,3,5,11,3,0,0,3,7,0,3,0,5,3,11,7,3,5,17,3,0,13,3,0,0,3,43,5,3,7,59,3,5,0,3,17,7,3,0,29,3,0,5,3,0,47,3,5,0,3,7,53,3,41,89,3,0,5,3,19,13,3,5,0,3,0,0,3,29,11,3,7,5,3,0,0,3,5,7,3,11,79,3,31,0,3,13,5]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket6144w2048 : ∀ i:Fin 256,let z:=8*(768+i.val)+1;let w:=fs_SemiBucket6144w2048[i.val]!;z∈bucket6144w2048.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose6144w2048 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:6144≤z) (hi:z<8192) : ∃ A∈bucket6144w2048,A.p=z:=by
+  let i:Fin 256:=⟨z/8-768,by omega⟩
+  have eq : 8*(768+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket6144w2048 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket8192w2048:List RootData:=[⟨8209,406067943118⟩,⟨8233,367621979731⟩,⟨8273,137189146163⟩,⟨8297,176204347054⟩,⟨8329,486896762465⟩,⟨8353,135100486274⟩,⟨8369,78336708875⟩,⟨8377,575236057718⟩,⟨8513,74231384828⟩,⟨8521,153448186703⟩,⟨8537,406030294290⟩,⟨8609,119281096065⟩,⟨8641,445736270252⟩,⟨8681,319272663296⟩,⟨8689,587592967356⟩,⟨8713,564628563794⟩,⟨8737,662045392546⟩,⟨8753,358122803520⟩,⟨8761,530944312943⟩,⟨8849,212527755724⟩,⟨8929,295626989542⟩,⟨8969,156012329433⟩,⟨9001,239964808408⟩,⟨9041,575752701908⟩,⟨9049,611585009646⟩,⟨9137,608392444991⟩,⟨9161,702329370939⟩,⟨9209,247538487576⟩,⟨9241,607286079291⟩,⟨9257,353130058861⟩,⟨9281,463409804227⟩,⟨9337,298648947785⟩,⟨9377,609824650737⟩,⟨9433,27256130599⟩,⟨9473,807282661048⟩,⟨9497,807601377724⟩,⟨9521,615657284804⟩,⟨9601,269973789506⟩,⟨9649,680649869161⟩,⟨9689,894552792575⟩,⟨9697,308583061921⟩,⟨9721,184187253400⟩,⟨9769,520059222827⟩,⟨9817,771354467126⟩,⟨9833,304336402154⟩,⟨9857,453333951630⟩,⟨9929,793028258231⟩,⟨10009,583122274519⟩,⟨10169,166244371977⟩,⟨10177,341577356866⟩,⟨10193,562255953618⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket8192w2048:Array ℕ:=#[3,59,0,3,5,0,3,73,23,3,0,7,3,0,5,3,53,0,3,5,0,3,0,0,3,7,31,3,19,5,3,23,7,3,5,37,3,13,29,3,0,0,3,0,5,3,7,11,3,5,13,3,0,7,3,89,0,3,11,5,3,0,0,3,5,0,3,7,0,3,0,0,3,67,5,3,13,23,3,5,11,3,0,17,3,19,83,3,7,5,3,11,0,3,5,7,3,0,47,3,17,0,3,71,5,3,0,0,3,5,43,3,61,11,3,13,7,3,0,5,3,0,53,3,5,29,3,0,13,3,7,0,3,0,5,3,0,7,3,5,67,3,19,0,3,47,11,3,0,5,3,7,97,3,5,0,3,11,7,3,0,19,3,0,5,3,0,13,3,5,41,3,7,61,3,53,0,3,59,5,3,31,0,3,5,17,3,0,0,3,11,0,3,7,5,3,43,0,3,5,7,3,17,0,3,0,13,3,0,5,3,41,11,3,5,23,3,0,19,3,37,7,3,11,5,3,73,0,3,5,79,3,13,89,3,7,17,3,23,5,3,29,7,3,5,11,3,0,0,3,0,101,3,17,5,3]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket8192w2048 : ∀ i:Fin 256,let z:=8*(1024+i.val)+1;let w:=fs_SemiBucket8192w2048[i.val]!;z∈bucket8192w2048.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose8192w2048 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:8192≤z) (hi:z<10240) : ∃ A∈bucket8192w2048,A.p=z:=by
+  let i:Fin 256:=⟨z/8-1024,by omega⟩
+  have eq : 8*(1024+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket8192w2048 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket165888w1024:List RootData:=[⟨165961,3748882068078248⟩,⟨166081,3415923502813371⟩,⟨166169,1683474873448808⟩,⟨166273,4570375900933617⟩,⟨166289,4090007900533015⟩,⟨166297,2965911534081283⟩,⟨166393,4447335420594684⟩,⟨166409,1073263322583938⟩,⟨166417,2714662755958968⟩,⟨166457,3017653753103110⟩,⟨166561,224851031083734⟩,⟨166601,1554536622027100⟩,⟨166609,954351443143240⟩,⟨166657,47571198554030⟩,⟨166841,3122481722236581⟩,⟨166849,2295515563971487⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket165888w1024:Array ℕ:=#[19,3,5,11,3,73,17,3,263,0,3,7,5,3,11,41,3,5,7,3,13,211,3,17,0,3,163,5,3,283,23,3,5,13,3,0,11,3,19,7,3,359,5,3,37,83,3,5,0,3,0,0,3,7,59,3,41,5,3,13,7,3,5,0,3,0,0,3,149,11,3,0,5,3,7,29,3,5,73,3,11,7,3,151,0,3,157,5,3,0,0,3,5,281,3,7,0,3,13,23,3,89,5,3,29,137,3,5,17,3,79,13,3,11,19,3,7,5,3,0,0,3,5,7,3,17,47,3]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket165888w1024 : ∀ i:Fin 128,let z:=8*(20736+i.val)+1;let w:=fs_SemiBucket165888w1024[i.val]!;z∈bucket165888w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose165888w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:165888≤z) (hi:z<166912) : ∃ A∈bucket165888w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-20736,by omega⟩
+  have eq : 8*(20736+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket165888w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket166912w1024:List RootData:=[⟨167009,2331281479622532⟩,⟨167017,2094910892373451⟩,⟨167033,284836899265159⟩,⟨167081,1714586432715625⟩,⟨167113,68346626359034⟩,⟨167177,1492741095999133⟩,⟨167249,328361820926698⟩,⟨167329,1498128035230192⟩,⟨167393,27314172842715⟩,⟨167441,3305840808257127⟩,⟨167449,3251875452268151⟩,⟨167521,2163886680458578⟩,⟨167537,864878184096550⟩,⟨167593,4667582434767745⟩,⟨167633,2317662104825354⟩,⟨167641,3960664184164532⟩,⟨167729,3691585698934292⟩,⟨167777,1154673971441420⟩,⟨167801,3142783960734069⟩,⟨167809,1291571243362544⟩,⟨167873,2035545442628366⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket166912w1024:Array ℕ:=#[83,71,3,97,5,3,199,11,3,5,41,3,0,0,3,0,7,3,11,5,3,0,13,3,5,0,3,37,397,3,7,17,3,0,5,3,61,7,3,5,11,3,0,19,3,47,409,3,13,5,3,7,0,3,5,113,3,31,7,3,0,13,3,23,5,3,0,0,3,5,223,3,7,11,3,127,0,3,0,5,3,19,17,3,5,0,3,13,31,3,0,0,3,7,5,3,73,61,3,5,7,3,0,59,3,227,11,3,0,5,3,0,0,3,5,157,3,11,229,3,0,7,3,379,5,3,13,307]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket166912w1024 : ∀ i:Fin 128,let z:=8*(20864+i.val)+1;let w:=fs_SemiBucket166912w1024[i.val]!;z∈bucket166912w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose166912w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:166912≤z) (hi:z<167936) : ∃ A∈bucket166912w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-20864,by omega⟩
+  have eq : 8*(20864+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket166912w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket167936w1024:List RootData:=[⟨167953,1483894862426223⟩,⟨168089,3232761657163790⟩,⟨168193,4244485389364083⟩,⟨168281,718363020869967⟩,⟨168353,4712980670053684⟩,⟨168409,2307462533213061⟩,⟨168433,1626797838258398⟩,⟨168449,214878125257406⟩,⟨168457,1742518687049⟩,⟨168481,1656166105923927⟩,⟨168601,1087707903764348⟩,⟨168617,146971142564416⟩,⟨168673,3016325269551702⟩,⟨168697,2927528537458831⟩,⟨168713,1992517996055200⟩,⟨168737,1438249648471872⟩,⟨168761,3397953981229960⟩,⟨168769,1301087770373307⟩,⟨168913,3374715798449271⟩,⟨168937,743678947097555⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket167936w1024:Array ℕ:=#[3,5,0,3,23,17,3,7,43,3,19,5,3,197,7,3,5,131,3,0,107,3,11,89,3,383,5,3,7,19,3,5,0,3,59,7,3,13,83,3,113,5,3,0,11,3,5,37,3,7,13,3,0,31,3,11,5,3,47,0,3,5,0,3,0,0,3,19,0,3,7,5,3,17,127,3,5,7,3,101,29,3,53,0,3,0,5,3,11,13,3,5,0,3,43,0,3,0,7,3,0,5,3,0,0,3,5,17,3,29,11,3,7,109,3,13,5,3,281,7,3,5,0,3,17,0,3,107]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket167936w1024 : ∀ i:Fin 128,let z:=8*(20992+i.val)+1;let w:=fs_SemiBucket167936w1024[i.val]!;z∈bucket167936w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose167936w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:167936≤z) (hi:z<168960) : ∃ A∈bucket167936w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-20992,by omega⟩
+  have eq : 8*(20992+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket167936w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket168960w1024:List RootData:=[⟨168977,1237051434369161⟩,⟨169009,3879031677633688⟩,⟨169049,2566739924143445⟩,⟨169097,644229480034634⟩,⟨169129,387128480933141⟩,⟨169177,1884962589709278⟩,⟨169217,4341627449252400⟩,⟨169241,578453061025197⟩,⟨169249,4314555547961539⟩,⟨169313,4794915351737696⟩,⟨169321,855895551843674⟩,⟨169361,460824514382458⟩,⟨169369,2682569451885974⟩,⟨169409,4609641462925633⟩,⟨169457,870588548379422⟩,⟨169489,3952179097229519⟩,⟨169553,354853580593518⟩,⟨169633,2355485415374683⟩,⟨169649,4588361004551073⟩,⟨169657,1933801940090858⟩,⟨169681,1318296220292545⟩,⟨169753,4728951957575015⟩,⟨169769,4582165494160386⟩,⟨169777,3919345613725423⟩,⟨169817,1608456230853206⟩,⟨169889,2451981111017751⟩,⟨169913,67362097463863⟩,⟨169937,4537246713000593⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket168960w1024:Array ℕ:=#[13,3,0,5,3,7,0,3,5,43,3,0,7,3,23,11,3,0,5,3,131,0,3,5,47,3,7,0,3,71,17,3,0,5,3,0,0,3,5,13,3,41,79,3,0,0,3,7,5,3,0,0,3,5,7,3,0,191,3,11,23,3,0,5,3,13,0,3,5,179,3,47,19,3,0,7,3,67,5,3,31,11,3,5,0,3,0,0,3,7,0,3,11,5,3,43,7,3,5,0,3,0,0,3,13,277,3,0,5,3,7,31,3,5,11,3,0,7,3,0,367,3,0,5,3,11,29,3]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket168960w1024 : ∀ i:Fin 128,let z:=8*(21120+i.val)+1;let w:=fs_SemiBucket168960w1024[i.val]!;z∈bucket168960w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose168960w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:168960≤z) (hi:z<169984) : ∃ A∈bucket168960w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-21120,by omega⟩
+  have eq : 8*(21120+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket168960w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket169984w1024:List RootData:=[⟨170057,2479852980766812⟩,⟨170081,2018408296173272⟩,⟨170249,2917110141784322⟩,⟨170353,2511212788244399⟩,⟨170369,1020774738430756⟩,⟨170393,1502387177616443⟩,⟨170441,735888314294054⟩,⟨170473,2442708342992778⟩,⟨170497,4302701624981388⟩,⟨170537,2918066642753031⟩,⟨170609,1290952961783233⟩,⟨170633,953639155118575⟩,⟨170641,4080613912477746⟩,⟨170689,322717062076016⟩,⟨170761,4531699819189238⟩,⟨170777,2185047844140599⟩,⟨170801,239202407873009⟩,⟨170809,4060403361016915⟩,⟨170857,3478197308013995⟩,⟨170873,3857736763704953⟩,⟨170881,2903466299223026⟩,⟨170921,2548123375811246⟩,⟨170953,1832340816579186⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket169984w1024:Array ℕ:=#[5,19,3,7,17,3,193,97,3,0,5,3,0,37,3,5,67,3,61,11,3,17,263,3,7,5,3,29,13,3,5,7,3,0,89,3,41,47,3,19,5,3,181,71,3,5,0,3,0,347,3,0,7,3,13,5,3,0,19,3,5,0,3,11,0,3,7,13,3,0,5,3,17,7,3,5,31,3,0,61,3,0,0,3,47,5,3,7,0,3,5,53,3,13,7,3,11,0,3,0,5,3,0,0,3,5,13,3,7,0,3,0,0,3,29,5,3,0,11,3,5,0,3,17,37,3,101,271]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket169984w1024 : ∀ i:Fin 128,let z:=8*(21248+i.val)+1;let w:=fs_SemiBucket169984w1024[i.val]!;z∈bucket169984w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose169984w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:169984≤z) (hi:z<171008) : ∃ A∈bucket169984w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-21248,by omega⟩
+  have eq : 8*(21248+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket169984w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket171008w1024:List RootData:=[⟨171049,303429700346371⟩,⟨171161,4480007416504638⟩,⟨171169,580172215499685⟩,⟨171233,1703405752038617⟩,⟨171329,2477358195414691⟩,⟨171401,2778214272804079⟩,⟨171449,3465571429690954⟩,⟨171473,1287805033467007⟩,⟨171481,2138445541155022⟩,⟨171529,774427276828962⟩,⟨171553,1184739982339986⟩,⟨171617,4021366807681083⟩,⟨171641,3381832438456178⟩,⟨171673,1912436483101979⟩,⟨171697,2960577020055913⟩,⟨171713,3623768374742082⟩,⟨171761,3815697255434019⟩,⟨171793,4359998038410873⟩,⟨171881,4363975064801691⟩,⟨171889,1973653566383814⟩,⟨171929,3687170079063893⟩,⟨171937,3824653366402082⟩,⟨172001,3689455543719725⟩,⟨172009,277933394819651⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket171008w1024:Array ℕ:=#[3,7,5,3,13,0,3,5,7,3,31,23,3,137,211,3,53,5,3,0,0,3,5,11,3,19,131,3,0,7,3,41,5,3,11,103,3,5,163,3,0,31,3,7,19,3,17,5,3,0,7,3,5,251,3,0,11,3,0,0,3,317,5,3,7,0,3,5,0,3,37,7,3,29,157,3,0,5,3,0,17,3,5,0,3,7,0,3,0,11,3,199,5,3,0,13,3,5,0,3,11,19,3,23,239,3,7,5,3,0,0,3,5,7,3,0,0,3,373,359,3,13,5,3,0,0,3,5]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket171008w1024 : ∀ i:Fin 128,let z:=8*(21376+i.val)+1;let w:=fs_SemiBucket171008w1024[i.val]!;z∈bucket171008w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose171008w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:171008≤z) (hi:z<172032) : ∃ A∈bucket171008w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-21376,by omega⟩
+  have eq : 8*(21376+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket171008w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket172032w1024:List RootData:=[⟨172049,2789982614956217⟩,⟨172097,1342938337332558⟩,⟨172153,4655470057237095⟩,⟨172169,1682150951408320⟩,⟨172217,2752846284162792⟩,⟨172297,703002531321188⟩,⟨172313,678161665642341⟩,⟨172321,3500216298196741⟩,⟨172433,3991700580992429⟩,⟨172441,591135924267610⟩,⟨172489,1082346676432886⟩,⟨172553,3528925422862374⟩,⟨172561,3031100367497432⟩,⟨172633,2402114634085905⟩,⟨172649,1486731890101844⟩,⟨172657,3136505065755992⟩,⟨172673,466444611747347⟩,⟨172681,3179708074973238⟩,⟨172721,4610374586263386⟩,⟨172801,4547481406876173⟩,⟨172849,5038981301125753⟩,⟨172969,1652214118020845⟩,⟨172993,1357130521281063⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket172032w1024:Array ℕ:=#[71,3,0,17,3,11,7,3,0,5,3,19,43,3,5,0,3,0,167,3,7,23,3,0,5,3,41,7,3,5,19,3,13,0,3,0,0,3,11,5,3,7,97,3,5,13,3,53,7,3,0,0,3,37,5,3,173,0,3,5,11,3,7,47,3,0,0,3,19,5,3,11,101,3,5,0,3,0,0,3,0,0,3,7,5,3,0,19,3,5,7,3,197,11,3,67,0,3,43,5,3,307,0,3,5,17,3,83,41,3,13,7,3,23,5,3,257,0,3,5,0,3,17,13,3,7,11,3]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket172032w1024 : ∀ i:Fin 128,let z:=8*(21504+i.val)+1;let w:=fs_SemiBucket172032w1024[i.val]!;z∈bucket172032w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose172032w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:172032≤z) (hi:z<173056) : ∃ A∈bucket172032w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-21504,by omega⟩
+  have eq : 8*(21504+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket172032w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket173056w1024:List RootData:=[⟨173081,1587527785431449⟩,⟨173137,1001590974424257⟩,⟨173177,563425099686393⟩,⟨173209,3215208157064713⟩,⟨173249,2585175700378484⟩,⟨173273,4184678255687306⟩,⟨173297,941824928725321⟩,⟨173473,1600888377192426⟩,⟨173497,4406864834192084⟩,⟨173561,2333129416137700⟩,⟨173617,784264863061190⟩,⟨173713,3967142387706983⟩,⟨173729,4305935944142647⟩,⟨173777,408527148544662⟩,⟨173897,376788689814785⟩,⟨173969,3887415763774212⟩,⟨173977,4856604766746165⟩,⟨173993,3336193589916868⟩,⟨174017,216905903479074⟩,⟨174049,827015945838⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket173056w1024:Array ℕ:=#[61,5,3,0,7,3,5,331,3,11,0,3,347,43,3,0,5,3,7,0,3,5,107,3,0,7,3,0,17,3,0,5,3,31,13,3,5,229,3,7,281,3,11,59,3,17,5,3,251,29,3,5,0,3,19,0,3,167,73,3,7,5,3,0,11,3,5,7,3,127,0,3,401,13,3,11,5,3,29,17,3,5,0,3,0,71,3,239,7,3,0,5,3,151,179,3,5,11,3,13,23,3,7,41,3,0,5,3,11,7,3,5,13,3,0,0,3,0,191,3,0,5,3,7,0,3,5,109]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket173056w1024 : ∀ i:Fin 128,let z:=8*(21632+i.val)+1;let w:=fs_SemiBucket173056w1024[i.val]!;z∈bucket173056w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose173056w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:173056≤z) (hi:z<174080) : ∃ A∈bucket173056w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-21632,by omega⟩
+  have eq : 8*(21632+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket173056w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+
+namespace PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+open PowerfulEuclid.Three
+
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def bucket174080w1024:List RootData:=[⟨174121,4460948626856880⟩,⟨174137,654022649300943⟩,⟨174169,4939384772587869⟩,⟨174241,4782048833730016⟩,⟨174257,5028102118322624⟩,⟨174281,2495578531298404⟩,⟨174289,2263875411524300⟩,⟨174329,5167513163078352⟩,⟨174337,3677899722717870⟩,⟨174457,875458746083419⟩,⟨174481,2218361070199451⟩,⟨174569,4884571270451225⟩,⟨174617,5117860046425238⟩,⟨174649,2631061885722645⟩,⟨174673,4272380429723010⟩,⟨174721,4724538249968151⟩,⟨174737,3941828004456818⟩,⟨174761,1053213837438248⟩,⟨174929,1838116871636939⟩,⟨175081,4291688698553823⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private def fs_SemiBucket174080w1024:Array ℕ:=#[3,107,7,3,157,0,3,0,5,3,13,0,3,5,43,3,7,83,3,17,0,3,0,5,3,0,0,3,5,31,3,0,0,3,79,11,3,7,5,3,19,23,3,5,7,3,11,0,3,13,0,3,211,5,3,61,37,3,5,19,3,0,13,3,23,7,3,0,5,3,17,0,3,5,0,3,73,97,3,7,0,3,0,5,3,0,7,3,5,47,3,31,59,3,359,29,3,19,5,3,7,11,3,5,17,3,0,7,3,53,23,3,11,5,3,139,19,3,5,101,3,7,31,3,29,0,3,13]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem table_SemiBucket174080w1024 : ∀ i:Fin 128,let z:=8*(21760+i.val)+1;let w:=fs_SemiBucket174080w1024[i.val]!;z∈bucket174080w1024.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z):=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem choose174080w1024 {z:ℕ} (prime:z.Prime) (md:z%8=1) (lo:174080≤z) (hi:z<175104) : ∃ A∈bucket174080w1024,A.p=z:=by
+  let i:Fin 128:=⟨z/8-21760,by omega⟩
+  have eq : 8*(21760+i.val)+1=z:=by dsimp [i];omega
+  have h:=table_SemiBucket174080w1024 i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with v|one|⟨l,r,d⟩
+  · exact List.mem_map.mp v
+  · exact (prime.ne_one one).elim
+  · rcases (Nat.dvd_prime prime).mp d with h|h <;> omega
+end PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+namespace PowerfulEuclid.PrimeFactorBound.NativeSemi
+open PowerfulEuclid.Three PowerfulEuclid.PrimeFactorBound.SmallSemiprime
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x164864 : scanPairs bucket0w2048 bucket164864w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x164864 : scanPairs bucket2048w2048 bucket164864w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x164864 : scanPairs bucket4096w2048 bucket164864w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x164864 : scanPairs bucket6144w2048 bucket164864w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x164864 : scanPairs bucket8192w2048 bucket164864w1024=true := by decide +kernel
+
+private theorem run164864 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:164864≤d) (du:d<165888) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose164864w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x164864 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x164864 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x164864 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x164864 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x164864 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x165888 : scanPairs bucket0w2048 bucket165888w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x165888 : scanPairs bucket2048w2048 bucket165888w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x165888 : scanPairs bucket4096w2048 bucket165888w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x165888 : scanPairs bucket6144w2048 bucket165888w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x165888 : scanPairs bucket8192w2048 bucket165888w1024=true := by decide +kernel
+
+private theorem run165888 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:165888≤d) (du:d<166912) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose165888w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x165888 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x165888 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x165888 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x165888 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x165888 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x166912 : scanPairs bucket0w2048 bucket166912w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x166912 : scanPairs bucket2048w2048 bucket166912w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x166912 : scanPairs bucket4096w2048 bucket166912w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x166912 : scanPairs bucket6144w2048 bucket166912w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x166912 : scanPairs bucket8192w2048 bucket166912w1024=true := by decide +kernel
+
+private theorem run166912 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:166912≤d) (du:d<167936) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose166912w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x166912 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x166912 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x166912 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x166912 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x166912 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x167936 : scanPairs bucket0w2048 bucket167936w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x167936 : scanPairs bucket2048w2048 bucket167936w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x167936 : scanPairs bucket4096w2048 bucket167936w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x167936 : scanPairs bucket6144w2048 bucket167936w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x167936 : scanPairs bucket8192w2048 bucket167936w1024=true := by decide +kernel
+
+private theorem run167936 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:167936≤d) (du:d<168960) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose167936w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x167936 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x167936 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x167936 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x167936 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x167936 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x168960 : scanPairs bucket0w2048 bucket168960w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x168960 : scanPairs bucket2048w2048 bucket168960w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x168960 : scanPairs bucket4096w2048 bucket168960w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x168960 : scanPairs bucket6144w2048 bucket168960w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x168960 : scanPairs bucket8192w2048 bucket168960w1024=true := by decide +kernel
+
+private theorem run168960 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:168960≤d) (du:d<169984) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose168960w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x168960 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x168960 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x168960 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x168960 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x168960 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x169984 : scanPairs bucket0w2048 bucket169984w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x169984 : scanPairs bucket2048w2048 bucket169984w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x169984 : scanPairs bucket4096w2048 bucket169984w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x169984 : scanPairs bucket6144w2048 bucket169984w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x169984 : scanPairs bucket8192w2048 bucket169984w1024=true := by decide +kernel
+
+private theorem run169984 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:169984≤d) (du:d<171008) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose169984w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x169984 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x169984 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x169984 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x169984 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x169984 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x171008 : scanPairs bucket0w2048 bucket171008w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x171008 : scanPairs bucket2048w2048 bucket171008w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x171008 : scanPairs bucket4096w2048 bucket171008w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x171008 : scanPairs bucket6144w2048 bucket171008w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x171008 : scanPairs bucket8192w2048 bucket171008w1024=true := by decide +kernel
+
+private theorem run171008 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:171008≤d) (du:d<172032) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose171008w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x171008 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x171008 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x171008 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x171008 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x171008 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x172032 : scanPairs bucket0w2048 bucket172032w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x172032 : scanPairs bucket2048w2048 bucket172032w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x172032 : scanPairs bucket4096w2048 bucket172032w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x172032 : scanPairs bucket6144w2048 bucket172032w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x172032 : scanPairs bucket8192w2048 bucket172032w1024=true := by decide +kernel
+
+private theorem run172032 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:172032≤d) (du:d<173056) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose172032w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x172032 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x172032 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x172032 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x172032 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x172032 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x173056 : scanPairs bucket0w2048 bucket173056w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x173056 : scanPairs bucket2048w2048 bucket173056w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x173056 : scanPairs bucket4096w2048 bucket173056w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x173056 : scanPairs bucket6144w2048 bucket173056w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x173056 : scanPairs bucket8192w2048 bucket173056w1024=true := by decide +kernel
+
+private theorem run173056 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:173056≤d) (du:d<174080) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose173056w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x173056 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x173056 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x173056 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x173056 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x173056 hx hy ap dp lt big shape cap
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked0x174080 : scanPairs bucket0w2048 bucket174080w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked2048x174080 : scanPairs bucket2048w2048 bucket174080w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked4096x174080 : scanPairs bucket4096w2048 bucket174080w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked6144x174080 : scanPairs bucket6144w2048 bucket174080w1024=true := by decide +kernel
+
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem checked8192x174080 : scanPairs bucket8192w2048 bucket174080w1024=true := by decide +kernel
+
+private theorem run174080 {a d:ℕ} (ap:a.Prime) (am:a%8=1) (dp:d.Prime) (dm:d%8=1) (lt:a<d) (aa:a≤39427) (dl:174080≤d) (du:d<175104) (shape:(a*d)%16=1) (big:1520417≤a*d) (cap:a*d≤1554494099) : Excludes (a*d) (a*d):=by
+  have top : a<10240:=by
+    by_contra! fail
+    have bnd:=Nat.mul_le_mul fail dl
+    omega
+  obtain ⟨y,hy,rfl⟩:=choose174080w1024 dp dm dl du
+  by_cases cut0:a<2048
+  · obtain ⟨x,hx,rfl⟩:=choose0w2048 ap am (by omega) (by omega)
+    exact checked_pair checked0x174080 hx hy ap dp lt big shape cap
+  by_cases cut2048:a<4096
+  · obtain ⟨x,hx,rfl⟩:=choose2048w2048 ap am (by omega) (by omega)
+    exact checked_pair checked2048x174080 hx hy ap dp lt big shape cap
+  by_cases cut4096:a<6144
+  · obtain ⟨x,hx,rfl⟩:=choose4096w2048 ap am (by omega) (by omega)
+    exact checked_pair checked4096x174080 hx hy ap dp lt big shape cap
+  by_cases cut6144:a<8192
+  · obtain ⟨x,hx,rfl⟩:=choose6144w2048 ap am (by omega) (by omega)
+    exact checked_pair checked6144x174080 hx hy ap dp lt big shape cap
+  obtain ⟨x,hx,rfl⟩:=choose8192w2048 ap am (by omega) (by omega)
+  exact checked_pair checked8192x174080 hx hy ap dp lt big shape cap
+end PowerfulEuclid.PrimeFactorBound.NativeSemi
+open PowerfulEuclid.PrimeFactorBound.NativeSemi
+theorem OMA.solution : OMA.R_mo_191889_R1_H3_R1_H2_R2_H1_R1_H2_R1_H4_R1_H4_R1.H2:=by
+  intro a d k x y ap am dp dm lt aa dl du md big cap xp xy yp co eq limit
+  by_cases high164864:d<165888
+  · exact run164864 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high165888:d<166912
+  · exact run165888 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high166912:d<167936
+  · exact run166912 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high167936:d<168960
+  · exact run167936 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high168960:d<169984
+  · exact run168960 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high169984:d<171008
+  · exact run169984 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high171008:d<172032
+  · exact run171008 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high172032:d<173056
+  · exact run172032 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  by_cases high173056:d<174080
+  · exact run173056 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
+  exact run174080 ap am dp dm lt aa (by omega) (by omega) md big cap (a*d) k x y le_rfl (dvd_refl _) xp xy yp co eq limit
