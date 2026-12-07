@@ -974,3 +974,11 @@ NormalEndpointGrowth
 NormalInverseModulus
 NormalFixedIsolation
 CanonicalAreaAudit
+BinaryDigitPotential
+CanonicalDigitDensity
+CanonicalRunDensity
+SignedBlockScore
+CanonicalScoreCriterion
+ForcedFareyPrefix
+ExceptionalContinuationCount
+CanonicalDigitAudit

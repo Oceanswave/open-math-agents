@@ -13,6 +13,7 @@ python3 verify_binary_runs.py
 python3 verify_signed_extension.py
 python3 verify_fan_cutoff.py
 python3 verify_signed_area.py
+python3 verify_canonical_digits.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
 lake env bash -eu -c '
@@ -33,4 +34,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 SignedBisectionAudit.lean
   lean -j1 -s 65536 SingleTestAudit.lean
   lean -j1 -s 65536 CanonicalAreaAudit.lean
+  lean -j1 -s 65536 CanonicalDigitAudit.lean
 ' bash "$workspace"

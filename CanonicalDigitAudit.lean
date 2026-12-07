@@ -1,0 +1,14 @@
+import CanonicalRunDensity
+import CanonicalScoreCriterion
+import ForcedFareyPrefix
+import ExceptionalContinuationCount
+open MinkowskiSeparation.Bisection MinkowskiSeparation.RunGrowth MinkowskiSeparation.DigitBalance
+#print axioms canonical_digits
+#print axioms canonical_runs
+#print axioms lower_forced_digits
+#print axioms endpoints_split_next
+#print axioms crossingWords_bound
+#print axioms three_million_exceptional
+#print axioms five_of_score
+#print axioms block_score_sum
+
