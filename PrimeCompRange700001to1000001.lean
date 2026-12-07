@@ -97,200 +97,392 @@ import PrimeComp123980x384
 import PrimeComp124364x384
 import PrimeComp124748x252
 namespace PowerfulEuclid.PrimeFactorBound.ComplementSquare
+private theorem part87884to88652 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 703073≤d) (hi : d<709217) : ExcludesThrough 4096 d := by
+  by_cases lt : d<706145
+  · exact primeComp87884 pr mod lo lt
+  · exact primeComp88268 pr mod (by omega) hi
+private theorem part87500to88652 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 700001≤d) (hi : d<709217) : ExcludesThrough 4096 d := by
+  by_cases lt : d<703073
+  · exact primeComp87500 pr mod lo lt
+  · exact part87884to88652 pr mod (by omega) hi
+private theorem part89036to89804 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 712289≤d) (hi : d<718433) : ExcludesThrough 4096 d := by
+  by_cases lt : d<715361
+  · exact primeComp89036 pr mod lo lt
+  · exact primeComp89420 pr mod (by omega) hi
+private theorem part88652to89804 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 709217≤d) (hi : d<718433) : ExcludesThrough 4096 d := by
+  by_cases lt : d<712289
+  · exact primeComp88652 pr mod lo lt
+  · exact part89036to89804 pr mod (by omega) hi
+private theorem part87500to89804 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 700001≤d) (hi : d<718433) : ExcludesThrough 4096 d := by
+  by_cases lt : d<709217
+  · exact part87500to88652 pr mod lo lt
+  · exact part88652to89804 pr mod (by omega) hi
+private theorem part90188to90956 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 721505≤d) (hi : d<727649) : ExcludesThrough 4096 d := by
+  by_cases lt : d<724577
+  · exact primeComp90188 pr mod lo lt
+  · exact primeComp90572 pr mod (by omega) hi
+private theorem part89804to90956 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 718433≤d) (hi : d<727649) : ExcludesThrough 4096 d := by
+  by_cases lt : d<721505
+  · exact primeComp89804 pr mod lo lt
+  · exact part90188to90956 pr mod (by omega) hi
+private theorem part91340to92108 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 730721≤d) (hi : d<736865) : ExcludesThrough 4096 d := by
+  by_cases lt : d<733793
+  · exact primeComp91340 pr mod lo lt
+  · exact primeComp91724 pr mod (by omega) hi
+private theorem part90956to92108 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 727649≤d) (hi : d<736865) : ExcludesThrough 4096 d := by
+  by_cases lt : d<730721
+  · exact primeComp90956 pr mod lo lt
+  · exact part91340to92108 pr mod (by omega) hi
+private theorem part89804to92108 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 718433≤d) (hi : d<736865) : ExcludesThrough 4096 d := by
+  by_cases lt : d<727649
+  · exact part89804to90956 pr mod lo lt
+  · exact part90956to92108 pr mod (by omega) hi
+private theorem part87500to92108 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 700001≤d) (hi : d<736865) : ExcludesThrough 4096 d := by
+  by_cases lt : d<718433
+  · exact part87500to89804 pr mod lo lt
+  · exact part89804to92108 pr mod (by omega) hi
+private theorem part92492to93260 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 739937≤d) (hi : d<746081) : ExcludesThrough 4096 d := by
+  by_cases lt : d<743009
+  · exact primeComp92492 pr mod lo lt
+  · exact primeComp92876 pr mod (by omega) hi
+private theorem part92108to93260 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 736865≤d) (hi : d<746081) : ExcludesThrough 4096 d := by
+  by_cases lt : d<739937
+  · exact primeComp92108 pr mod lo lt
+  · exact part92492to93260 pr mod (by omega) hi
+private theorem part93644to94412 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 749153≤d) (hi : d<755297) : ExcludesThrough 4096 d := by
+  by_cases lt : d<752225
+  · exact primeComp93644 pr mod lo lt
+  · exact primeComp94028 pr mod (by omega) hi
+private theorem part93260to94412 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 746081≤d) (hi : d<755297) : ExcludesThrough 4096 d := by
+  by_cases lt : d<749153
+  · exact primeComp93260 pr mod lo lt
+  · exact part93644to94412 pr mod (by omega) hi
+private theorem part92108to94412 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 736865≤d) (hi : d<755297) : ExcludesThrough 4096 d := by
+  by_cases lt : d<746081
+  · exact part92108to93260 pr mod lo lt
+  · exact part93260to94412 pr mod (by omega) hi
+private theorem part94796to95564 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 758369≤d) (hi : d<764513) : ExcludesThrough 4096 d := by
+  by_cases lt : d<761441
+  · exact primeComp94796 pr mod lo lt
+  · exact primeComp95180 pr mod (by omega) hi
+private theorem part94412to95564 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 755297≤d) (hi : d<764513) : ExcludesThrough 4096 d := by
+  by_cases lt : d<758369
+  · exact primeComp94412 pr mod lo lt
+  · exact part94796to95564 pr mod (by omega) hi
+private theorem part95948to96716 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 767585≤d) (hi : d<773729) : ExcludesThrough 4096 d := by
+  by_cases lt : d<770657
+  · exact primeComp95948 pr mod lo lt
+  · exact primeComp96332 pr mod (by omega) hi
+private theorem part95564to96716 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 764513≤d) (hi : d<773729) : ExcludesThrough 4096 d := by
+  by_cases lt : d<767585
+  · exact primeComp95564 pr mod lo lt
+  · exact part95948to96716 pr mod (by omega) hi
+private theorem part94412to96716 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 755297≤d) (hi : d<773729) : ExcludesThrough 4096 d := by
+  by_cases lt : d<764513
+  · exact part94412to95564 pr mod lo lt
+  · exact part95564to96716 pr mod (by omega) hi
+private theorem part92108to96716 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 736865≤d) (hi : d<773729) : ExcludesThrough 4096 d := by
+  by_cases lt : d<755297
+  · exact part92108to94412 pr mod lo lt
+  · exact part94412to96716 pr mod (by omega) hi
+private theorem part87500to96716 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 700001≤d) (hi : d<773729) : ExcludesThrough 4096 d := by
+  by_cases lt : d<736865
+  · exact part87500to92108 pr mod lo lt
+  · exact part92108to96716 pr mod (by omega) hi
+private theorem part97100to97868 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 776801≤d) (hi : d<782945) : ExcludesThrough 4096 d := by
+  by_cases lt : d<779873
+  · exact primeComp97100 pr mod lo lt
+  · exact primeComp97484 pr mod (by omega) hi
+private theorem part96716to97868 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 773729≤d) (hi : d<782945) : ExcludesThrough 4096 d := by
+  by_cases lt : d<776801
+  · exact primeComp96716 pr mod lo lt
+  · exact part97100to97868 pr mod (by omega) hi
+private theorem part98252to99020 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 786017≤d) (hi : d<792161) : ExcludesThrough 4096 d := by
+  by_cases lt : d<789089
+  · exact primeComp98252 pr mod lo lt
+  · exact primeComp98636 pr mod (by omega) hi
+private theorem part97868to99020 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 782945≤d) (hi : d<792161) : ExcludesThrough 4096 d := by
+  by_cases lt : d<786017
+  · exact primeComp97868 pr mod lo lt
+  · exact part98252to99020 pr mod (by omega) hi
+private theorem part96716to99020 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 773729≤d) (hi : d<792161) : ExcludesThrough 4096 d := by
+  by_cases lt : d<782945
+  · exact part96716to97868 pr mod lo lt
+  · exact part97868to99020 pr mod (by omega) hi
+private theorem part99404to100172 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 795233≤d) (hi : d<801377) : ExcludesThrough 4096 d := by
+  by_cases lt : d<798305
+  · exact primeComp99404 pr mod lo lt
+  · exact primeComp99788 pr mod (by omega) hi
+private theorem part99020to100172 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 792161≤d) (hi : d<801377) : ExcludesThrough 4096 d := by
+  by_cases lt : d<795233
+  · exact primeComp99020 pr mod lo lt
+  · exact part99404to100172 pr mod (by omega) hi
+private theorem part100556to101324 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 804449≤d) (hi : d<810593) : ExcludesThrough 4096 d := by
+  by_cases lt : d<807521
+  · exact primeComp100556 pr mod lo lt
+  · exact primeComp100940 pr mod (by omega) hi
+private theorem part100172to101324 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 801377≤d) (hi : d<810593) : ExcludesThrough 4096 d := by
+  by_cases lt : d<804449
+  · exact primeComp100172 pr mod lo lt
+  · exact part100556to101324 pr mod (by omega) hi
+private theorem part99020to101324 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 792161≤d) (hi : d<810593) : ExcludesThrough 4096 d := by
+  by_cases lt : d<801377
+  · exact part99020to100172 pr mod lo lt
+  · exact part100172to101324 pr mod (by omega) hi
+private theorem part96716to101324 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 773729≤d) (hi : d<810593) : ExcludesThrough 4096 d := by
+  by_cases lt : d<792161
+  · exact part96716to99020 pr mod lo lt
+  · exact part99020to101324 pr mod (by omega) hi
+private theorem part101708to102476 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 813665≤d) (hi : d<819809) : ExcludesThrough 4096 d := by
+  by_cases lt : d<816737
+  · exact primeComp101708 pr mod lo lt
+  · exact primeComp102092 pr mod (by omega) hi
+private theorem part101324to102476 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 810593≤d) (hi : d<819809) : ExcludesThrough 4096 d := by
+  by_cases lt : d<813665
+  · exact primeComp101324 pr mod lo lt
+  · exact part101708to102476 pr mod (by omega) hi
+private theorem part102860to103628 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 822881≤d) (hi : d<829025) : ExcludesThrough 4096 d := by
+  by_cases lt : d<825953
+  · exact primeComp102860 pr mod lo lt
+  · exact primeComp103244 pr mod (by omega) hi
+private theorem part102476to103628 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 819809≤d) (hi : d<829025) : ExcludesThrough 4096 d := by
+  by_cases lt : d<822881
+  · exact primeComp102476 pr mod lo lt
+  · exact part102860to103628 pr mod (by omega) hi
+private theorem part101324to103628 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 810593≤d) (hi : d<829025) : ExcludesThrough 4096 d := by
+  by_cases lt : d<819809
+  · exact part101324to102476 pr mod lo lt
+  · exact part102476to103628 pr mod (by omega) hi
+private theorem part104012to104780 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 832097≤d) (hi : d<838241) : ExcludesThrough 4096 d := by
+  by_cases lt : d<835169
+  · exact primeComp104012 pr mod lo lt
+  · exact primeComp104396 pr mod (by omega) hi
+private theorem part103628to104780 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 829025≤d) (hi : d<838241) : ExcludesThrough 4096 d := by
+  by_cases lt : d<832097
+  · exact primeComp103628 pr mod lo lt
+  · exact part104012to104780 pr mod (by omega) hi
+private theorem part104780to105548 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 838241≤d) (hi : d<844385) : ExcludesThrough 4096 d := by
+  by_cases lt : d<841313
+  · exact primeComp104780 pr mod lo lt
+  · exact primeComp105164 pr mod (by omega) hi
+private theorem part105548to106316 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 844385≤d) (hi : d<850529) : ExcludesThrough 4096 d := by
+  by_cases lt : d<847457
+  · exact primeComp105548 pr mod lo lt
+  · exact primeComp105932 pr mod (by omega) hi
+private theorem part104780to106316 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 838241≤d) (hi : d<850529) : ExcludesThrough 4096 d := by
+  by_cases lt : d<844385
+  · exact part104780to105548 pr mod lo lt
+  · exact part105548to106316 pr mod (by omega) hi
+private theorem part103628to106316 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 829025≤d) (hi : d<850529) : ExcludesThrough 4096 d := by
+  by_cases lt : d<838241
+  · exact part103628to104780 pr mod lo lt
+  · exact part104780to106316 pr mod (by omega) hi
+private theorem part101324to106316 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 810593≤d) (hi : d<850529) : ExcludesThrough 4096 d := by
+  by_cases lt : d<829025
+  · exact part101324to103628 pr mod lo lt
+  · exact part103628to106316 pr mod (by omega) hi
+private theorem part96716to106316 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 773729≤d) (hi : d<850529) : ExcludesThrough 4096 d := by
+  by_cases lt : d<810593
+  · exact part96716to101324 pr mod lo lt
+  · exact part101324to106316 pr mod (by omega) hi
+private theorem part87500to106316 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 700001≤d) (hi : d<850529) : ExcludesThrough 4096 d := by
+  by_cases lt : d<773729
+  · exact part87500to96716 pr mod lo lt
+  · exact part96716to106316 pr mod (by omega) hi
+private theorem part106700to107468 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 853601≤d) (hi : d<859745) : ExcludesThrough 4096 d := by
+  by_cases lt : d<856673
+  · exact primeComp106700 pr mod lo lt
+  · exact primeComp107084 pr mod (by omega) hi
+private theorem part106316to107468 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 850529≤d) (hi : d<859745) : ExcludesThrough 4096 d := by
+  by_cases lt : d<853601
+  · exact primeComp106316 pr mod lo lt
+  · exact part106700to107468 pr mod (by omega) hi
+private theorem part107852to108620 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 862817≤d) (hi : d<868961) : ExcludesThrough 4096 d := by
+  by_cases lt : d<865889
+  · exact primeComp107852 pr mod lo lt
+  · exact primeComp108236 pr mod (by omega) hi
+private theorem part107468to108620 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 859745≤d) (hi : d<868961) : ExcludesThrough 4096 d := by
+  by_cases lt : d<862817
+  · exact primeComp107468 pr mod lo lt
+  · exact part107852to108620 pr mod (by omega) hi
+private theorem part106316to108620 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 850529≤d) (hi : d<868961) : ExcludesThrough 4096 d := by
+  by_cases lt : d<859745
+  · exact part106316to107468 pr mod lo lt
+  · exact part107468to108620 pr mod (by omega) hi
+private theorem part109004to109772 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 872033≤d) (hi : d<878177) : ExcludesThrough 4096 d := by
+  by_cases lt : d<875105
+  · exact primeComp109004 pr mod lo lt
+  · exact primeComp109388 pr mod (by omega) hi
+private theorem part108620to109772 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 868961≤d) (hi : d<878177) : ExcludesThrough 4096 d := by
+  by_cases lt : d<872033
+  · exact primeComp108620 pr mod lo lt
+  · exact part109004to109772 pr mod (by omega) hi
+private theorem part110156to110924 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 881249≤d) (hi : d<887393) : ExcludesThrough 4096 d := by
+  by_cases lt : d<884321
+  · exact primeComp110156 pr mod lo lt
+  · exact primeComp110540 pr mod (by omega) hi
+private theorem part109772to110924 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 878177≤d) (hi : d<887393) : ExcludesThrough 4096 d := by
+  by_cases lt : d<881249
+  · exact primeComp109772 pr mod lo lt
+  · exact part110156to110924 pr mod (by omega) hi
+private theorem part108620to110924 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 868961≤d) (hi : d<887393) : ExcludesThrough 4096 d := by
+  by_cases lt : d<878177
+  · exact part108620to109772 pr mod lo lt
+  · exact part109772to110924 pr mod (by omega) hi
+private theorem part106316to110924 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 850529≤d) (hi : d<887393) : ExcludesThrough 4096 d := by
+  by_cases lt : d<868961
+  · exact part106316to108620 pr mod lo lt
+  · exact part108620to110924 pr mod (by omega) hi
+private theorem part111308to112076 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 890465≤d) (hi : d<896609) : ExcludesThrough 4096 d := by
+  by_cases lt : d<893537
+  · exact primeComp111308 pr mod lo lt
+  · exact primeComp111692 pr mod (by omega) hi
+private theorem part110924to112076 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 887393≤d) (hi : d<896609) : ExcludesThrough 4096 d := by
+  by_cases lt : d<890465
+  · exact primeComp110924 pr mod lo lt
+  · exact part111308to112076 pr mod (by omega) hi
+private theorem part112460to113228 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 899681≤d) (hi : d<905825) : ExcludesThrough 4096 d := by
+  by_cases lt : d<902753
+  · exact primeComp112460 pr mod lo lt
+  · exact primeComp112844 pr mod (by omega) hi
+private theorem part112076to113228 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 896609≤d) (hi : d<905825) : ExcludesThrough 4096 d := by
+  by_cases lt : d<899681
+  · exact primeComp112076 pr mod lo lt
+  · exact part112460to113228 pr mod (by omega) hi
+private theorem part110924to113228 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 887393≤d) (hi : d<905825) : ExcludesThrough 4096 d := by
+  by_cases lt : d<896609
+  · exact part110924to112076 pr mod lo lt
+  · exact part112076to113228 pr mod (by omega) hi
+private theorem part113612to114380 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 908897≤d) (hi : d<915041) : ExcludesThrough 4096 d := by
+  by_cases lt : d<911969
+  · exact primeComp113612 pr mod lo lt
+  · exact primeComp113996 pr mod (by omega) hi
+private theorem part113228to114380 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 905825≤d) (hi : d<915041) : ExcludesThrough 4096 d := by
+  by_cases lt : d<908897
+  · exact primeComp113228 pr mod lo lt
+  · exact part113612to114380 pr mod (by omega) hi
+private theorem part114764to115532 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 918113≤d) (hi : d<924257) : ExcludesThrough 4096 d := by
+  by_cases lt : d<921185
+  · exact primeComp114764 pr mod lo lt
+  · exact primeComp115148 pr mod (by omega) hi
+private theorem part114380to115532 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 915041≤d) (hi : d<924257) : ExcludesThrough 4096 d := by
+  by_cases lt : d<918113
+  · exact primeComp114380 pr mod lo lt
+  · exact part114764to115532 pr mod (by omega) hi
+private theorem part113228to115532 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 905825≤d) (hi : d<924257) : ExcludesThrough 4096 d := by
+  by_cases lt : d<915041
+  · exact part113228to114380 pr mod lo lt
+  · exact part114380to115532 pr mod (by omega) hi
+private theorem part110924to115532 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 887393≤d) (hi : d<924257) : ExcludesThrough 4096 d := by
+  by_cases lt : d<905825
+  · exact part110924to113228 pr mod lo lt
+  · exact part113228to115532 pr mod (by omega) hi
+private theorem part106316to115532 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 850529≤d) (hi : d<924257) : ExcludesThrough 4096 d := by
+  by_cases lt : d<887393
+  · exact part106316to110924 pr mod lo lt
+  · exact part110924to115532 pr mod (by omega) hi
+private theorem part115916to116684 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 927329≤d) (hi : d<933473) : ExcludesThrough 4096 d := by
+  by_cases lt : d<930401
+  · exact primeComp115916 pr mod lo lt
+  · exact primeComp116300 pr mod (by omega) hi
+private theorem part115532to116684 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 924257≤d) (hi : d<933473) : ExcludesThrough 4096 d := by
+  by_cases lt : d<927329
+  · exact primeComp115532 pr mod lo lt
+  · exact part115916to116684 pr mod (by omega) hi
+private theorem part117068to117836 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 936545≤d) (hi : d<942689) : ExcludesThrough 4096 d := by
+  by_cases lt : d<939617
+  · exact primeComp117068 pr mod lo lt
+  · exact primeComp117452 pr mod (by omega) hi
+private theorem part116684to117836 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 933473≤d) (hi : d<942689) : ExcludesThrough 4096 d := by
+  by_cases lt : d<936545
+  · exact primeComp116684 pr mod lo lt
+  · exact part117068to117836 pr mod (by omega) hi
+private theorem part115532to117836 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 924257≤d) (hi : d<942689) : ExcludesThrough 4096 d := by
+  by_cases lt : d<933473
+  · exact part115532to116684 pr mod lo lt
+  · exact part116684to117836 pr mod (by omega) hi
+private theorem part118220to118988 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 945761≤d) (hi : d<951905) : ExcludesThrough 4096 d := by
+  by_cases lt : d<948833
+  · exact primeComp118220 pr mod lo lt
+  · exact primeComp118604 pr mod (by omega) hi
+private theorem part117836to118988 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 942689≤d) (hi : d<951905) : ExcludesThrough 4096 d := by
+  by_cases lt : d<945761
+  · exact primeComp117836 pr mod lo lt
+  · exact part118220to118988 pr mod (by omega) hi
+private theorem part119372to120140 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 954977≤d) (hi : d<961121) : ExcludesThrough 4096 d := by
+  by_cases lt : d<958049
+  · exact primeComp119372 pr mod lo lt
+  · exact primeComp119756 pr mod (by omega) hi
+private theorem part118988to120140 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 951905≤d) (hi : d<961121) : ExcludesThrough 4096 d := by
+  by_cases lt : d<954977
+  · exact primeComp118988 pr mod lo lt
+  · exact part119372to120140 pr mod (by omega) hi
+private theorem part117836to120140 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 942689≤d) (hi : d<961121) : ExcludesThrough 4096 d := by
+  by_cases lt : d<951905
+  · exact part117836to118988 pr mod lo lt
+  · exact part118988to120140 pr mod (by omega) hi
+private theorem part115532to120140 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 924257≤d) (hi : d<961121) : ExcludesThrough 4096 d := by
+  by_cases lt : d<942689
+  · exact part115532to117836 pr mod lo lt
+  · exact part117836to120140 pr mod (by omega) hi
+private theorem part120524to121292 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 964193≤d) (hi : d<970337) : ExcludesThrough 4096 d := by
+  by_cases lt : d<967265
+  · exact primeComp120524 pr mod lo lt
+  · exact primeComp120908 pr mod (by omega) hi
+private theorem part120140to121292 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 961121≤d) (hi : d<970337) : ExcludesThrough 4096 d := by
+  by_cases lt : d<964193
+  · exact primeComp120140 pr mod lo lt
+  · exact part120524to121292 pr mod (by omega) hi
+private theorem part121676to122444 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 973409≤d) (hi : d<979553) : ExcludesThrough 4096 d := by
+  by_cases lt : d<976481
+  · exact primeComp121676 pr mod lo lt
+  · exact primeComp122060 pr mod (by omega) hi
+private theorem part121292to122444 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 970337≤d) (hi : d<979553) : ExcludesThrough 4096 d := by
+  by_cases lt : d<973409
+  · exact primeComp121292 pr mod lo lt
+  · exact part121676to122444 pr mod (by omega) hi
+private theorem part120140to122444 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 961121≤d) (hi : d<979553) : ExcludesThrough 4096 d := by
+  by_cases lt : d<970337
+  · exact part120140to121292 pr mod lo lt
+  · exact part121292to122444 pr mod (by omega) hi
+private theorem part122828to123596 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 982625≤d) (hi : d<988769) : ExcludesThrough 4096 d := by
+  by_cases lt : d<985697
+  · exact primeComp122828 pr mod lo lt
+  · exact primeComp123212 pr mod (by omega) hi
+private theorem part122444to123596 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 979553≤d) (hi : d<988769) : ExcludesThrough 4096 d := by
+  by_cases lt : d<982625
+  · exact primeComp122444 pr mod lo lt
+  · exact part122828to123596 pr mod (by omega) hi
+private theorem part123596to124364 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 988769≤d) (hi : d<994913) : ExcludesThrough 4096 d := by
+  by_cases lt : d<991841
+  · exact primeComp123596 pr mod lo lt
+  · exact primeComp123980 pr mod (by omega) hi
+private theorem part124364to125000 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 994913≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
+  by_cases lt : d<997985
+  · exact primeComp124364 pr mod lo lt
+  · exact primeComp124748 pr mod (by omega) hi
+private theorem part123596to125000 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 988769≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
+  by_cases lt : d<994913
+  · exact part123596to124364 pr mod lo lt
+  · exact part124364to125000 pr mod (by omega) hi
+private theorem part122444to125000 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 979553≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
+  by_cases lt : d<988769
+  · exact part122444to123596 pr mod lo lt
+  · exact part123596to125000 pr mod (by omega) hi
+private theorem part120140to125000 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 961121≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
+  by_cases lt : d<979553
+  · exact part120140to122444 pr mod lo lt
+  · exact part122444to125000 pr mod (by omega) hi
+private theorem part115532to125000 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 924257≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
+  by_cases lt : d<961121
+  · exact part115532to120140 pr mod lo lt
+  · exact part120140to125000 pr mod (by omega) hi
+private theorem part106316to125000 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 850529≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
+  by_cases lt : d<924257
+  · exact part106316to115532 pr mod lo lt
+  · exact part115532to125000 pr mod (by omega) hi
 theorem factors700001to1000001 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 700001≤d) (hi : d<1000001) : ExcludesThrough 4096 d := by
-  by_cases h87500 : d<703073
-  · exact primeComp87500 pr mod (by omega) h87500
-  by_cases h87884 : d<706145
-  · exact primeComp87884 pr mod (by omega) h87884
-  by_cases h88268 : d<709217
-  · exact primeComp88268 pr mod (by omega) h88268
-  by_cases h88652 : d<712289
-  · exact primeComp88652 pr mod (by omega) h88652
-  by_cases h89036 : d<715361
-  · exact primeComp89036 pr mod (by omega) h89036
-  by_cases h89420 : d<718433
-  · exact primeComp89420 pr mod (by omega) h89420
-  by_cases h89804 : d<721505
-  · exact primeComp89804 pr mod (by omega) h89804
-  by_cases h90188 : d<724577
-  · exact primeComp90188 pr mod (by omega) h90188
-  by_cases h90572 : d<727649
-  · exact primeComp90572 pr mod (by omega) h90572
-  by_cases h90956 : d<730721
-  · exact primeComp90956 pr mod (by omega) h90956
-  by_cases h91340 : d<733793
-  · exact primeComp91340 pr mod (by omega) h91340
-  by_cases h91724 : d<736865
-  · exact primeComp91724 pr mod (by omega) h91724
-  by_cases h92108 : d<739937
-  · exact primeComp92108 pr mod (by omega) h92108
-  by_cases h92492 : d<743009
-  · exact primeComp92492 pr mod (by omega) h92492
-  by_cases h92876 : d<746081
-  · exact primeComp92876 pr mod (by omega) h92876
-  by_cases h93260 : d<749153
-  · exact primeComp93260 pr mod (by omega) h93260
-  by_cases h93644 : d<752225
-  · exact primeComp93644 pr mod (by omega) h93644
-  by_cases h94028 : d<755297
-  · exact primeComp94028 pr mod (by omega) h94028
-  by_cases h94412 : d<758369
-  · exact primeComp94412 pr mod (by omega) h94412
-  by_cases h94796 : d<761441
-  · exact primeComp94796 pr mod (by omega) h94796
-  by_cases h95180 : d<764513
-  · exact primeComp95180 pr mod (by omega) h95180
-  by_cases h95564 : d<767585
-  · exact primeComp95564 pr mod (by omega) h95564
-  by_cases h95948 : d<770657
-  · exact primeComp95948 pr mod (by omega) h95948
-  by_cases h96332 : d<773729
-  · exact primeComp96332 pr mod (by omega) h96332
-  by_cases h96716 : d<776801
-  · exact primeComp96716 pr mod (by omega) h96716
-  by_cases h97100 : d<779873
-  · exact primeComp97100 pr mod (by omega) h97100
-  by_cases h97484 : d<782945
-  · exact primeComp97484 pr mod (by omega) h97484
-  by_cases h97868 : d<786017
-  · exact primeComp97868 pr mod (by omega) h97868
-  by_cases h98252 : d<789089
-  · exact primeComp98252 pr mod (by omega) h98252
-  by_cases h98636 : d<792161
-  · exact primeComp98636 pr mod (by omega) h98636
-  by_cases h99020 : d<795233
-  · exact primeComp99020 pr mod (by omega) h99020
-  by_cases h99404 : d<798305
-  · exact primeComp99404 pr mod (by omega) h99404
-  by_cases h99788 : d<801377
-  · exact primeComp99788 pr mod (by omega) h99788
-  by_cases h100172 : d<804449
-  · exact primeComp100172 pr mod (by omega) h100172
-  by_cases h100556 : d<807521
-  · exact primeComp100556 pr mod (by omega) h100556
-  by_cases h100940 : d<810593
-  · exact primeComp100940 pr mod (by omega) h100940
-  by_cases h101324 : d<813665
-  · exact primeComp101324 pr mod (by omega) h101324
-  by_cases h101708 : d<816737
-  · exact primeComp101708 pr mod (by omega) h101708
-  by_cases h102092 : d<819809
-  · exact primeComp102092 pr mod (by omega) h102092
-  by_cases h102476 : d<822881
-  · exact primeComp102476 pr mod (by omega) h102476
-  by_cases h102860 : d<825953
-  · exact primeComp102860 pr mod (by omega) h102860
-  by_cases h103244 : d<829025
-  · exact primeComp103244 pr mod (by omega) h103244
-  by_cases h103628 : d<832097
-  · exact primeComp103628 pr mod (by omega) h103628
-  by_cases h104012 : d<835169
-  · exact primeComp104012 pr mod (by omega) h104012
-  by_cases h104396 : d<838241
-  · exact primeComp104396 pr mod (by omega) h104396
-  by_cases h104780 : d<841313
-  · exact primeComp104780 pr mod (by omega) h104780
-  by_cases h105164 : d<844385
-  · exact primeComp105164 pr mod (by omega) h105164
-  by_cases h105548 : d<847457
-  · exact primeComp105548 pr mod (by omega) h105548
-  by_cases h105932 : d<850529
-  · exact primeComp105932 pr mod (by omega) h105932
-  by_cases h106316 : d<853601
-  · exact primeComp106316 pr mod (by omega) h106316
-  by_cases h106700 : d<856673
-  · exact primeComp106700 pr mod (by omega) h106700
-  by_cases h107084 : d<859745
-  · exact primeComp107084 pr mod (by omega) h107084
-  by_cases h107468 : d<862817
-  · exact primeComp107468 pr mod (by omega) h107468
-  by_cases h107852 : d<865889
-  · exact primeComp107852 pr mod (by omega) h107852
-  by_cases h108236 : d<868961
-  · exact primeComp108236 pr mod (by omega) h108236
-  by_cases h108620 : d<872033
-  · exact primeComp108620 pr mod (by omega) h108620
-  by_cases h109004 : d<875105
-  · exact primeComp109004 pr mod (by omega) h109004
-  by_cases h109388 : d<878177
-  · exact primeComp109388 pr mod (by omega) h109388
-  by_cases h109772 : d<881249
-  · exact primeComp109772 pr mod (by omega) h109772
-  by_cases h110156 : d<884321
-  · exact primeComp110156 pr mod (by omega) h110156
-  by_cases h110540 : d<887393
-  · exact primeComp110540 pr mod (by omega) h110540
-  by_cases h110924 : d<890465
-  · exact primeComp110924 pr mod (by omega) h110924
-  by_cases h111308 : d<893537
-  · exact primeComp111308 pr mod (by omega) h111308
-  by_cases h111692 : d<896609
-  · exact primeComp111692 pr mod (by omega) h111692
-  by_cases h112076 : d<899681
-  · exact primeComp112076 pr mod (by omega) h112076
-  by_cases h112460 : d<902753
-  · exact primeComp112460 pr mod (by omega) h112460
-  by_cases h112844 : d<905825
-  · exact primeComp112844 pr mod (by omega) h112844
-  by_cases h113228 : d<908897
-  · exact primeComp113228 pr mod (by omega) h113228
-  by_cases h113612 : d<911969
-  · exact primeComp113612 pr mod (by omega) h113612
-  by_cases h113996 : d<915041
-  · exact primeComp113996 pr mod (by omega) h113996
-  by_cases h114380 : d<918113
-  · exact primeComp114380 pr mod (by omega) h114380
-  by_cases h114764 : d<921185
-  · exact primeComp114764 pr mod (by omega) h114764
-  by_cases h115148 : d<924257
-  · exact primeComp115148 pr mod (by omega) h115148
-  by_cases h115532 : d<927329
-  · exact primeComp115532 pr mod (by omega) h115532
-  by_cases h115916 : d<930401
-  · exact primeComp115916 pr mod (by omega) h115916
-  by_cases h116300 : d<933473
-  · exact primeComp116300 pr mod (by omega) h116300
-  by_cases h116684 : d<936545
-  · exact primeComp116684 pr mod (by omega) h116684
-  by_cases h117068 : d<939617
-  · exact primeComp117068 pr mod (by omega) h117068
-  by_cases h117452 : d<942689
-  · exact primeComp117452 pr mod (by omega) h117452
-  by_cases h117836 : d<945761
-  · exact primeComp117836 pr mod (by omega) h117836
-  by_cases h118220 : d<948833
-  · exact primeComp118220 pr mod (by omega) h118220
-  by_cases h118604 : d<951905
-  · exact primeComp118604 pr mod (by omega) h118604
-  by_cases h118988 : d<954977
-  · exact primeComp118988 pr mod (by omega) h118988
-  by_cases h119372 : d<958049
-  · exact primeComp119372 pr mod (by omega) h119372
-  by_cases h119756 : d<961121
-  · exact primeComp119756 pr mod (by omega) h119756
-  by_cases h120140 : d<964193
-  · exact primeComp120140 pr mod (by omega) h120140
-  by_cases h120524 : d<967265
-  · exact primeComp120524 pr mod (by omega) h120524
-  by_cases h120908 : d<970337
-  · exact primeComp120908 pr mod (by omega) h120908
-  by_cases h121292 : d<973409
-  · exact primeComp121292 pr mod (by omega) h121292
-  by_cases h121676 : d<976481
-  · exact primeComp121676 pr mod (by omega) h121676
-  by_cases h122060 : d<979553
-  · exact primeComp122060 pr mod (by omega) h122060
-  by_cases h122444 : d<982625
-  · exact primeComp122444 pr mod (by omega) h122444
-  by_cases h122828 : d<985697
-  · exact primeComp122828 pr mod (by omega) h122828
-  by_cases h123212 : d<988769
-  · exact primeComp123212 pr mod (by omega) h123212
-  by_cases h123596 : d<991841
-  · exact primeComp123596 pr mod (by omega) h123596
-  by_cases h123980 : d<994913
-  · exact primeComp123980 pr mod (by omega) h123980
-  by_cases h124364 : d<997985
-  · exact primeComp124364 pr mod (by omega) h124364
-  exact primeComp124748 pr mod (by omega) (by omega)
+  by_cases lt : d<850529
+  · exact part87500to106316 pr mod lo lt
+  · exact part106316to125000 pr mod (by omega) hi
 end PowerfulEuclid.PrimeFactorBound.ComplementSquare

@@ -1,1 +1,1 @@
-'PowerfulEuclid.gap_forty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.quarter_cofactor_20481' depends on axioms: [propext, Classical.choice, Quot.sound]

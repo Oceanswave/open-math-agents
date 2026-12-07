@@ -1,0 +1,12 @@
+import ComplementModuli
+namespace PowerfulEuclid.PrimeFactorBound.ComplementSquare
+private def data : List ℕ := [94047176309547408, 3, 601, 17, 3, 11, 7, 3, 379, 5, 3, 2213642917117298, 23, 3, 5, 60409052729592917, 3, 56393795737273783, 59, 3, 7, 139, 3, 61836578659094091, 5, 3, 503, 7, 3, 5, 71603890639395602, 3, 92229783888759494, 19, 3, 13, 35408336549220384, 3, 11, 5, 3, 7, 107, 3, 5, 193, 3, 85716486743028085, 7, 3, 53, 6874434863400608, 3, 47907169762126609, 5, 3, 12464670512579314, 29, 3, 5, 11, 3, 7, 69726038766102057, 3, 84932944572509861, 64506188139287316, 3, 233, 5, 3, 11, 31627989394362642, 3, 5, 31, 3, 37, 93015890126868265, 3, 84965317618138461, 23, 3, 7, 5, 3, 29, 13, 3, 5, 7, 3, 10663474897001899, 11, 3, 199, 83, 3, 105377830931368591, 5, 3, 659, 367, 3, 5, 17, 3, 55420374269935583, 87270494311178545, 3, 67150375158143607, 7, 3, 13, 5, 3, 41, 73, 3, 5, 619, 3, 17, 28060176438036836, 3, 7, 11, 3]
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 50000000 in
+private theorem run : band mod8192 60774 data=true := by decide +kernel
+set_option maxRecDepth 60000 in
+theorem primeComp60774 {d : ℕ} (pr : d.Prime) (mod : d%8=1) (lo : 486193≤d) (hi : d<487217) : ExcludesThrough 8192 d := by
+  apply from_band sf8192 (fun _ => holds8192) run pr mod (by omega)
+  change d/8<60774+128
+  omega
+end PowerfulEuclid.PrimeFactorBound.ComplementSquare
