@@ -1,0 +1,20 @@
+import SmallPairTriples
+namespace PowerfulEuclid.PrimeFactorBound.TightTriple
+open PowerfulEuclid.Three
+def asFor593 : List RootData := [⟨17,4514⟩, ⟨41,22629⟩, ⟨73,91625⟩, ⟨89,270241⟩, ⟨97,391944⟩, ⟨113,823562⟩, ⟨137,1992655⟩, ⟨193,1048998⟩, ⟨233,1620736⟩, ⟨241,470221⟩, ⟨257,2786458⟩, ⟨281,1340430⟩, ⟨313,17624592⟩, ⟨337,35979553⟩, ⟨353,12280447⟩, ⟨401,37850836⟩, ⟨409,61375292⟩, ⟨433,37219735⟩, ⟨449,64726166⟩, ⟨457,30275086⟩, ⟨521,7970573⟩, ⟨569,117638182⟩, ⟨577,41787885⟩]
+def middle593 : RootData := ⟨593,165369709⟩
+private def ws : Array ℕ:=#[0,3,0,5,3,0,7,3,5,0,3,0,0,3,0,11,3,0,5,3,7,13,3,5,0,3,11,7,3,0,0,3,0,5,3,0,17,3,5,0,3,7,0,3,0,19,3,13,5,3,0,0,3,5,0,3,0,0,3,11,13,3,7,5,3,0,23,3,5,7,3,0,0,3]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 4000000 in
+private theorem table : ∀ i : Fin 74,let z:=8*i.val+1;let w:=ws[i.val]!; z∈asFor593.map RootData.p ∨ z=1 ∨ (1<w ∧ w<z ∧ w∣z) := by decide +kernel
+theorem lookup593 {a : ℕ} (less : a<593) (pr : a.Prime) (md : a%8=1) : ∃ A∈asFor593,A.p=a := by
+  let i : Fin 74:=⟨a/8,by omega⟩
+  have eq : 8*i.val+1=a:=by dsimp [i];omega
+  have h:=table i
+  dsimp only at h
+  rw [eq] at h
+  rcases h with mem|one|⟨lo,hi,dv⟩
+  · exact List.mem_map.mp mem
+  · exact (pr.ne_one one).elim
+  · rcases (Nat.dvd_prime pr).mp dv with e|e <;> omega
+end PowerfulEuclid.PrimeFactorBound.TightTriple

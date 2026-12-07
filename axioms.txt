@@ -1,1 +1,1 @@
-'PowerfulEuclid.quarter_cofactor_20481' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.composite_frontier_110331649' depends on axioms: [propext, Classical.choice, Quot.sound]
