@@ -60,7 +60,7 @@ def main():
     old = 8192
     cell = advance((0, 1, 1, 1, 0, 1), bits[:old])
     assert cell == TERMINAL
-    endpoints = sorted(int(path.stem[7:]) for path in ROOT.glob("GapJump*.lean"))
+    endpoints = sorted(int(path.stem[7:]) for path in ROOT.glob("GapJump*.lean") if int(path.stem[7:]) <= 2_000_005)
     assert endpoints[0] == old and endpoints[-1] == len(bits)
     for end in endpoints[1:]:
         a, b, c, d, _, _ = cell

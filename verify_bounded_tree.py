@@ -45,7 +45,7 @@ def main():
             raise ValueError(f"No valid dyadic containment at depth {n}")
         current = target
         n = end
-    endpoints = sorted(int(f.stem[7:]) for f in ROOT.glob("GapJump*.lean"))
+    endpoints = sorted(int(f.stem[7:]) for f in ROOT.glob("GapJump*.lean") if int(f.stem[7:]) <= 2_000_005)
     for end in endpoints[1:]:
         a,b,c,d,_,_ = current
         current = lean_cell(ROOT / f"GapJump{end}.lean")

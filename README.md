@@ -1,5 +1,19 @@
 # Rational separation for Minkowski’s question-mark function
 
+## An exact integer criterion for five fixed points
+
+Start from the dyadic interval [27549/65536, 27550/65536]. At each midpoint, the functional equations give an exact rational comparison that selects the half retaining a change of sign. The selected nested intervals contain a unique real number α, which is a fixed point. After n steps, the interval width is 2⁻⁽¹⁶⁺ⁿ⁾. The procedure computes α without assuming uniqueness of the lower-half fixed point. [Bisection](SignedBisection.lean) · [Uniqueness on the selected path](BisectionCriterion.lean)
+
+The full five-fixed-point statement is equivalent to the following arithmetic condition. At every step n, successive subdivisions must eventually eliminate the discarded half. Each elimination compares four integers, and the proof of necessity uses compactness. Writing b,d for the two Farey denominators at step n, the discarded half survives its initial test exactly when there are nonnegative integers u,v with bu+dv=2¹⁷⁺ⁿ. The unbounded extinction condition remains open. [Equivalence to the original problem](FullFiveEquivalence.lean) · [Four-register recurrence](SignedBisectionRegisters.lean) · [Denominator equation](SiblingDenominatorEquation.lean) · [Project submissions and local verdicts](project-signed-proofs)
+
+For p ≥ 0 and 0 < q < 2ᵉ, the computable fixed point satisfies |α−p/q| ≥ 1 / ((17 + 2e + ⌊log₂(e+1)⌋)q²). Its irrationality exponent is exactly two. Gayfulin and Shulga previously established exponent two for the smallest and largest lower-half fixed points. [Effective bound](SignedHeightBound.lean) · [Irrationality exponent](CanonicalIrrationality.lean) · [Gayfulin and Shulga](https://www.impan.pl/en/publishing-house/journals-and-series/acta-arithmetica/all/195/4/113663/diophantine-properties-of-fixed-points-of-minkowski-question-mark-function)
+
+Every fixed point in (0, 1/2) has the same first **3,000,000 binary digits**. The five additional matrix jumps also extend the denominator limit for the global inequality |f(p/q)−p/q| > 1/(2q²) to **19 < q ≤ 2¹⁷¹⁴⁸⁶⁹** in lowest terms. The project kernel check certifies extinction within one subdivision for each of the first 4,096 discarded intervals. A separate GMP run checked all 3,000,000 digits and found one discarded interval surviving its initial test, at absolute depth 16. Both its children failed. [Digits theorem](LowerFixedBisection.lean) · [Digit file](signed-digits-3000000.txt) · [Rational bounds](RationalGapExponent1714869.lean) · [Independent matrix verifier](verify_signed_extension.py) · [Signed scan](signed-path-complete-reference.log)
+
+The separate signed scan can be repeated with `g++ -O3 -std=c++17 scan_signed_path.cpp -lgmpxx -lgmp -o scan_signed_path` followed by `./scan_signed_path 3000000 signed-digits-3000000.txt`.
+
+## Earlier rational-separation bounds
+
 Let f denote Minkowski’s question-mark function, and write D = 2^1,143,286. The following results concern rational arguments strictly between 0 and 1. The Lean statements give the exact hypotheses.
 
 * For every reduced p/q with 19 < q ≤ D, **|f(p/q) − p/q| > 1/(2q²)**. In the entire range q ≤ D the exceptional fractions are 1/2, 3/7, 4/7, 8/19 and 11/19. [Global theorem](RationalGapExponent1143286.lean) · [Small exceptions](RationalSeparation8192.lean)
@@ -45,6 +59,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 58 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 597 Lean modules in dependency order. The [42 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `a9ceac173367b41df466bf24f98d188bd144e158edac47c72988233fb833d10c`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 929 Lean modules in dependency order. The [53 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `4b116536fad275dc5bbf1163460c41f5b27018ce5e3d3519f0bf2977e27ffaaa`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

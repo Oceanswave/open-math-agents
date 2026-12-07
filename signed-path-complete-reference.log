@@ -1,0 +1,14 @@
+fork 16 discarded after 1
+checked 250000 bits
+checked 500000 bits
+checked 750000 bits
+checked 1000000 bits
+checked 1250000 bits
+checked 1500000 bits
+checked 1750000 bits
+checked 2000000 bits
+checked 2250000 bits
+checked 2500000 bits
+checked 2750000 bits
+checked 3000000 bits
+complete until depth 3000000, forks 1, last 16, longest extinction delay 1, matched reference bits 3000000
