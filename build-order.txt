@@ -490,3 +490,14 @@ BoundedPathReduction
 FiniteTreeEscape
 BoundedPathEvidence
 BoundedTreeCertificate
+RealFareyConjugacy
+EvaluateEveryMesh
+DeepPrimitiveTail
+FlatTailChart
+TailCrossingBijection
+QuadraticFareyForms
+QuadraticFareyInterval
+QuadraticFareyStates
+QuadraticImageRational
+QuadraticFixedClassification
+TailChartAudit

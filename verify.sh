@@ -7,6 +7,7 @@ sha256sum --quiet -c sha256.txt
 python3 verify_separation.py
 python3 verify_rational_jumps.py
 python3 verify_bounded_tree.py
+python3 verify_tail_chart.py
 cd "$checkout"
 lake env bash -eu -c '
   cd "$1"
@@ -20,4 +21,5 @@ lake env bash -eu -c '
   done < build-order.txt
   lean -j1 -s 65536 RationalJumpAudit.lean
   lean -j1 -s 65536 BoundedTreeCertificate.lean
+  lean -j1 -s 65536 TailChartAudit.lean
 ' bash "$workspace"
