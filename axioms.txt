@@ -1,0 +1,8 @@
+'MinkowskiConstruction.exists_question' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.reduced8192' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.outside_exceptional_windows8192' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Strong.local_gap8192' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Strong.integer_gap8192' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Witnesses.arithmetic_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a048820_R1_H3_R11.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Strong.natural_witness_cell' depends on axioms: [propext, Classical.choice, Quot.sound]

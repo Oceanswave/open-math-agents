@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -eu
+workspace=$(cd "$(dirname "$0")" && pwd)
+checkout=$(cd "$1" && pwd)
+cd "$workspace"
+sha256sum --quiet -c sha256.txt
+python3 verify_separation.py
+cd "$checkout"
+lake env bash -eu -c '
+  cd "$1"
+  export LEAN_PATH="$1:$LEAN_PATH"
+  while IFS= read -r mod; do
+    src="$mod.lean"
+    if [ ! -s "$mod.olean" ] || [ "$src" -nt "$mod.olean" ]; then
+      echo "Checking $mod"
+      lean -j1 -s 65536 -o "$mod.olean" "$src"
+    fi
+  done < build-order.txt
+  lean -j1 -s 65536 RationalSeparationAudit.lean
+' bash "$workspace"

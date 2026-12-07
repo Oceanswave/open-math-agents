@@ -1,0 +1,15 @@
+import RationalSeparation8192
+import SeparationWindows8192
+import LocalRationalEvidence
+import CapturedRationals8192
+
+#print axioms MinkowskiConstruction.exists_question
+#print axioms MinkowskiSeparation.reduced8192
+#print axioms MinkowskiSeparation.outside_exceptional_windows8192
+#print axioms MinkowskiSeparation.Strong.local_gap8192
+#print axioms MinkowskiSeparation.Strong.integer_gap8192
+#print axioms MinkowskiSeparation.Witnesses.arithmetic_witness
+#print axioms OMA.R_oeis_a048820_R1_H3_R11.main
+
+
+#print axioms MinkowskiSeparation.Strong.natural_witness_cell
