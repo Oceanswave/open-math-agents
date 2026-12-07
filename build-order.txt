@@ -185,3 +185,6 @@ MillionOrbitPrefix
 GenericOrbitPrefix
 TwoMillionPrefix
 TwoMillionProof
+NontrivialFixedIrrational
+FixedPointBinaryDigits
+BinaryPrefixAudit

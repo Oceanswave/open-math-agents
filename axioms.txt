@@ -1,2 +1,4 @@
 'MinkowskiLocalSlopes.Mesh.Orbit.escape2000005' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiMidpoints.Batch.Cached.all_iterates_two_million' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiMidpoints.Batch.Cached.lower_half_binary_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiLocalSlopes.Mesh.Orbit.left_irrational' depends on axioms: [propext, Classical.choice, Quot.sound]
