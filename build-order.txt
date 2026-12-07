@@ -1013,3 +1013,13 @@ NarrowMediantBand
 NativeFanReduction
 NativeFanCollapse
 CriticalEnvelopeAudit
+FareyExcursion
+SiblingChartRange
+NormalizedSplitLaw
+ExcursionGridCriterion
+ExcursionMaximum
+ExcursionRecursion
+ExcursionNine
+ExcursionRationalContacts
+ExcursionTrichotomy
+ExcursionAudit

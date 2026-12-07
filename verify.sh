@@ -16,6 +16,7 @@ python3 verify_signed_area.py
 python3 verify_canonical_digits.py
 python3 verify_fan_decisions.py
 python3 verify_envelope_peaks.py
+python3 verify_excursion.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
 lake env bash -eu -c '
@@ -39,4 +40,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 CanonicalDigitAudit.lean
   lean -j1 -s 65536 FiniteFanGeometryAudit.lean
   lean -j1 -s 65536 CriticalEnvelopeAudit.lean
+  lean -j1 -s 65536 ExcursionAudit.lean
 ' bash "$workspace"
