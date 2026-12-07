@@ -1,4 +1,14 @@
-# Hausdorff dimension of the fixed points of Minkowski’s question-mark function
+# Rational approximations to the fixed points of Minkowski’s question-mark function
+
+For any H ≥ 1, at most **2344 H^(3/2)** reduced fractions x = p/q in [0,1] with q ≤ H satisfy **|?(x) − x| ≤ 1/q²**. This bounds the number of candidates at every height. The conjecture that there are exactly five fixed points remains open. [Counting theorem](GlobalRationalSparsity.lean)
+
+At scale Q = 16ᵏ with Q ≤ q ≤ 16Q, the sharper estimate is 2307 · 64ᵏ. At mesh depth 8k, every candidate meets a Stern–Brocot rectangle crossed by one of three lines, y = x or y = x ± 256⁻ᵏ. For each line, at most 64 out of each 256 child rectangles meet it. Each surviving ordinate interval enlarged by 256⁻ᵏ holds at most 769 reduced fractions with q ≤ 16Q, by the spacing between two distinct reduced fractions. Applying the same argument to q ≤ 2Q gives at most 39 · 64ᵏ. [Translated lines](ShiftedRectangles.lean) · [Three-line covering](ShiftedNearDiagonal.lean) · [Shell bound](SparseRationalApproximation.lean)
+
+An independent integer implementation checked 717,291 fractions with denominator at most 1,536. Exactly 13 meet the inverse-square displacement bound in that range. The script also checks ten scales up to depth 1,024. [Independent verifier](verify_sparse_cells.py) · [Exact results](sparse-cells-independent.json)
+
+The archive includes a separate quantitative estimate for the distance of a fixed point to a reduced nondyadic p/q. For q < 2ᵉ, after 2t blocks of e bits the smaller Farey denominator is at least (e+2)ᵗ. Once (e+2)ᵗ > q and 6et ≥ 10e+3, the distance is at least 1/(q·2^(2et)). [Proof](VariableShadowDepth.lean)
+
+## Hausdorff dimension
 
 The Hausdorff dimension of the **entire** fixed-point set of Minkowski’s question-mark function on [0,1] is at most **3/4**. In any dyadic ordinate interval, at most **64 of its 256 equal subintervals** can contain a fixed point. Iterating that bound gives the dimension estimate. The exact number of fixed points remains open. [Dimension theorem](ThreeQuarters.lean) · [From parameter faces to the covering bound](WindowFaces.lean)
 
@@ -22,4 +32,4 @@ Crossings that are not slow are isolated because the secant slope of g is at mos
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. After loading the mathlib cache, run `./verify.sh /absolute/path/to/formal-conjectures` from a fresh copy of this archive. It verifies the manifest, independently replays the integer boxes, compiles the 628 Lean sources, and reports the axioms of the final theorems. The [axiom reports](axioms.txt) contain only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `38569c7e37fd871561e6024e0da70f3f5e4b6bc0164bb572996aec8d9e8a5d2f`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch the mathlib cache and run `./verify.sh /absolute/path/to/formal-conjectures` from a fresh copy of this repository. It checks the manifest, both independent computations, 660 Lean sources, and the [axiom audits](axioms.txt). The SHA-256 of the manifest is `d07bd3eb1cb856833306fd4e58b87f55a6080bddc77ae17bd08d6e666760fbd7`.
