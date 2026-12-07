@@ -15,6 +15,5 @@ lake env bash -eu -c '
       lean -j1 -s 65536 -o "$mod.olean" "$src"
     fi
   done < build-order.txt
-  lean -j1 -s 65536 TwoFactorFrontier28673x395544321x23552x46080x80896.lean
-  lean -j1 -s 65536 ThreeFactorProjectEvidence.lean
+  lean -j1 -s 65536 PrimeOnly30721x487819009.lean
 ' bash "$workspace"
