@@ -1,0 +1,12 @@
+import PrimeSquareBands
+namespace PowerfulEuclid.Cube.Primitive
+def values17833 : List ℕ := [11, 3, 19, 19292670261812560, 3, 269, 5, 3, 3244132734676350, 8819860371496898, 3, 5, 4243848875842658, 3, 7134472305069939, 11357639310043807, 3, 89, 17, 3, 7, 5, 3, 5582495294231424, 47, 3, 5, 7, 3, 227, 311, 3, 4167226216862204, 11, 3, 17, 5, 3, 5775133630952325, 6886618382863613, 3, 5, 11295459772844997, 3, 11, 11698256987849591, 3, 523, 7, 3, 22222119335503759, 5, 3, 419, 137, 3, 5, 197, 3, 13, 12979549862102197, 3, 7, 43, 3, 21573171572748623, 5, 3, 37, 7, 3, 5, 13, 3, 23079327742061445, 349, 3, 11, 19, 3, 22587354627970775, 5, 3, 7, 2636266323494833, 3, 5, 7908165483830435, 3, 19349379979103432, 7, 3, 22308682115778720, 73, 3, 79]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 50000000 in
+private theorem audit17833 : primeBand 17833 values17833=true := by decide +kernel
+set_option maxRecDepth 20000 in
+theorem primeSqFrom17833 {p : ℕ} (pr : p.Prime) (mod : p%16=1) (lo : 285329≤p) (hi : p<286865) : SquareGoal p := by
+  apply primeBand_sound audit17833 pr mod (by omega)
+  change p/16<17833+96
+  omega
+end PowerfulEuclid.Cube.Primitive
