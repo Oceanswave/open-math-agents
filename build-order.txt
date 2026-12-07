@@ -1001,3 +1001,15 @@ NativeScoreAlgebra
 RelationalAnchor
 RelationalMatrix
 FiniteFanGeometryAudit
+EnvelopePeak
+CriticalFanIndex
+ReversedFanCell
+NineAtFanWitness
+FareySlopeOscillation
+QuestionDerivativeGap
+CanonicalCrossingGeometry
+FixedPointTangencies
+NarrowMediantBand
+NativeFanReduction
+NativeFanCollapse
+CriticalEnvelopeAudit
