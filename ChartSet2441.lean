@@ -1,0 +1,11 @@
+import Form2441x29
+namespace Cofactor2441
+set_option maxRecDepth 32000 in
+set_option maxHeartbeats 9000000 in
+theorem excluded {b x y : ℕ} (bound : b ≤ 8032658704) (cop : x.Coprime y) (eq : x^4+y^4=b^3*2441^2) : False := by
+  apply PowerfulCofactorCharts.exclude 2441 8032658704 50 [(-759,2320)] (by decide) (by decide +kernel) _ bound cop eq
+  intro t mem
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
+  rcases mem with rfl
+  · exact Cofactor2441Form29.verified
+end Cofactor2441
