@@ -74,6 +74,7 @@ python3 verify_unit_fixed_set.py
 python3 verify_bounded_ratio_windows.py
 python3 verify_density_reversal_rows.py
 python3 verify_first_fan_threshold.py
+python3 verify_ordered_ancestor_floor.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -158,4 +159,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 PositiveDensityReversalRows.lean
   lean -j1 -s 65536 NearSharpFirstFan.lean
   lean -j1 -s 65536 ContactConsequences.lean
+  lean -j1 -s 65536 OrderedRationalSeparation.lean
 ' bash "$workspace"

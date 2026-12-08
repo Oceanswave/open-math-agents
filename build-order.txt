@@ -1939,3 +1939,12 @@ NativeRegisterDecision
 NativeSturmianReduction
 NativePalindromeReduction
 ContactConsequences
+OrderedFanAncestors
+OrderedAncestorCoordinates
+FareyAncestorTrace
+BirthParentVectors
+OrderedFirstFanData
+AncestorLinearCuts
+CertifiedOrderedAncestorTrees
+RationalAncestorFloor
+OrderedRationalSeparation
