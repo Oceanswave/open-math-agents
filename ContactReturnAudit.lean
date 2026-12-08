@@ -1,0 +1,20 @@
+import ContactReturnTest
+import UniformContactApproximation
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.contact_six_window
+#print axioms MinkowskiSeparation.MixedGrowth.run_ratio
+#print axioms MinkowskiSeparation.MixedGrowth.ratio_of_recent_mix
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.first_high_after_mix
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.uniform_contact_separation
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.ray_difference
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.ray_below_tangent
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.chart_support
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.support_order
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.fixed_interior
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.eventual_support
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.matrix_fits
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.matrix_scale
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.param_transport
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.weight_transport
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.return_sign
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.eventual_return_test
+
