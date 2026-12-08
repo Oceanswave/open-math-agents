@@ -80,3 +80,15 @@
 'PowerfulEuclid.EqualityCase.primitive_hits_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.primitive_powerful_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.primitive_powerful_density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.pass_box_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.abundant_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.fraction_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.singleton_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.singleton_prime_density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.conditional_zero_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_singleton_density_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PowerfulEuclid.EqualityCase.singleton_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.count_iff_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.counts_diverge_in_probability' depends on axioms: [propext, Classical.choice, Quot.sound]

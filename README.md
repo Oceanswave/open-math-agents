@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Many prime divisors of exponent one
+
+For any fixed k and B, almost all pairs have at least k distinct primes above B dividing their sum of fourth powers exactly once. This also holds among positive coprime pairs. [Formulas and proof](QuarticSingletonPrimes.md)
+
 ## Density restricted to positive coprime pairs
 
 Among positive coprime pairs in growing square boxes, the fraction giving a powerful sum tends to zero. [Formulas and proof](PrimitivePairDensity.md)
@@ -62,4 +66,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,638 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `22b2e826f283b134454460fcdffc77a69e87a16f3e7d4188112a91e6b4823a30`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,642 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `2226893711d58b960c6d2147f9be0d7947a1bcf464471f418eec70f1078de2f3`.

@@ -13636,3 +13636,7 @@ QuarticSieveFractions
 QuarticBoxDensity
 PositiveCoprimeBoxes
 PrimitiveQuarticDensity
+QuarticSieveTails
+QuarticSingletonPrimes
+PrimitiveSingletonPrimes
+QuarticSingletonCount
