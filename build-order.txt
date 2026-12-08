@@ -13640,3 +13640,8 @@ QuarticSieveTails
 QuarticSingletonPrimes
 PrimitiveSingletonPrimes
 QuarticSingletonCount
+QuarticPrimePatterns
+QuarticSingletonDistribution
+QuarticBernoulliMoments
+QuarticPeriodMoments
+QuarticPeriodConcentration

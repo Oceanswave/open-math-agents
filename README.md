@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Exact distribution of prime divisors of exponent one
+
+Over a complete period of any finite set of primes congruent to 1 modulo 8, the count of primes dividing a sum of fourth powers exactly once has an explicit generating polynomial, mean and variance. [Formulas and Lean proof](QuarticPrimeCountDistribution.md)
+
 ## Many prime divisors of exponent one
 
 For any fixed k and B, almost all pairs have at least k distinct primes above B dividing their sum of fourth powers exactly once. This also holds among positive coprime pairs. [Formulas and proof](QuarticSingletonPrimes.md)
@@ -66,4 +70,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,642 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `2226893711d58b960c6d2147f9be0d7947a1bcf464471f418eec70f1078de2f3`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,647 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `c6c36c233ccc169743d5db0c51ae48ce03b07ca9c176277092ac01a8cb8abc44`.
