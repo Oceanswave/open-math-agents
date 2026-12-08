@@ -544,3 +544,12 @@
 'FourthKernel.ExceptionRuns.all_starts' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.ExceptionRuns.basis_start_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.ExceptionRuns.exactly_three_longest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ExceptionRuns.covered_meet' depends on axioms: [propext, Quot.sound]
+'FourthKernel.ExceptionRuns.avoids_cons_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ExceptionRuns.band_semantics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ExceptionRuns.full_band_table' depends on axioms: [propext]
+'FourthKernel.ExceptionRuns.finite_band_table' depends on axioms: [propext]
+'FourthKernel.ExceptionRuns.window_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ExceptionRuns.band_is_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ExceptionRuns.exact_long_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ExceptionRuns.long_run_census' does not depend on any axioms
