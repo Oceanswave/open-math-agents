@@ -532,3 +532,9 @@
 'FourthKernel.Moments.CrossFastResult.residue87' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.Moments.Residue87Subtotal.size' does not depend on any axioms
 'FourthKernel.Moments.Residue87Subtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.partition_value_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.all_exception_population' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.total_from_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.all_exception_population' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.mem_all_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.exact_exception_value_sum' depends on axioms: [propext, Classical.choice, Quot.sound]

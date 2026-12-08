@@ -1001,3 +1001,7 @@ SliceMoment87Part3
 CrossWeight87Last
 CrossActualMoment87
 Residue87MomentSubtotal
+AllExceptionValueSum
+AllExceptionCardinality
+CompleteResidueMoment
+ExactExceptionValueSum

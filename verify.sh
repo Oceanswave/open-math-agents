@@ -37,4 +37,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 Residue85MomentSubtotal.lean
   lean -j1 -s 65536 Residue86MomentSubtotal.lean
   lean -j1 -s 65536 Residue87MomentSubtotal.lean
+  lean -j1 -s 65536 ExactExceptionValueSum.lean
 ' bash "$workspace"
