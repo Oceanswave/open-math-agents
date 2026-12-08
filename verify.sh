@@ -11,6 +11,7 @@ python3 verify_all_quartic_pairs.py
 python3 verify_exact_quartic_valuations.py
 python3 verify_quartic_shell_series.py
 python3 verify_quartic_mean.py
+python3 verify_quartic_density.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -45,6 +46,10 @@ lake env bash -eu -c '
   lean -j1 -s 65536 QuarticSurvival.lean
   lean -j1 -s 65536 QuarticExpectedValue.lean
   lean -j1 -s 65536 QuarticResidueMean.lean
+  lean -j1 -s 65536 SplitPrimeReciprocals.lean
+  lean -j1 -s 65536 PowerfulQuarticSieve.lean
+  lean -j1 -s 65536 QuarticSieveFractions.lean
+  lean -j1 -s 65536 QuarticBoxDensity.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

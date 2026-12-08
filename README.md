@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Density of powerful sums of two fourth powers
+
+The proportion of ordered pairs giving a powerful sum tends to zero in growing square boxes. [Formulas and proof](PowerfulPairDensity.md)
+
 ## Mean prime exponents in sums of two fourth powers
 
 Exact finite averages over residue pairs give the limiting prime exponents for the split, nonsplit and even cases. [Formulas and proof](QuarticResidueMeans.md)
@@ -54,4 +58,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,632 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `5c49fe4b76b113fc2869c837c96a29a514781bdc293218f6034c2e5d55037f1b`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,636 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `7de8077ffff6580edf8ecb027dd9f442a6673b3413aef627168e05c8d00dbcdf`.
