@@ -82,6 +82,7 @@ python3 verify_twenty_million_frontier.py
 python3 verify_generated_prefix.py
 python3 verify_extremal_fibonacci.py
 python3 verify_extremal_prefix_decision.py
+python3 verify_minimum_prefix_height.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -173,4 +174,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 GeneratedLowerPrefix.lean
   lean -j1 -s 65536 ExtremalFibonacciSeparation.lean
   lean -j1 -s 65536 ExtremalPrefixDecision.lean
+  lean -j1 -s 65536 MinimumHeightAudit.lean
 ' bash "$workspace"

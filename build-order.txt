@@ -2161,3 +2161,8 @@ DirectionalExtremalBudgets
 InteriorExtremalBudgets
 ExtremalRationalCells
 ExtremalPrefixDecision
+BinaryRationalShadow
+PeriodicExtremalPrefixes
+CubeFreeInitialAddress
+LeastDyadicDenominator
+MinimumHeightAudit
