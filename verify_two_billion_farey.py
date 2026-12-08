@@ -2,6 +2,7 @@
 import argparse
 from fractions import Fraction as F
 from hashlib import sha256
+from shutil import copyfile
 from pathlib import Path
 from subprocess import run,check_output
 from tempfile import TemporaryDirectory
@@ -44,7 +45,9 @@ parser=argparse.ArgumentParser(description=__doc__)
 act=parser.add_mutually_exclusive_group()
 act.add_argument('--replay',action='store_true')
 act.add_argument('--existing',type=Path)
+parser.add_argument('--save-prefix',type=Path,help='Save the regenerated ASCII prefix after verifying its hash.')
 args=parser.parse_args()
+if args.save_prefix and not args.replay: parser.error('--save-prefix requires --replay')
 seedbits=root/'signed-digits-5000000.txt'
 checks=root/'search-2b-all-checkpoints.txt'
 assert digest(seedbits)=='cf6f308df65bc3e63c4d4f5e43a3d1dd30936b7c745ed294a536922c7b2b0a46'
@@ -83,6 +86,7 @@ with TemporaryDirectory() as tmpdir:
         join(tmp/'first-tail.txt',995000000,tmp/'second-tail.txt',1000000000,tail)
         run([build('check_farey_jump_search'),seedbits,tail,checks,tmp/'second-final.hex',tmp/'shared.txt',tmp/'metrics.txt'],check=True)
         compare(tail,tmp/'shared.txt',tmp/'metrics.txt')
+        if args.save_prefix: copyfile(tmp/'shared.txt',args.save_prefix)
         assert check_output([build('check_terminal_sides'),tmp/'second-final.hex'],text=True)==expected_sides
 print('64 replay checkpoints, 2,286,455,625 shared bits, 391 intervals per signed cover at cutoff 2^1,143,227,810')
 

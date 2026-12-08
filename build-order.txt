@@ -1776,3 +1776,12 @@ PeriodicForbiddenFactors
 PalindromicContactLanguage
 OrientedContactLanguage
 PeriodicContactAudit
+FiveDigitGrowth
+AbnormalLowerFixedPoint
+Base32FiveCriterion
+RareWordCount
+RareWordSavings
+RareWordCrossings
+ReversalPrefixGrowth
+CommonPrefixDiameter
+PrefixGrowthAudit
