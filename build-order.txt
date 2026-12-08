@@ -1874,3 +1874,5 @@ FixedMixedVisitOrder
 DirectedReturnIsolation
 FareyRefinementTraces
 FareyContactIsolation
+TraceSelectedIntervals
+AllLengthContactBalance

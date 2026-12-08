@@ -851,3 +851,8 @@
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.directed_return_isolation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.Refinement.invariants' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.refinement_contact_isolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.initial_farey_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.record_step_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.TraceBracket.stage_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.all_stage_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.balanced_after_every_length' depends on axioms: [propext, Classical.choice, Quot.sound]

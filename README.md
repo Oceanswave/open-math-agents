@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Eventual balance at every finite length
+
+At a fixed local maximum in the lower half, any prescribed finite length has a cutoff after which equal-length blocks differ by at most one in their zero counts. The Lean proof starts the induction at 1/6 and 1/5 and propagates it over all trace-selected refinements. [Theorem and bounds](AllLengthContactBalance.md)
+
 ## Trace-directed exclusion of consecutive returns
 
 At every subdivision of the interval between 1/6 and 1/5, short-factor legality at a fixed local maximum implies eventual isolation of a specific return word, by position 2T+18L+C. The sign and ordering follow from the actual cell and suffixes. [Statement and verification](FareyContactIsolation.md)
@@ -351,6 +355,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,876 Lean modules in dependency order. The [853 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `2b78e4d060a8f500d26f283decd4fdf0cbc2deb630c1a78cb5e2cb5e2a1b5379`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,878 Lean modules in dependency order. The [858 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `b03fbf78eecc2b6a0d9e6af01b30b469dcc07563865d01540a82161c7bbb8ae2`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

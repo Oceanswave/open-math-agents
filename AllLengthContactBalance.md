@@ -1,0 +1,12 @@
+# Eventual balance at every finite length
+
+Let x be a fixed point of Minkowski’s question-mark function strictly between 0 and 1/2. Suppose the displacement ?(y)−y has a local maximum at x. **For every positive integer h, there is a position after which any two blocks of the same length at most h in the binary expansion of x differ by at most one in their numbers of zeros.** Both starting positions can be chosen independently beyond the cutoff. [Lean theorem](AllLengthContactBalance.lean)
+
+The proof gives the Farey intervals and bounds for the cutoffs. Start with the lower fraction 1/6 and upper fraction 1/5. At upper a/m and lower b/n, put L=m+n and take the trace τ of the Christoffel matrix of slope (a+b)/L. When τ² is below 2ᴸ, replace the lower endpoint by the mediant. Otherwise replace the upper endpoint. At each stage, for every irrational α strictly between the current endpoints, all sufficiently late blocks of length r below L contain either the floor or ceiling of rα zeros. If the old cutoff is T, the next one can be taken below 2T+18L+C, with C fixed for x. [Induction step](QuantitativeFareyStep.lean) · [Nested intervals](TraceSelectedIntervals.lean)
+
+At the first stage Lean derives the count conditions from the local maximum. The finite check considers every 12-bit window and the forbidden digit patterns. In the induction, a count different from a+b at length L identifies a visit to the central factor. The incoming and outgoing return labels at that visit determine the actual count. The previously proved exclusion of a double label then gives the two permitted values for the next interval. Every intermediate length follows by ruling out a new discrepancy record. [Starting windows](InitialFactorTable.lean) · [Starting theorem](InitialFareyCounts.lean) · [Counts at a return](IsolatedMediantCounts.lean) · [Intermediate lengths](NonrecordCountExtension.lean)
+
+The cutoff may grow with h. The remaining local-maximum argument requires a stronger bound on how quickly it grows along a subsequence. The five-fixed-point conjecture also requires the separate arithmetic argument about reversed Farey edges. [Cutoff growth and remaining argument](NoFixedContact.md)
+
+The independent verifier enumerates all initial windows and checks the balance conditions on periodic concatenations of returns at successive trace-selected intervals. The quantified claim for every length is proved in Lean. [Integer verifier](verify_all_length_contact_balance.py)
+

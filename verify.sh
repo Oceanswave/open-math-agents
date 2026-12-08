@@ -63,6 +63,7 @@ python3 verify_farey_return_coding.py
 python3 verify_mixed_return_cutoff.py
 python3 verify_farey_loop_traces.py
 python3 verify_farey_contact_isolation.py
+python3 verify_all_length_contact_balance.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -135,4 +136,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 EventualReturnOrdering.lean
   lean -j1 -s 65536 FixedReturnEigencones.lean
   lean -j1 -s 65536 FareyContactIsolation.lean
+  lean -j1 -s 65536 AllLengthContactBalance.lean
 ' bash "$workspace"
