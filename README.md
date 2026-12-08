@@ -1,5 +1,21 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Dyadic seeds, rational displacements, and the two extremal solutions
+
+For every reduced k/2ᵐ in (5/12, 3/7) with m ≤ 11,432,464, some iterate of the question-mark function moves more than 2⁻ᵐ from its starting point. A trapped orbit would place fixed points strictly on either side of that dyadic. Both fixed points lie in a single cell at the verified precision. Applying the same theorem to the independent billion-level numerical replay extends the computational range to m ≤ 1,143,231,831. [Lean proof](DyadicTrappingOrbit.lean) · [Project reduction and checked general orbit lemma](project-orbit-window)
+
+There is an exact integer test for the existence of a lower Liouville fixed point. Choose an odd dyadic J/2ᴺ in (5/12, 3/7). Follow its first N−1 bits to the Farey parent interval with endpoints a/b and c/d. Its central vertex is u/q = (a+c)/(b+d). With t=2N+3 and E=Jq−2ᴺu, the test is
+
+```text
+−2ᴺ < (b+tq)E    and    (d+tq)E < 2ᴺ.
+```
+
+Such an integer witness exists if and only if a lower Liouville fixed point exists. Either inequality is evaluated using only the dyadic digits and their Farey numerators and denominators. One passing seed would force at least nine fixed points. There are no passing seeds through formal depth 11,432,464. The smallest normalized score in a separate exhaustive check of the 49,932 localized odd dyadics of depth at most 22 was 73/16, at 27/64. A score below one passes. [Signed test](SignedDyadicFans.lean) · [Equivalence and nine-point theorem](IntegerDyadicFans.lean) · [Independent finite check](verify_dyadic_fans.py)
+
+A simpler sufficient test at that vertex is (2N+4)q²|J/2ᴺ−u/q| < 1. Lean proves that a passing vertex for this simpler test also exists if and only if a lower Liouville fixed point exists. Thus settling this class requires determining whether the rational displacement can fall below a threshold that depends explicitly on the Stern–Brocot birth level. The full count also depends on the other lower fixed points. [Birth-level characterization](QuadraticBirthWitness.lean)
+
+The original fixed-point count is equivalent to comparing only ordered candidate cells for the smallest and largest lower roots. In addition to the digit and intersection tests, each extremal cell at level n ≥ 16 satisfies 2ⁿ ≤ 2(n+1)²bd. Its outer neighboring vertex must have the corresponding sign. At every requested precision, the two ordered candidates must eventually agree. [Extremal area proof](ExtremalAreaFloor.lean) · [Exact ordered test](OrderedOuterDecision.lean)
+
 ## Counting possible exceptional fixed points
 
 Every lower Liouville fixed point x admits a rational orbit that approximates x to within 2⁻ⁿ at step n, starting with a finite integer witness. Conversely, each such witness names a lower Liouville fixed point. For any two valid witnesses, equality and strict order both have finite certificates. An integer search comparing the two names eventually returns their order. [Computable approximations](EffectiveExceptionalPoints.lean) · [Comparison theorem](CompareExceptionalNames.lean)
@@ -155,6 +171,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,470 Lean modules in dependency order. The [196 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `f84f252d2072174380e70c22a51b15e5afd2688b258ab2d8e041b3797bb02cec`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,486 Lean modules in dependency order. The [215 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `5ffb9e1dd94e536094175f4476a7c421dc95ab2df157ad9100172b831a6eed6b`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
