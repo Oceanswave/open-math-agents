@@ -53,3 +53,8 @@
 'PowerfulEuclid.EqualityCase.local_depth_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.minimum_profile_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.represented_minimum_profile' depends on axioms: [propext]
+'PowerfulEuclid.EqualityCase.shell_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.odd_shell_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.two_shell_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.odd_quartic_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.two_quartic_series' depends on axioms: [propext, Classical.choice, Quot.sound]

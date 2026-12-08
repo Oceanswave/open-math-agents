@@ -13625,3 +13625,5 @@ MinimumQuarticPairTotals
 ExactQuarticValuations
 QuarticValuationCRT
 MinimumValuationProfile
+QuarticShellRecurrence
+QuarticShellSeries
