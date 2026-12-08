@@ -25,6 +25,7 @@ python3 verify_unconditional_squarefree.py
 python3 verify_prescribed_squarepart.py
 python3 verify_least_primitive_multiplier.py
 python3 verify_even_tunnell_height.py
+python3 verify_hypotenuse_denominators.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -138,6 +139,46 @@ lake env bash -eu -c '
   lean -j1 -s 65536 HeightLinesGroup24.lean
   lean -j1 -s 65536 HeightLinesGroup25.lean
   lean -j1 -s 65536 AllPrimeHeightLines.lean
+  lean -j1 -s 65536 OppositeParityQuartic.lean
+  lean -j1 -s 65536 DiagonalQuarticCovers.lean
+  lean -j1 -s 65536 HypotenuseProgression.lean
+  lean -j1 -s 65536 PrimitiveHypotenuseCover.lean
+  lean -j1 -s 65536 FactoredHypotenuseSearch.lean
+  lean -j1 -s 65536 HypotenuseDenominatorBound.lean
+  lean -j1 -s 65536 TwoIsogenyQuartics.lean
+  lean -j1 -s 65536 DenominatorGroup00.lean
+  lean -j1 -s 65536 DenominatorGroup01.lean
+  lean -j1 -s 65536 DenominatorGroup02.lean
+  lean -j1 -s 65536 DenominatorGroup03.lean
+  lean -j1 -s 65536 DenominatorGroup04.lean
+  lean -j1 -s 65536 DenominatorGroup05.lean
+  lean -j1 -s 65536 DenominatorGroup06.lean
+  lean -j1 -s 65536 DenominatorGroup07.lean
+  lean -j1 -s 65536 DenominatorGroup08.lean
+  lean -j1 -s 65536 DenominatorGroup09.lean
+  lean -j1 -s 65536 DenominatorGroup10.lean
+  lean -j1 -s 65536 DenominatorGroup11.lean
+  lean -j1 -s 65536 DenominatorGroup12.lean
+  lean -j1 -s 65536 DenominatorGroup13.lean
+  lean -j1 -s 65536 DenominatorGroup14.lean
+  lean -j1 -s 65536 DenominatorGroup15.lean
+  lean -j1 -s 65536 DenominatorGroup16.lean
+  lean -j1 -s 65536 DenominatorGroup17.lean
+  lean -j1 -s 65536 DenominatorGroup18.lean
+  lean -j1 -s 65536 DenominatorGroup19.lean
+  lean -j1 -s 65536 DenominatorGroup20.lean
+  lean -j1 -s 65536 DenominatorGroup21.lean
+  lean -j1 -s 65536 DenominatorGroup22.lean
+  lean -j1 -s 65536 DenominatorGroup23.lean
+  lean -j1 -s 65536 DenominatorGroup24.lean
+  lean -j1 -s 65536 DenominatorGroup25.lean
+  lean -j1 -s 65536 DenominatorGroup26.lean
+  lean -j1 -s 65536 DenominatorGroup27.lean
+  lean -j1 -s 65536 DenominatorGroup28.lean
+  lean -j1 -s 65536 DenominatorGroup29.lean
+  lean -j1 -s 65536 DenominatorGroup30.lean
+  lean -j1 -s 65536 DenominatorGroup31.lean
+  lean -j1 -s 65536 AllHypotenuseCovers.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
