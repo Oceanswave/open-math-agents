@@ -1,0 +1,26 @@
+import CriticalDigitMotifs
+import RepeatTestExcludesSeven
+import NativeTwoContacts
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.vertex_coordinates
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.point_coordinates
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.chord_slope
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.chord_excludes
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.supporting_blocks
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.max_forbidden
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.min_forbidden
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.seven_forbidden
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.oriented_spacing
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.seven_spacing
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.maximum_motifs
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.signed_bad_of_mix
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.tangent_badly_approximable
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.identical_blocks
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.repeating_rational
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.bounded_repeat_excess
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.excessive_of_test
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.no_local_max_of_test
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.no_tangent_of_test
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.two_force_nine_of_test
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.native_contact_test
+#print axioms OMA.solution
+
