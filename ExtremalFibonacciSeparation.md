@@ -7,7 +7,7 @@ m=\max(0,2(L+1)-D),\qquad T=m+2(\lfloor\log_2(m+4)\rfloor+1)+4.
 $$
 
 * If $x$ is the smallest or largest fixed point in [5/12, 3/7], then $(T+4)q^2|x-r|\geq1$.
-* If $(T+2)q^2|F$r$-r|<1$, then $F$ has at least nine distinct fixed points on [0,1].
+* If $(T+2)q^2|F(r)-r|<1$, then $F$ has at least nine distinct fixed points on [0,1].
 * For $L\geq6$, the Lean proof gives $5m\leq3L+9$.
 
 At the Stern–Brocot level $N$ where $r$ first appears, Fibonacci growth gives $D\leq N$. The choice of $T$ ensures $q^2(T+1)(T+2)\leq 2^{N+T}$. Put $U=2^{-N-T}$. If a fixed point $x$ violates the first bound, the two rational fans about $r$ force $F(x-2U)>x-2U$ and $F(x+2U)<x+2U$. The signs at 5/12 and 3/7 give a further fixed point on each side. For the second result the same budget bounds the signed displacement on the appropriate fan and produces a reversed adjacent edge. Symmetry then gives the nine-point conclusion.
