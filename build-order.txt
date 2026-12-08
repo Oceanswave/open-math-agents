@@ -1887,3 +1887,9 @@ TraceStageEnergies
 TraceEnergyBounds
 TraceLogDeterminant
 TraceDriftBudget
+TraceStageSwitches
+NestedTraceSlope
+CommonContactSlope
+BinaryBlockAverages
+UniformContactFrequency
+TraceSlopeEnclosure
