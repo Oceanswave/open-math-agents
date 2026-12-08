@@ -7,3 +7,12 @@
 'FourthKernel.ResidueCensus.filtered_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.ResidueCensus.missing_by_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.ResidueCensus.extreme_residues' does not depend on any axioms
+'FourthKernel.Tail.low_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.high_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.translate_544' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.translate_625' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.exceptions_544' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.exceptions_625' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.three_to_five_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.five_count' depends on axioms: [propext, Classical.choice, Quot.sound]

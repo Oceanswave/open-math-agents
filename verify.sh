@@ -5,6 +5,7 @@ checkout=$(cd "$1" && pwd)
 cd "$workspace"
 sha256sum -c sha256.txt >/dev/null
 python3 verify_residue_census.py
+python3 verify_small_prime_translations.py
 cd "$checkout"
 lake env bash -eu -c '
   cd "$1"
@@ -19,4 +20,6 @@ lake env bash -eu -c '
   lean -j1 -s 65536 NoeVerified.lean
   lean -j1 -s 65536 LargestTwoExceptions.lean
   lean -j1 -s 65536 PrimeFourthResidueCensus.lean
+  lean -j1 -s 65536 SmallPrimeTranslations.lean
+  lean -j1 -s 65536 TranslatedExceptionClasses.lean
 ' bash "$workspace"

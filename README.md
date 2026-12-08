@@ -6,7 +6,7 @@ The boundary and upper-bound sources come from [@maaaakks, PR 46159](https://git
 
 ## Rebuild
 
-Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 330 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
+Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 332 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
 
 The build uses only Lean source and the dependencies of the pinned checkout. `sha256.txt` lists SHA-256 digests for each bundled Lean source. Read `NoeVerified.lean` for the final composition, `ClosedCount.lean` for the assembly of the finite count, and `ActualThirteen.lean` for the last computational interval.
 
@@ -56,3 +56,7 @@ python3 project-checks/link_project_tree.py project-checks /path/to/formal-conje
 ## Exact counts by residue and parity
 
 Among the 31,332,338,304 positive exceptions, **15,679,813,863 are even and 15,652,524,441 are odd**. Residue 230 modulo 240 accounts for the most exceptions (1,123,960,585), and residue 10 for the fewest (336,307). Lean proves the complete table for unbounded positive integers and for any user-selected group of residues. The independent GMP chunk counts give the same 240 entries. [Table](fourth-power-residue-counts.tsv) · [Theorems](PrimeFourthResidueCensus.lean) · [Independent table check](verify_residue_census.py)
+
+## Translations between 53 pairs of residue classes
+
+On residues 109 through 144, representability is invariant under addition of 544. On residues 78 through 94 it is invariant under addition of 625. In each paired target column the first two entries are additional exceptions, and every later exception is the translate of a source exception. [Proof and exact check](PrimeFourthTranslations.md)

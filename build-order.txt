@@ -328,3 +328,5 @@ NoeVerified
 TailPairing
 LargestTwoExceptions
 PrimeFourthResidueCensus
+SmallPrimeTranslations
+TranslatedExceptionClasses
