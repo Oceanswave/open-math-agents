@@ -19,6 +19,7 @@ python3 verify_quartic_box_law.py
 python3 verify_coprime_quartic_law.py
 python3 verify_primitive_valuation_laws.py
 python3 verify_minimum_primitive_profile.py
+python3 verify_quartic_square_tail.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -84,6 +85,10 @@ lake env bash -eu -c '
   lean -j1 -s 65536 PrimitiveValuationLaws.lean
   lean -j1 -s 65536 CoprimePatternProduct.lean
   lean -j1 -s 65536 MinimumPrimitiveProfile.lean
+  lean -j1 -s 65536 PrimitiveQuarticBoxDirections.lean
+  lean -j1 -s 65536 QuarticPrimeSquareTails.lean
+  lean -j1 -s 65536 QuarticLargeSquareBound.lean
+  lean -j1 -s 65536 QuarticSquareTailLimit.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

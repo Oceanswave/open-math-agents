@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Large prime-square divisors in the primitive quartic box
+
+The number of positive coprime pairs of height up to H sharing a prime-square divisor p² of their quartic sum for some p>B is bounded above by 4H²/B + 4Hπ(H) + 4π(2H²). [Proof and checks](QuarticSquareTailLimit.md)
+
 ## Exact joint valuations of the MO minimum on coprime inputs
 
 The joint probability of the three prime valuations of the minimum is the product of three exact local factors. Lean also proves the product law for arbitrary periodic conditions with coprime periods. [Proof and checks](MinimumPrimitiveProfile.md)
@@ -86,4 +90,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,663 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `fd12b8a04d7d715eb884a7be2e6e02fdbdadc1baf952f3dc0621b397b4bbc209`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,667 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `0acbb476c6de70f8bc1a93e65e3df6d6d618ff6fa2a8f0cf7194ba156719c8e3`.

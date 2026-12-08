@@ -13661,3 +13661,7 @@ QuarticPrimePowerDensities
 PrimitiveValuationLaws
 CoprimePatternProduct
 MinimumPrimitiveProfile
+PrimitiveQuarticBoxDirections
+QuarticPrimeSquareTails
+QuarticLargeSquareBound
+QuarticSquareTailLimit
