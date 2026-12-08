@@ -330,3 +330,5 @@ LargestTwoExceptions
 PrimeFourthResidueCensus
 SmallPrimeTranslations
 TranslatedExceptionClasses
+ExceptionFirstMoments
+ExceptionMomentTable
