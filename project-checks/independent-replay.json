@@ -1,0 +1,14 @@
+{
+  "source_commit": "700cfebb2f1f40feea236be4f666f3e8540295d7",
+  "checker_commit": "5a03279b4d3e864bed538b0b3299eb87c22c2fcd",
+  "accepted_files": 81,
+  "reductions": 24,
+  "terminal_proofs": 57,
+  "log_sha256": "df25d0a7c27b593c921391d7597490ca1d5c15c31ce23d13305836ea11db198a",
+  "composition_checked": true,
+  "composition_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

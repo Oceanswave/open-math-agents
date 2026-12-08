@@ -24,3 +24,5 @@ python3 project-checks/recheck.py /path/to/open-math-agents /path/to/formal-conj
 ```
 
 Individual checks can be replayed by adding `--only` followed by a path from the manifest.
+
+A fresh pinned project checkout replayed all 81 checker submissions and type-checked the composition. The independent run accepted 24 reductions and 57 terminal proofs. [Full output](project-checks/independent-replay.log) · [Replay receipt](project-checks/independent-replay.json)
