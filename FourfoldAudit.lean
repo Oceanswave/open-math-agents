@@ -1,0 +1,10 @@
+import MaximalRunCriterion
+#print axioms MinkowskiSeparation.Bisection.Fourfold.middle_width
+#print axioms MinkowskiSeparation.Bisection.Fourfold.advance_pair
+#print axioms MinkowskiSeparation.Bisection.Fourfold.five_of_four
+#print axioms MinkowskiSeparation.Bisection.Fourfold.first_failure_of_counterexample
+#print axioms MinkowskiSeparation.Bisection.Fourfold.five_equal_at_first
+#print axioms MinkowskiSeparation.Bisection.Fourfold.empty_seventeen
+#print axioms MinkowskiSeparation.Bisection.Fourfold.direction_changes
+#print axioms MinkowskiSeparation.Bisection.Fourfold.test_at_switches
+

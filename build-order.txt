@@ -1294,3 +1294,11 @@ FiveMillionFarey
 FiveMillionSignedScan
 FiveMillionSignedArea
 FiveMillionAudit
+FourfoldWidths
+FourfoldNeighbors
+FourfoldCriterion
+FirstFourfoldFailure
+RecordMatrixComparison
+FiveEqualAtFailure
+MaximalRunCriterion
+FourfoldAudit

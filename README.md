@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Which denominators still need a proof?
+
+[FourfoldCriterion](FourfoldCriterion.lean) shows that a second lower fixed point forces a canonical Farey denominator product `b*d ≤ 4*2^N`. [FiveEqualAtFailure](FiveEqualAtFailure.lean) proves that the first failure ends in five equal binary digits. [MaximalRunCriterion](MaximalRunCriterion.lean) lets the test move to the end of that run. Therefore it suffices to prove `b*d > 4*2^N` at the ends of maximal runs of five or more equal digits beyond depth 5,715,804. This infinite assertion remains open. The project checker accepted the [reduction and proven obstruction](https://github.com/lefttosolve2/open-math-agents/pull/225526). The independent integer verifier reproduces the exact suffix enumeration.
+
 ## 5,715,784 common binary digits
 
 Every fixed point in (0,½) shares the first **5,715,784 binary digits**. At Farey depth 5,000,000 the two exact rational endpoints agree to this precision and separate at the next binary digit. The SHA-256 of the 5,715,784 binary characters without a newline is `bc488d77d722311313f2fc471b1aab6673d4d02f789b9cff178aee94f4de0159`. [Lean theorem](FiveMillionFarey.lean) · [First five million bits](signed-digits-5000000.txt) · [Exact independent reconstruction](verify_extended_farey.py)
@@ -113,6 +117,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,296 Lean modules in dependency order. The [120 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `51da0e9df75fff5aa9bd08a8af894d6a98b2e6d4f64b73ef47ac2851e8afc3ae`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,304 Lean modules in dependency order. The [128 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `601d5b9b6bed55fbc2a962330e2a8963ae2823db8dad4ea00a53d5eb153fc83a`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
