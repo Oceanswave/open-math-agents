@@ -13627,3 +13627,6 @@ QuarticValuationCRT
 MinimumValuationProfile
 QuarticShellRecurrence
 QuarticShellSeries
+QuarticSurvival
+QuarticExpectedValue
+QuarticResidueMean
