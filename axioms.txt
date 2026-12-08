@@ -4,3 +4,6 @@
 'FourthKernel.Tail.penultimate_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.Tail.gap_represented' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.Tail.largest_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ResidueCensus.filtered_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ResidueCensus.missing_by_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.ResidueCensus.extreme_residues' does not depend on any axioms
