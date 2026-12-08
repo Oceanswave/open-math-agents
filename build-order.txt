@@ -1665,3 +1665,12 @@ GlobalReturnCensus
 GlobalMinimumStep
 EightDyadicUnits
 GlobalDyadicAudit
+OrbitSternResidual
+OrbitReturnThreshold
+DyadicParentDenominators
+DeepReturnDenominators
+ReflectedOrbitReturns
+SuccessiveDyadicReturns
+BirthSuccessiveCriterion
+SternOrbitConstraints
+SuccessiveReturnAudit

@@ -40,6 +40,7 @@ python3 verify_seed_extrema.py
 python3 verify_displacement_numerators.py
 python3 verify_fixed_enclosures.py
 python3 verify_global_dyadic_returns.py
+python3 verify_successive_returns.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -89,4 +90,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 DyadicNumeratorAudit.lean
   lean -j1 -s 65536 ComputableOccupancyAudit.lean
   lean -j1 -s 65536 GlobalDyadicAudit.lean
+  lean -j1 -s 65536 SuccessiveReturnAudit.lean
 ' bash "$workspace"
