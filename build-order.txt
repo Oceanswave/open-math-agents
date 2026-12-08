@@ -1766,3 +1766,13 @@ IntegerSwapMargins
 ForbiddenContactTrace
 CertifiedSwapExamples
 ContactMarginAudit
+MatchedExteriorDirections
+ForbiddenMatchedWord
+UniformSwapGap
+RepeatedSwapArea
+SmallTracePeriods
+RepeatedContactOrientation
+PeriodicForbiddenFactors
+PalindromicContactLanguage
+OrientedContactLanguage
+PeriodicContactAudit
