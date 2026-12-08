@@ -24,6 +24,7 @@ WindowRaw
 WindowResult
 Combined
 AllResidues
+Leaner
 SingleCount
 AllAnchorData
 TailCount
