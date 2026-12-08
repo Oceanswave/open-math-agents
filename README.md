@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## A rational obstruction at one eighth
+
+Any reversed edge in the lower seed forces a reduced rational p/q in that seed with q > 2⁵⁷¹⁶²³³ and 8q²|?(p/q) − p/q| < 1. The test at a given vertex also reduces to one explicitly located descendant on the side of its displacement. Both results are unconditional Lean theorems. [Proof](EighthRationalSeparation.md) · [Rational obstruction](EighthRationalWitness.lean) · [Project verdicts](project-eighth-witness)
+
 ## Counting fixed points by the signs at Farey vertices
 
 Let r be the number of adjacent Farey edges in a row inside the lower seed whose displacement changes from positive to negative. Every row from depth five onward certifies at least 4r+5 fixed points. The exclusion of fixed contacts implies that, if the fixed set is finite, every sufficiently late row gives its exact size by this formula. An infinite fixed set is equivalent to unbounded row counts. The full converse is checked in Lean with the submitted contact exclusion as an explicit hypothesis. [Counting proof](ReversalCount.md) · [Exact cardinality](ExactReversalCensus.lean)
@@ -225,6 +229,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,567 Lean modules in dependency order. The [338 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `2a2db5c8e2e3e7b75fa157c339d5841207c95e3011e7837321e52b5a4ce09df5`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,579 Lean modules in dependency order. The [349 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `ed6253e50ba72d9c68dc0d6ce99f14990ff5b5f1d4d29051d9ba00bd6c4146f0`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

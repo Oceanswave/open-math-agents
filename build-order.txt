@@ -1565,3 +1565,15 @@ ExactReversalCensus
 ReversalHeightBudget
 OrdinaryReversalTest
 ReversalCountAudit
+BirthFanPeak
+BirthFanDisplacement
+BirthFanEdges
+SingleBirthFanTest
+BirthFanScale
+FirstReversalPolynomials
+EighthFanObstruction
+FirstFanFloor
+EighthRationalWitness
+EighthFanAlgebra
+FirstReversalTriple
+EighthReversalAudit
