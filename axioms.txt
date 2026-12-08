@@ -500,3 +500,10 @@
 'FourthKernel.Moments.CrossFastResult.residue88' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.Moments.SevenSubtotal.size' does not depend on any axioms
 'FourthKernel.Moments.SevenSubtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.answer_population' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.Large63.residue79' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.Large63.residue224' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.Large64.residue80' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.Large64.residue225' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.PureTailSubtotal.size' does not depend on any axioms
+'FourthKernel.Moments.PureTailSubtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]

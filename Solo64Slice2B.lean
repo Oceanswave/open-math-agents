@@ -1,0 +1,7 @@
+import SoloWindowCertificates
+set_option maxRecDepth 50000
+set_option maxHeartbeats 80000000
+open PrimeFourthUniversal PrimeFourthUniversal.Cross PrimeFourthUniversal.Compact PrimeFourthWide PrimeFourthWindows PrimeFourthBand PrimeFourthCover FourthKernel.Moments FullCountInput
+namespace FourthKernel.Moments.Solo64Slice2
+theorem valB:tightStripe 120435259 (soloSlice 64 916383413 240870518 120435259) 2=721960200:=by decide +kernel
+end FourthKernel.Moments.Solo64Slice2

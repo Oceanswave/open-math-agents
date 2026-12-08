@@ -29,4 +29,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ExpandedMomentSubtotal.lean
   lean -j1 -s 65536 CrossMomentSubtotal.lean
   lean -j1 -s 65536 SevenMomentSubtotal.lean
+  lean -j1 -s 65536 PureTailMomentSubtotal.lean
 ' bash "$workspace"
