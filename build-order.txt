@@ -1744,3 +1744,11 @@ SignedCoverDiameter
 DirectedRationalTails
 ExactTailCutoff
 RationalTailAudit
+SevenLevelFixedHoles
+FixedGapSplitting
+FixedGapWeights
+FixedSetPacking
+FixedPointNets
+FixedPackingDimension
+ReversalPacking
+FixedPackingAudit

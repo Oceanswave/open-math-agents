@@ -49,6 +49,7 @@ python3 verify_forbidden_covers.py
 python3 verify_signed_covers.py
 python3 verify_two_billion_farey.py
 python3 verify_directed_tails.py
+python3 verify_fixed_packing.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -107,4 +108,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 SignedCoverAudit.lean
   lean -j1 -s 65536 DriftCoverJumps.lean
   lean -j1 -s 65536 RationalTailAudit.lean
+  lean -j1 -s 65536 FixedPackingAudit.lean
 ' bash "$workspace"
