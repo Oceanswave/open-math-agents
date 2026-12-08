@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Two-step escape through exponent 11,432,464
+
+Every candidate through this denominator exponent leaves its interval within two iterations. At arbitrary depth the exact displacement can be computed from the remainder of the smaller Farey weight modulo the weight difference. [Theorems, native verdicts and replay](TwoStepSplitSeparation.md)
+
 ## An integer test for escape
 
 The project checker verified that a Euclidean calculation detects exactly when a candidate orbit leaves its original interval. Each iteration can use the shorter denominator supplied by the Farey coordinates. [Proof, bounds and independent checks](ArithmeticSplitEscape.md)
@@ -439,6 +443,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 2,180 Lean modules in dependency order. The [946 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `1fbfd3451268540e816ea3b9a2125f02e2d69b79b305a797ead6edeb1cea591c`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 2,185 Lean modules in dependency order. The [953 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `45cdb9612574a8ef28af5ea208468137a0474606139b9af86e9cd6645fb6c9d8`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
