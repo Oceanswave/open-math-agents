@@ -524,3 +524,7 @@
 'FourthKernel.Moments.CrossFastResult.residue85' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.Moments.Residue85Subtotal.size' does not depend on any axioms
 'FourthKernel.Moments.Residue85Subtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.CrossFast86Last.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.CrossFastResult.residue86' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.Residue86Subtotal.size' does not depend on any axioms
+'FourthKernel.Moments.Residue86Subtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]

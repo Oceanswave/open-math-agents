@@ -35,4 +35,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 Residue152MomentSubtotal.lean
   lean -j1 -s 65536 Residue151MomentSubtotal.lean
   lean -j1 -s 65536 Residue85MomentSubtotal.lean
+  lean -j1 -s 65536 Residue86MomentSubtotal.lean
 ' bash "$workspace"
