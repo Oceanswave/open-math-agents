@@ -53,6 +53,7 @@ python3 verify_fixed_packing.py
 python3 verify_swap_margin.py
 python3 verify_two_periods.py
 python3 verify_prefix_growth.py
+python3 verify_orbit_ladders.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -115,4 +116,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ContactMarginAudit.lean
   lean -j1 -s 65536 PeriodicContactAudit.lean
   lean -j1 -s 65536 PrefixGrowthAudit.lean
+  lean -j1 -s 65536 SeedEscapeAudit.lean
 ' bash "$workspace"

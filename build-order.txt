@@ -1785,3 +1785,13 @@ RareWordCrossings
 ReversalPrefixGrowth
 CommonPrefixDiameter
 PrefixGrowthAudit
+EscapeFromDriftInterval
+TrappedSeedHull
+IndividualOrbitTail
+CanonicalEscapeCriterion
+RationalSeedEscapes
+DyadicOrbitLadders
+CertifiedOrbitExits
+OrbitExit1024
+OrbitExit64
+SeedEscapeAudit
