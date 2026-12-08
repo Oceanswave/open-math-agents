@@ -47,9 +47,11 @@ theorem supported_ordinate_bounds {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMar
   norm_num at h
   exact h
 
-theorem upper_support_suffix {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMark f) {z P : ℝ}
+theorem upper_support_suffix_exact {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMark f) {z P : ℝ}
     (zp : 0 < z) (pp : 0 < P) (line : Supports (ordinate f) z P) (nd : Nondyadic (ordinate f z)) (m : ℕ) :
-    ∃ u L : ℝ,0 < u ∧ 0 < L ∧ Supports (ordinate f) u L ∧ ordinate f u=suffixValue (ordinate f z) m := by
+    let cell:=oddsBox (mesh m (address (ordinate f z) m))
+    ∃ u : ℝ,0 < u ∧ ray cell u=z ∧ 0 < slope cell u ∧ Supports (ordinate f) u (slope cell u*P) ∧
+      ordinate f u=suffixValue (ordinate f z) m := by
   let y:=ordinate f z
   let x:=rayUnit z
   let i:=address y m
@@ -75,7 +77,8 @@ theorem upper_support_suffix {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMark f) 
     have mp:(0:ℝ) < (oddsBox s).m:=by change 0 < ((2^m:ℕ):ℝ);positivity
     dsimp only [p,slope,weight]
     positivity
-  refine ⟨u,p*P,up,mul_pos ppos pp,?_,?_⟩
+  have atRoot:ray (oddsBox s) u=z:=((odds_ray proper up.le).2.trans (congrArg projective atX)).trans (projective_rayUnit zp.le)
+  refine ⟨u,up,atRoot,ppos,?_,?_⟩
   · intro v vp
     have h:=tangent v vp
     change ordinate f v/P-ordinate f u/P ≤ p*(v-u) at h
@@ -88,6 +91,12 @@ theorem upper_support_suffix {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMark f) 
     push_cast at value
     change ordinate f u=(2:ℝ)^m*y-address y m
     linarith only [value]
+
+theorem upper_support_suffix {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMark f) {z P : ℝ}
+    (zp : 0 < z) (pp : 0 < P) (line : Supports (ordinate f) z P) (nd : Nondyadic (ordinate f z)) (m : ℕ) :
+    ∃ u L : ℝ,0 < u ∧ 0 < L ∧ Supports (ordinate f) u L ∧ ordinate f u=suffixValue (ordinate f z) m := by
+  obtain ⟨u,up,_,lp,line_,eq⟩:=upper_support_suffix_exact hf zp pp line nd m
+  exact ⟨u,_,up,mul_pos lp pp,line_,eq⟩
 
 theorem supported_avoids_all {f : ℝ → ℝ} (hf : IsMinkowskiQuestionMark f) {z P : ℝ}
     (zp : 0 < z) (pp : 0 < P) (line : Supports (ordinate f) z P) (nd : Nondyadic (ordinate f z))

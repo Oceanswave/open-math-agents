@@ -2,18 +2,18 @@ import NondyadicRecurrence
 namespace MinkowskiSeparation.MixedGrowth.Chords
 open MinkowskiLocalSlopes.Mesh OMA.S_oeis_a048820 Set Bisection
 
-theorem signed_bad_of_mix {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) {B:ℕ} (mix:∀ m:ℕ,Mixed (bit x) m (m+B)):
+theorem graph_bad_of_mix {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (dom:x∈Ioo (0:ℝ) 1) (unit:f x∈Ico (0:ℝ) 1) (nd:Nondyadic (f x)) {B:ℕ} (mix:∀ m:ℕ,Mixed (bit (f x)) m (m+B)):
     BadlyApproximable x:=by
   let C:ℝ:=(2*2^B:ℕ)
   have cp:0 < C:=by dsimp [C];positivity
-  refine ⟨min (1/C) x,lt_min (by positivity) half.1,?_⟩
+  refine ⟨min (1/C) x,lt_min (by positivity) dom.1,?_⟩
   intro p q qp
   cases p with
   | ofNat k=>
     apply (min_le_left ..).trans
     apply (div_le_iff₀ cp).mpr
-    have h:=badly_approximable_of_mixed hf half fx mix k q qp
+    have h:=graph_gap_of_mixed hf ⟨dom.1.le,dom.2.le⟩ unit nd mix k q qp
     change 1≤C*(q:ℝ)^2*|x-(k:ℝ)/q| at h
     change 1≤(q:ℝ)^2*|x-((k:ℤ):ℝ)/q| *C
     rw [Int.cast_natCast];linarith only [h]
@@ -24,6 +24,13 @@ theorem signed_bad_of_mix {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
     have sep:x≤|x-((Int.negSucc k:ℤ):ℝ)/q|:=(show x≤x-((Int.negSucc k:ℤ):ℝ)/q by linarith only [dx]).trans (le_abs_self _)
     have one:1≤(q:ℝ):=by exact_mod_cast qp
     exact sep.trans (le_mul_of_one_le_left (abs_nonneg _) (one_le_pow₀ one))
+
+theorem signed_bad_of_mix {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) {B:ℕ} (mix:∀ m:ℕ,Mixed (bit x) m (m+B)):
+    BadlyApproximable x:=by
+  have xu:x<1:=by linarith [half.2]
+  have nd:Nondyadic x:=fun t j=>Orbit.no_left_dyadic hf half fx t j
+  exact graph_bad_of_mix hf ⟨half.1,xu⟩ (by rw [fx];exact ⟨half.1.le,xu⟩) (by rwa [fx]) (by simpa only [fx] using mix)
 
 theorem tangent_badly_approximable {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
     (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x)

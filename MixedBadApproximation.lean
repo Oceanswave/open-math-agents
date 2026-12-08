@@ -45,20 +45,24 @@ theorem first_high_pair {s:ℕ→Bool} {B q:ℕ} (mix:∀ a:ℕ,Mixed s a (a+B))
   exact ⟨n,yes,cap.trans ((Nat.mul_le_mul_left 2 ((bounded_ratio mix (n-1)).trans
     (Nat.mul_le_mul_left _ (no (by omega))))).trans_eq (by ring))⟩
 
-theorem badly_approximable_of_mixed {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) {B:ℕ} (mix:∀ a:ℕ,Mixed (bit x) a (a+B))
+theorem graph_gap_of_mixed {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (dom:x∈Icc (0:ℝ) 1) (unit:f x∈Ico (0:ℝ) 1) (nd:Nondyadic (f x)) {B:ℕ} (mix:∀ a:ℕ,Mixed (bit (f x)) a (a+B))
     (p q:ℕ) (qp:0<q):1≤((2*2^B:ℕ):ℝ)*(q:ℝ)^2*|x-(p:ℝ)/q|:=by
   obtain ⟨n,high,cap⟩:=first_high_pair mix qp
-  have nd:Nondyadic x:=fun t j=>Orbit.no_left_dyadic hf half fx t j
-  have xu:x<1:=by linarith [half.2]
-  obtain ⟨sz,loc⟩:=located_address hf ⟨half.1.le,xu.le⟩ (by rw [fx];exact half.1.le) (by rwa [fx]) n
-  rw [fx] at sz loc
+  obtain ⟨sz,loc⟩:=located_address hf dom unit.1 nd n
   unfold height at high
   unfold maxDen at cap
-  rw [pair_address half.1.le xu] at high cap
+  rw [pair_address unit.1 unit.2] at high cap
   have gap:=MinkowskiSeparation.Bisection.one_gap (p:=p) qp (oriented n _ sz) high (le_max_left _ _ |>.trans cap) (le_max_right _ _ |>.trans cap) loc
   push_cast at gap ⊢
   convert gap using 1 <;> ring
+
+theorem badly_approximable_of_mixed {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) {B:ℕ} (mix:∀ a:ℕ,Mixed (bit x) a (a+B))
+    (p q:ℕ) (qp:0<q):1≤((2*2^B:ℕ):ℝ)*(q:ℝ)^2*|x-(p:ℝ)/q|:=by
+  have xu:x<1:=by linarith [half.2]
+  have nd:Nondyadic x:=fun t j=>Orbit.no_left_dyadic hf half fx t j
+  exact graph_gap_of_mixed hf ⟨half.1.le,xu.le⟩ (by rw [fx];exact ⟨half.1.le,xu⟩) (by rwa [fx]) (by simpa only [fx] using mix) p q qp
 
 #print axioms bounded_ratio
 #print axioms first_high_pair

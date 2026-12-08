@@ -21,11 +21,11 @@ theorem fan_dens (n i t:ℕ):let J:=2^t*(i+1)
     rw [l,c,r,Nat.succ_mul]
     omega
 
-theorem flat_near_vertex {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {n i:ℕ} (fit:i+2≤2^n)
+theorem strict_flat_near_vertex {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {n i:ℕ} (fit:i+2≤2^n)
     {q:ℕ} (center:den n (i+1)=q) (ld:den n i≤q) (rd:den n (i+2)≤q)
     {x:ℝ} (unit:x∈Icc (0:ℝ) 1) (t:ℕ)
     (close:|x-point n (i+1)|<1/((q:ℝ)^2*(t+1))):
-    (2:ℝ)^(n+t)*|f x-f (point n (i+1))|≤1:=by
+    (2:ℝ)^(n+t)*|f x-f (point n (i+1))|<1:=by
   let J:=2^t*(i+1)
   let m:=n+t
   have S:0<(2:ℝ)^m:=by positivity
@@ -59,22 +59,33 @@ theorem flat_near_vertex {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {n i:ℕ} 
   have b:=mesh_value hf right
   have cval:=mesh_value hf (n:=m) (i:=J) (by omega)
   unfold den at wl wr
-  have low:point m (J-1)≤x:=by linarith only [close.1,gl,wl]
-  have high:x≤point m (J+1):=by linarith only [close.2,gr,wr]
-  have lowf:=Orbit.increasing hf a.1 unit low
-  have highf:=Orbit.increasing hf unit b.1 high
+  have low:point m (J-1)<x:=by linarith only [close.1,gl,wl]
+  have high:x<point m (J+1):=by linarith only [close.2,gr,wr]
+  have lowf:=lt_of_le_of_ne (Orbit.increasing hf a.1 unit low.le) (by
+    intro equal
+    exact low.ne ((Orbit.dyadic_fiber hf unit m (J-1) (equal.symm.trans a.2)).symm))
+  have highf:=lt_of_le_of_ne (Orbit.increasing hf unit b.1 high.le) (by
+    intro equal
+    exact high.ne (Orbit.dyadic_fiber hf unit m (J+1) (equal.trans b.2)))
   rw [a.2] at lowf;rw [b.2] at highf
   have lowNum:((J-1:ℕ):ℝ)=(J:ℝ)-1:=by rw [Nat.cast_sub jp,Nat.cast_one]
-  rw [lowNum,div_le_iff₀ S] at lowf
-  rw [Nat.cast_add,Nat.cast_one,le_div_iff₀ S] at highf
+  rw [lowNum,div_lt_iff₀ S] at lowf
+  rw [Nat.cast_add,Nat.cast_one,lt_div_iff₀ S] at highf
   rw [←mid,cval.2]
-  change (2:ℝ)^m*|f x-(J:ℝ)/2^m|≤1
+  change (2:ℝ)^m*|f x-(J:ℝ)/2^m|<1
   have eq:(2:ℝ)^m*|f x-(J:ℝ)/2^m|=|(2:ℝ)^m*f x-J|:=by
     calc
       _ = |(2:ℝ)^m*(f x-(J:ℝ)/2^m)|:=by rw [abs_mul,abs_of_pos S]
       _ = _:=by congr 1;field_simp
-  rw [eq,abs_le]
+  rw [eq,abs_lt]
   constructor <;> linarith only [lowf,highf]
+
+theorem flat_near_vertex {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {n i:ℕ} (fit:i+2≤2^n)
+    {q:ℕ} (center:den n (i+1)=q) (ld:den n i≤q) (rd:den n (i+2)≤q)
+    {x:ℝ} (unit:x∈Icc (0:ℝ) 1) (t:ℕ)
+    (close:|x-point n (i+1)|<1/((q:ℝ)^2*(t+1))):
+    (2:ℝ)^(n+t)*|f x-f (point n (i+1))|≤1:=
+  (strict_flat_near_vertex hf fit center ld rd unit t close).le
 
 #print axioms flat_near_vertex
 end MinkowskiSeparation.MixedGrowth
