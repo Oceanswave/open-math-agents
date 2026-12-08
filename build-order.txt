@@ -1674,3 +1674,11 @@ SuccessiveDyadicReturns
 BirthSuccessiveCriterion
 SternOrbitConstraints
 SuccessiveReturnAudit
+MechanicalFactorDiscrepancy
+MechanicalFareyRecords
+MinimalForbiddenPalindromes
+FareyForbiddenLengths
+PalindromeFactorTest
+FareyForbiddenProfiles
+ForcedPalindromeContext
+ForbiddenContextAudit
