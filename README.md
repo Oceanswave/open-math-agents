@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Squarefree values of the primitive quartic sum
+
+The limiting fraction with x⁴+y⁴ squarefree is the product of 1−4/[p(p+1)] over primes 1 modulo 8. The effective product error is at most 4/B. [Proof and checked numerical bounds](PrimitiveSquarefreeQuartics.md)
+
 ## Large prime-square divisors in the primitive quartic box
 
 The number of positive coprime pairs of height up to H sharing a prime-square divisor p² of their quartic sum for some p>B is bounded above by 4H²/B + 4Hπ(H) + 4π(2H²). [Proof and checks](QuarticSquareTailLimit.md)
@@ -90,4 +94,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,667 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `0acbb476c6de70f8bc1a93e65e3df6d6d618ff6fa2a8f0cf7194ba156719c8e3`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,671 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `b0abdf24f3caeced2562a58e947795c93bf28477d3a4baf46a1106f0c55eaeca`.

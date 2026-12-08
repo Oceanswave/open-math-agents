@@ -13665,3 +13665,7 @@ PrimitiveQuarticBoxDirections
 QuarticPrimeSquareTails
 QuarticLargeSquareBound
 QuarticSquareTailLimit
+QuarticSquarefreeLocal
+QuarticSquarefreeProducts
+PrimitiveSquarefreeQuartics
+SquarefreeDensityError

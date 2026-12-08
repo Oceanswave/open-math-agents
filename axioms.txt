@@ -148,3 +148,20 @@
 'PowerfulEuclid.EqualityCase.prime_proportion_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.conditional_square_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.eventual_square_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_rate_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.local_squarefree_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.finite_squarefree_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.partial_square_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.square_partial_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.square_density_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.through_square_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.square_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_squarefree_quartic_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PowerfulEuclid.EqualityCase.square_density_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_squarefree_quartic_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PowerfulEuclid.EqualityCase.square_density_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.density_error_at_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
