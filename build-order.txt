@@ -1707,3 +1707,15 @@ ReversedBirthPrecision
 SquaredReversalWitness
 IntegerRecurrentSeparation
 RecurrentWitnessAudit
+ReversedRationalInterior
+PeriodicReversalCap
+FiveBlockRigidity
+DescendingPeriodicBlocks
+RigidityThreshold
+DescendingFixedPoint
+RationalCrossingApproximants
+DescendingApproximationLaw
+DescendingDiophantineBounds
+IntegerRigidityThreshold
+RigidityVertexTest
+CrossingRigidityAudit
