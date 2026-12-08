@@ -1927,3 +1927,5 @@ BoundedFiveBlock
 BoundedReversalRatio
 SparseReversalWindows
 BoundedSimultaneousRationals
+FiveWindowFrequency
+PositiveDensityReversalRows
