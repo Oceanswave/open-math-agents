@@ -1623,3 +1623,16 @@ FiniteDyadicStepCensus
 SevenDigitGapCriterion
 SharpDyadicEscape
 DyadicReturnAudit
+PeriodicProjectiveScale
+SupportedPeriodicExclusion
+SupportedRationalCycles
+VertexLeftSecant
+AllSupportOrdinates
+AffineExtremalCoordinates
+UniqueProjectiveSupport
+ProjectiveSupportInterval
+RationalAffineCrossing
+SeedExtremalHeights
+FareyHeightEnclosure
+SeedHeightDigits
+SupportedSpectrumAudit

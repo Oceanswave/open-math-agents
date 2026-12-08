@@ -36,6 +36,7 @@ python3 verify_contact_swap_frontier.py
 python3 verify_fan_prefixes.py
 python3 verify_billion_farey.py
 python3 verify_ten_million.py
+python3 verify_seed_extrema.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -81,4 +82,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 SturmianContactAudit.lean
   lean -j1 -s 65536 SupportedWordsAudit.lean
   lean -j1 -s 65536 DyadicReturnAudit.lean
+  lean -j1 -s 65536 SupportedSpectrumAudit.lean
 ' bash "$workspace"
