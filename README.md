@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## An odd numerator certificate for nine fixed points
+
+Any reduced dyadic J/2ⁿ in the lower seed besides 27/64 whose displacement has odd numerator at most 2^⌊2n/5⌋ forces a lower Liouville fixed point and at least nine fixed points. The pure inverse-power case is equivalent to a unit determinant between J, 2ⁿ−J and their Stern diatomic values. Lean checks both results. [Proof and data](DyadicDisplacementNumerators.md) · [Native checker verdicts](project-balanced-birth)
+
 ## Irrational supported ordinates and the two seed extrema
 
 Every interior ordinate with a positive upper support in odds coordinates is irrational and has a unique supporting slope. Every slope in (0, 7/12) occurs. The maximum of F(x)−x on [5/12,3/7] begins 0.011130218650442154485, and the minimum begins −0.011116222344644087340. Lean certifies both to 60 decimal places. The written geometric cutoff also rules out contact with every rational affine line of positive slope. [Proof and 60-digit values](SupportedSpectrum.md) · [Project checks](project-supported-ordinates)
@@ -247,6 +251,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,638 Lean modules in dependency order. The [396 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `af833dd250cbe92cb5797302913c7a5efd14e221ae7beadc1c7ef70b52be8ac7`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,649 Lean modules in dependency order. The [411 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `d46c7221b6f9aa10b8acd4645cdfede36c9f65c3e820eaaae94679102ce0adc5`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

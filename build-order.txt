@@ -1636,3 +1636,14 @@ SeedExtremalHeights
 FareyHeightEnclosure
 SeedHeightDigits
 SupportedSpectrumAudit
+FareyInterpolation
+NearRankDeterminant
+SternRankNumerators
+FibonacciNumeratorBudget
+DyadicNumeratorGap
+DyadicNumeratorWitness
+PurePowerDisplacement
+BalancedBirthCoordinates
+EuclideanBirthStep
+SternDisplacement
+DyadicNumeratorAudit
