@@ -1550,3 +1550,10 @@ ArithmeticReversal
 ReversalDescent
 NativeAdjacentReduction
 FlatAndAdjacentAudit
+NativeContactComplexity
+PalindromicSwaps
+TransientOverlap
+ContactBlockCover
+ThinReversalExceptional
+GraphSupportUniqueness
+SwapContactAudit

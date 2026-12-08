@@ -1,0 +1,20 @@
+import NativeContactComplexity
+import PalindromicSwaps
+import ContactBlockCover
+import ThinReversalExceptional
+import GraphSupportUniqueness
+import ContactFrequencyAudit
+import ReversalDescent
+open MinkowskiSeparation.Swaps MinkowskiSeparation.ContactLanguage
+open MinkowskiSeparation.MixedGrowth.Chords
+#print axioms displacement
+#print axioms mirror_pairing
+#print axioms ratio_cancel
+#print axioms tiling_margin
+#print axioms digit_factor_cover
+#print axioms graph_support_unique
+#print axioms reversal_budget
+#print axioms two_iff_contact_or_reversal
+#print axioms no_reversal_iff_unbounded_clear
+
+#print axioms OMA.R_oeis_a048820_R1_H3_R17_H1_R1_H2_R1.main
