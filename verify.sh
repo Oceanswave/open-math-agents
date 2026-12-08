@@ -4,6 +4,7 @@ workspace=$(cd "$(dirname "$0")" && pwd)
 checkout=$(cd "$1" && pwd)
 cd "$workspace"
 sha256sum -c sha256.txt >/dev/null
+python3 verify_minimum_representation.py
 cd "$checkout"
 lake env bash -eu -c '
   cd "$1"
@@ -16,4 +17,5 @@ lake env bash -eu -c '
     fi
   done < build-order.txt
   lean -j1 -s 65536 MO191889Verified.lean
+  lean -j1 -s 65536 MinimumRepresentation.lean
 ' bash "$workspace"
