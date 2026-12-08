@@ -25,4 +25,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 TranslatedExceptionClasses.lean
   lean -j1 -s 65536 ExceptionFirstMoments.lean
   lean -j1 -s 65536 ExceptionMomentTable.lean
+  lean -j1 -s 65536 ActualMomentSubtotal.lean
 ' bash "$workspace"
