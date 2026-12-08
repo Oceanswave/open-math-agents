@@ -1,0 +1,19 @@
+{
+  "project_input_commit": "d42c7f1fb5eaea22b9a0201f3d5a2b7324393a03",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "theorem": "NoeProject.checked",
+  "statement": "type_of% @OMA.S_oeis_a121571.main",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "terminal_proofs": 57,
+  "reductions": 24,
+  "compiled_modules": 84,
+  "shared_module_count": 149,
+  "project_bodies_using_shared_arithmetic": 22,
+  "build_fingerprint": "0d342932128e7719c055201feb0ffb5634346d3d444e761d759465d2837e15d8",
+  "final_source_sha256": "d7b338656a708f920b9838017a4cea6415c870a2a44a28450dccd2d8dae08b7c",
+  "replay_log_sha256": "a77c9fc926819501c2e7d5c136b1284358bd9827cdfed1821a88c56c24c556a7"
+}

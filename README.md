@@ -42,3 +42,13 @@ c++ -O2 -std=c++20 finite-replay/independent_fourth_sums.cpp -lgmpxx -lgmp -o /t
 /tmp/a121571-fourth-sums 340250525752 /tmp/a121571-chunks.tsv
 gzip -dc finite-replay/chunk-counts.tsv.gz | cmp - /tmp/a121571-chunks.tsv
 ```
+
+## Linked project proof
+
+The closed theorem `NoeProject.checked` applies the 24 project reductions to all 57 terminal proofs. Each terminal theorem has a distinct name. For 22 leaves the replay imports the modular arithmetic certificates and reuses the matching proof text from the project file. The source manifest records the exact proof slices and identifies all 149 arithmetic dependencies. Lean checked the resulting theorem against the original problem statement and reported the axioms `propext`, `Classical.choice` and `Quot.sound`. [Final theorem](project-checks/NoeComplete.lean) · [Replay log](project-checks/linked-project-replay.log) · [Receipt](project-checks/linked-project-replay.json)
+
+To rebuild from the archived sources, run the following from this repository. The middle argument is the pinned Formal Conjectures checkout with its Lake dependencies installed.
+
+```sh
+python3 project-checks/link_project_tree.py project-checks /path/to/formal-conjectures /tmp/a121571-linked
+```
