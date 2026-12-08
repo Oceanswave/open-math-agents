@@ -873,3 +873,8 @@
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.necessary_cutoff_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.finite_occurrence_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.suffix_prefixes_at_extremum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.step_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.forbidden_word_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.fast_window_legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.selected_context_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.stage_fast_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]

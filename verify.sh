@@ -67,6 +67,7 @@ python3 verify_all_length_contact_balance.py
 python3 verify_trace_drift_budget.py
 python3 verify_uniform_contact_frequency.py
 python3 verify_oriented_contact_windows.py
+python3 verify_selected_cutoffs.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -143,4 +144,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 TraceDriftBudget.lean
   lean -j1 -s 65536 TraceSlopeEnclosure.lean
   lean -j1 -s 65536 OrientedContactFrequency.lean
+  lean -j1 -s 65536 FastSelectedCutoff.lean
 ' bash "$workspace"

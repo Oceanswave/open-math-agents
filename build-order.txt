@@ -1897,3 +1897,13 @@ TraceSlopeEnclosure
 MechanicalWindowObstruction
 TransientContactFactors
 OrientedContactFrequency
+ForbiddenExteriorCopies
+ForbiddenWindowDigits
+MatchedForbiddenContexts
+RealizedForbiddenSwap
+ForbiddenChristoffelTrace
+TraceRateGap
+TraceRunDrift
+TraceTestFromLogGap
+FastRecordObstruction
+FastSelectedCutoff
