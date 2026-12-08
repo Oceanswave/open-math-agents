@@ -1,0 +1,2 @@
+'PowerfulEuclid.linked_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+5.45 seconds 10790628 KB

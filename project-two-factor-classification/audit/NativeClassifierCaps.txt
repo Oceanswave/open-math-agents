@@ -1,0 +1,2 @@
+'PowerfulEuclid.classifier_caps' depends on axioms: [propext, Quot.sound]
+3.59 seconds 6551432 KB

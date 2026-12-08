@@ -28,6 +28,10 @@ Run `python3 project-semiprimes/verify_project_semiprimes.py` to check the tree,
 
 23 reductions and 66 terminal proofs cover all 3,463 eligible cofactors in [131,073, 264,449). An independent sieve checks every eligible integer against the corresponding Gaussian chart. [Sources, checker verdicts and coverage verifier](project-cofactors-131073-264448)
 
+## Classification when the squarefree part has at most two prime factors
+
+For a smaller candidate with the hypotheses of the two-factor reduction, the cofactor is at least 28,673 and the squarefree part lies in [1,520,417, 1,554,494,099]. In the prime case it is at least 353,601,281 and the cofactor is at most 264,293. In the semiprime case the smaller prime is at most 39,427 and the larger one lies in [20,480, 175,000]. The three implications are linked to the full conic and lower-cofactor proofs in the archive. [Unconditional classification under the reduction's hypotheses](project-two-factor-classification/ClassifierLinked.lean) · [Hypotheses and three components](project-two-factor-classification/NativeClassifierBounds.lean) · [Kernel reports](project-two-factor-classification/audit)
+
 ## Verification
 
 Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,609 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. Both [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `2c07f7d7150490fb666c1a15740bdb4cd3946af984939e83916fa824a2dc6d38`.

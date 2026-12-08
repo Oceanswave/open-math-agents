@@ -1,0 +1,3 @@
+'PowerfulEuclid.lower_classification_cofactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.classification_shapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+13.83 seconds 10666348 KB

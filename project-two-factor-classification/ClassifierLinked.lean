@@ -1,0 +1,7 @@
+import ClassifierClosure
+import NativeClassifierCaps
+theorem PowerfulEuclid.linked_classification : OMA.R_mo_191889_R1_H3_R1_H2_R2_H1_R1.H3 :=
+  OMA.R_mo_191889_R1_H3_R1_H2_R2_H1_R1_H3_R1.main PowerfulEuclid.lower_classification_cofactor
+    PowerfulEuclid.classification_shapes PowerfulEuclid.classifier_caps
+#print axioms PowerfulEuclid.linked_classification
+
