@@ -1752,3 +1752,17 @@ FixedPointNets
 FixedPackingDimension
 ReversalPacking
 FixedPackingAudit
+SwapProjectiveDistortion
+MatchedSwapCones
+PalindromicSwapMargin
+TwoSwapComparison
+PositiveSwapEigenray
+SwapContextBlocks
+PeakSwapTransport
+PeakTwoSwapOrder
+ContactTraceMargin
+CommonPrefixSwapRays
+IntegerSwapMargins
+ForbiddenContactTrace
+CertifiedSwapExamples
+ContactMarginAudit
