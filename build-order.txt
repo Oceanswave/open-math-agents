@@ -1696,3 +1696,14 @@ ChristoffelWords
 ChristoffelTraceRules
 SharpSwapArea
 PeakFilterAudit
+ReversedRunAncestors
+RecurrentFiveShears
+ReversedEndpointBalance
+ReversedShearBound
+ReversedEndpointDepth
+RecurrentRationalWitness
+EventualReversalCensus
+ReversedBirthPrecision
+SquaredReversalWitness
+IntegerRecurrentSeparation
+RecurrentWitnessAudit

@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Infinitely many rational witnesses
+
+Every reversed edge forces reduced seed fractions of arbitrarily large denominator with normalized displacement below one over the square root of 29. A lower bound beyond any finite denominator cutoff would exclude downward crossings. [Proof and integer certificate](RecurringRationalWitnesses.md)
+
 ## Finite certificates for a displacement maximum
 
 Every strict violation of the necessary adjacent-swap inequality at a fixed point has a finite certificate in its binary expansion. The coefficients are integers, including when the mixed coefficient is negative. [Theorem, bounds and remaining arithmetic question](PeakSwapCertificates.md)
@@ -271,6 +275,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,698 Lean modules in dependency order. The [527 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `91c53c3a5598bfa9c24e745df30257190a9b560b54d09e570eefc6aac2c25067`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,709 Lean modules in dependency order. The [554 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `471cfdc6a3ee70ee54eafe6917ee303c137ae08c6ceedc7cfde92a4f7cd32557`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
