@@ -1907,3 +1907,6 @@ TraceRunDrift
 TraceTestFromLogGap
 FastRecordObstruction
 FastSelectedCutoff
+NonlastTraceStep
+TwoStepLengthGrowth
+SelectedStageCutoffs
