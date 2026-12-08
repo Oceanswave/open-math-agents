@@ -15,6 +15,7 @@ python3 verify_quartic_density.py
 python3 verify_primitive_density.py
 python3 verify_quartic_singletons.py
 python3 verify_quartic_period_moments.py
+python3 verify_quartic_box_law.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -64,6 +65,8 @@ lake env bash -eu -c '
   lean -j1 -s 65536 QuarticBernoulliMoments.lean
   lean -j1 -s 65536 QuarticPeriodMoments.lean
   lean -j1 -s 65536 QuarticPeriodConcentration.lean
+  lean -j1 -s 65536 PeriodicQuarticBoxLaw.lean
+  lean -j1 -s 65536 QuarticPrimeBoxDistribution.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

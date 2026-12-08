@@ -13645,3 +13645,5 @@ QuarticSingletonDistribution
 QuarticBernoulliMoments
 QuarticPeriodMoments
 QuarticPeriodConcentration
+PeriodicQuarticBoxLaw
+QuarticPrimeBoxDistribution
