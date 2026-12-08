@@ -1557,3 +1557,11 @@ ContactBlockCover
 ThinReversalExceptional
 GraphSupportUniqueness
 SwapContactAudit
+ReversalCensus
+CrossingCensus
+CensusBrackets
+DetectAllCrossings
+ExactReversalCensus
+ReversalHeightBudget
+OrdinaryReversalTest
+ReversalCountAudit

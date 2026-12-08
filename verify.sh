@@ -76,4 +76,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ContactFrequencyAudit.lean
   lean -j1 -s 65536 FlatAndAdjacentAudit.lean
   lean -j1 -s 65536 SwapContactAudit.lean
+  lean -j1 -s 65536 ReversalCountAudit.lean
 ' bash "$workspace"
