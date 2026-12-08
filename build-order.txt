@@ -13801,3 +13801,4 @@ TwistBatch2
 TwistValueBlocks
 CanonicalTwistWalk
 TwistValue1241
+SquareAbscissaDoubling

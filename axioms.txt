@@ -295,3 +295,8 @@
 'PowerfulEuclid.TwistSymbols.canonical_law' depends on axioms: [propext, Quot.sound]
 'PowerfulEuclid.TwistSymbols.canonical_value' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.TwistSymbols.TwistValue1241.value' depends on axioms: [propext, Quot.sound]
+'PowerfulEuclid.CongruentCurve.triangle_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.double_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.lower_valuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.triangle_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.odd_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
