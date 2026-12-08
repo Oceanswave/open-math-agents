@@ -910,3 +910,6 @@
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.reversal_frontier_12000000' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.Bisection.lower_forced_digits_12000000' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.Jump.global6859316' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.no_reversal_of_signed_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.local_floor_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.signed_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
