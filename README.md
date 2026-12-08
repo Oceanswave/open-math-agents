@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Exact prime patterns among positive coprime pairs
+
+For coprime ordered pairs the exact limiting success probability at each split prime is 4(p−1)/(p(p+1)), and all finite patterns factor independently. [Proof and checks](QuarticCoprimePatternLaw.md)
+
 ## Limiting count distribution in square boxes
 
 The probability of each finite prime pattern and exact prime count converges to its complete-period value, with an explicit boundary error on every square. [Proof and checks](QuarticPrimeBoxLaw.md)
@@ -74,4 +78,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,649 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `c075e7c3ecabcb648bde6d24baa3a1a4f550212a682f93783a1c88eafb3c55ed`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,657 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `3f7899af44779e299b1a73b060715397192619558342dbaf80d9847403942b90`.

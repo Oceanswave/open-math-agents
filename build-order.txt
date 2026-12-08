@@ -13647,3 +13647,11 @@ QuarticPeriodMoments
 QuarticPeriodConcentration
 PeriodicQuarticBoxLaw
 QuarticPrimeBoxDistribution
+QuarticPrimitiveLocalLaw
+QuarticPrimitivePatterns
+QuarticGcdTail
+PositivePeriodicBoxLaw
+PrimitiveSieveApproximation
+PrimitivePatternFactors
+QuarticCoprimePatternLaw
+QuarticCoprimeLocalRates
