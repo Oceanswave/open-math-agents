@@ -24,6 +24,7 @@ python3 verify_squarefree_density.py
 python3 verify_unconditional_squarefree.py
 python3 verify_prescribed_squarepart.py
 python3 verify_least_primitive_multiplier.py
+python3 verify_even_tunnell_height.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -106,6 +107,37 @@ lake env bash -eu -c '
   lean -j1 -s 65536 MinimumMultiplierDirections.lean
   lean -j1 -s 65536 MinimumMultiplierFactors.lean
   lean -j1 -s 65536 LeastPrimitiveMinimumMultiplier.lean
+  lean -j1 -s 65536 PrimitiveTriangleQuartic.lean
+  lean -j1 -s 65536 TunnellParameterCensus.lean
+  lean -j1 -s 65536 QuarticPrimeHeight.lean
+  lean -j1 -s 65536 PrimeHeightSearch.lean
+  lean -j1 -s 65536 HeightLinesGroup00.lean
+  lean -j1 -s 65536 HeightLinesGroup01.lean
+  lean -j1 -s 65536 HeightLinesGroup02.lean
+  lean -j1 -s 65536 HeightLinesGroup03.lean
+  lean -j1 -s 65536 HeightLinesGroup04.lean
+  lean -j1 -s 65536 HeightLinesGroup05.lean
+  lean -j1 -s 65536 HeightLinesGroup06.lean
+  lean -j1 -s 65536 HeightLinesGroup07.lean
+  lean -j1 -s 65536 HeightLinesGroup08.lean
+  lean -j1 -s 65536 HeightLinesGroup09.lean
+  lean -j1 -s 65536 HeightLinesGroup10.lean
+  lean -j1 -s 65536 HeightLinesGroup11.lean
+  lean -j1 -s 65536 HeightLinesGroup12.lean
+  lean -j1 -s 65536 HeightLinesGroup13.lean
+  lean -j1 -s 65536 HeightLinesGroup14.lean
+  lean -j1 -s 65536 HeightLinesGroup15.lean
+  lean -j1 -s 65536 HeightLinesGroup16.lean
+  lean -j1 -s 65536 HeightLinesGroup17.lean
+  lean -j1 -s 65536 HeightLinesGroup18.lean
+  lean -j1 -s 65536 HeightLinesGroup19.lean
+  lean -j1 -s 65536 HeightLinesGroup20.lean
+  lean -j1 -s 65536 HeightLinesGroup21.lean
+  lean -j1 -s 65536 HeightLinesGroup22.lean
+  lean -j1 -s 65536 HeightLinesGroup23.lean
+  lean -j1 -s 65536 HeightLinesGroup24.lean
+  lean -j1 -s 65536 HeightLinesGroup25.lean
+  lean -j1 -s 65536 AllPrimeHeightLines.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
