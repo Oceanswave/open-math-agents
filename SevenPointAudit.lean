@@ -1,0 +1,27 @@
+import SevenPointRunPairs
+#print axioms MinkowskiSeparation.MixedGrowth.large_neighbor
+#print axioms MinkowskiSeparation.MixedGrowth.switch_area_floor
+#print axioms MinkowskiSeparation.MixedGrowth.constant_pair
+#print axioms MinkowskiSeparation.MixedGrowth.area_after_run
+#print axioms MinkowskiSeparation.MixedGrowth.run_polynomial_cap
+#print axioms MinkowskiSeparation.MixedGrowth.inward_maxDen
+#print axioms MinkowskiSeparation.MixedGrowth.bounded_runs_of_area
+#print axioms MinkowskiSeparation.MixedGrowth.semistable_bounded_runs
+#print axioms MinkowskiSeparation.MixedGrowth.noncanonical_sides
+#print axioms MinkowskiSeparation.MixedGrowth.seven_point_runs
+#print axioms MinkowskiSeparation.MixedGrowth.bounded_ratio
+#print axioms MinkowskiSeparation.MixedGrowth.first_high_pair
+#print axioms MinkowskiSeparation.MixedGrowth.badly_approximable_of_mixed
+#print axioms MinkowskiSeparation.MixedGrowth.seven_point_bad_approximation
+#print axioms MinkowskiSeparation.MixedGrowth.nine_if_not_badly_approximable
+#print axioms MinkowskiSeparation.MixedGrowth.interior_max_window
+#print axioms MinkowskiSeparation.MixedGrowth.odd_left_floor
+#print axioms MinkowskiSeparation.MixedGrowth.zero_one_upper
+#print axioms MinkowskiSeparation.MixedGrowth.run_pair_limits
+#print axioms MinkowskiSeparation.MixedGrowth.run_pair_test
+#print axioms MinkowskiSeparation.MixedGrowth.local_max_run_pairs
+#print axioms MinkowskiSeparation.MixedGrowth.reflected_bit
+#print axioms MinkowskiSeparation.MixedGrowth.reflected_maximum
+#print axioms MinkowskiSeparation.MixedGrowth.local_min_run_pairs
+#print axioms MinkowskiSeparation.MixedGrowth.seven_point_orientation
+

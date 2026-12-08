@@ -1484,3 +1484,16 @@ NativeOrbitWindow
 DyadicTrappingOrbit
 NativeOrbitWindowCoverage
 DyadicFanAudit
+SwitchAreaFloor
+RunLengthArea
+CriticalRunBounds
+SevenPointTangency
+TangentMeshWindow
+TangentSwitchArea
+TangentRunInequality
+TangentRunPairs
+TangentReflection
+MixedBadApproximation
+SevenPointBadApproximation
+SevenPointRunPairs
+SevenPointAudit

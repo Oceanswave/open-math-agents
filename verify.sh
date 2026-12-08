@@ -25,6 +25,7 @@ python3 verify_vertex_fans.py
 python3 verify_normal_cells.py
 python3 verify_exceptional_census.py
 python3 verify_dyadic_fans.py
+python3 verify_tangent_pairs.py
 python3 verify_fan_prefixes.py
 python3 verify_billion_farey.py
 python3 verify_ten_million.py
@@ -61,4 +62,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 UniformNormalAudit.lean
   lean -j1 -s 65536 ExceptionalCensusAudit.lean
   lean -j1 -s 65536 DyadicFanAudit.lean
+  lean -j1 -s 65536 SevenPointAudit.lean
 ' bash "$workspace"
