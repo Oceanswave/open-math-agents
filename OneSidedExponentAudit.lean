@@ -1,0 +1,25 @@
+import ExtremalExponent
+import LiouvilleNine
+import ExceptionalWitnessHeight
+import RationalDisplacementWitness
+#print axioms MinkowskiSeparation.MixedGrowth.rational_birth
+#print axioms MinkowskiSeparation.MixedGrowth.flat_near_vertex
+#print axioms MinkowskiSeparation.MixedGrowth.attracts_close
+#print axioms MinkowskiSeparation.MixedGrowth.repelling_cubic_interval
+#print axioms MinkowskiSeparation.MixedGrowth.exponent_left
+#print axioms MinkowskiSeparation.MixedGrowth.exponent_right
+#print axioms MinkowskiSeparation.MixedGrowth.nine_of_liouville
+#print axioms MinkowskiSeparation.MixedGrowth.tangency_exponent
+#print axioms MinkowskiSeparation.MixedGrowth.extremal_exponents
+
+#print axioms MinkowskiSeparation.MixedGrowth.nine_of_rational_displacement
+#print axioms MinkowskiSeparation.MixedGrowth.image_chart
+#print axioms MinkowskiSeparation.MixedGrowth.amplify_step
+#print axioms MinkowskiSeparation.MixedGrowth.exceptional_limit
+#print axioms MinkowskiSeparation.MixedGrowth.exceptional_iff_rational
+#print axioms MinkowskiSeparation.MixedGrowth.liouville_basin
+#print axioms MinkowskiSeparation.MixedGrowth.isolated_exceptional
+#print axioms MinkowskiSeparation.MixedGrowth.derivative_zero_of_liouville
+#print axioms MinkowskiSeparation.MixedGrowth.integer_witness_iff
+#print axioms MinkowskiSeparation.MixedGrowth.exceptional_countable
+#print axioms MinkowskiSeparation.MixedGrowth.exceptional_witness_height
