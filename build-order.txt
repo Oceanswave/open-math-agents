@@ -1838,3 +1838,6 @@ SharpRunFrequency
 PeriodicContinuantExample
 RunPeriodPrefixes
 SharpContinuantAudit
+RunLengthContinuant
+RunLengthGrid
+LengthScoreCriterion
