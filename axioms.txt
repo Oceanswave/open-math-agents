@@ -553,3 +553,5 @@
 'FourthKernel.ExceptionRuns.band_is_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.ExceptionRuns.exact_long_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.ExceptionRuns.long_run_census' does not depend on any axioms
+'FourthKernel.RunStatistics.run_start_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.RunStatistics.at_least_2504692268_runs' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -6,7 +6,7 @@ The boundary and upper-bound sources come from [@maaaakks, PR 46159](https://git
 
 ## Rebuild
 
-Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 1,013 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
+Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 1,014 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
 
 The build uses only Lean source and the dependencies of the pinned checkout. `sha256.txt` lists SHA-256 digests for each bundled Lean source. Read `NoeVerified.lean` for the final composition, `ClosedCount.lean` for the assembly of the finite count, and `ActualThirteen.lean` for the last computational interval.
 
@@ -124,3 +124,7 @@ The longest consecutive exception run has 167,272 elements and occurs exactly th
 ## All runs of at least 20,000 consecutive exceptions
 
 Exactly 23 maximal intervals qualify, with lengths from 23,996 to 167,272. [List and boundary proofs](AllLongExceptionRuns.md)
+
+## Run counts for the full sequence
+
+A certified lower bound of 2,504,692,268 and two matching independent counts of 2,840,984,453 runs. [Proof and boundary computations](ExceptionRunCount.md)
