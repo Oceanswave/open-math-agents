@@ -20,6 +20,10 @@ Run `python3 project-semiprimes/verify_project_semiprimes.py` to check the tree,
 
 21 reductions and 33 terminal proofs cover all 1,768 eligible cofactors in [65,537, 131,073). An independent sieve checks every eligible integer against the corresponding Gaussian chart. [Sources, checker verdicts and coverage verifier](project-cofactors-65537-131072)
 
+## Project cofactor certificates for 337 through 28,672
+
+18 reductions and 30 terminal proofs cover all 884 eligible cofactors in [337, 28,673). An independent sieve checks every eligible integer against the corresponding Gaussian chart. [Sources, checker verdicts and coverage verifier](project-cofactors-337-28672)
+
 ## Verification
 
 Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,609 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. Both [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `2c07f7d7150490fb666c1a15740bdb4cd3946af984939e83916fa824a2dc6d38`.
