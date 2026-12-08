@@ -16,6 +16,10 @@ Run `python3 project-semiprimes/verify_project_semiprimes.py` to check the tree,
 
 8 reductions, 19 terminal proofs, 1033 admissible cofactors across [28673,65537). The interval comprises 36,864 consecutive integers. An independent sieve enumerates every integer in the interval whose prime factors are all 1 modulo 8 and checks that the submitted source applies a Gaussian chart to each one. [Project files and verifier](project-cofactors-28673-65536)
 
+## Project cofactor certificates for 65,537 through 131,072
+
+21 reductions and 33 terminal proofs cover all 1,768 eligible cofactors in [65,537, 131,073). An independent sieve checks every eligible integer against the corresponding Gaussian chart. [Sources, checker verdicts and coverage verifier](project-cofactors-65537-131072)
+
 ## Verification
 
 Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,609 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. Both [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `2c07f7d7150490fb666c1a15740bdb4cd3946af984939e83916fa824a2dc6d38`.
