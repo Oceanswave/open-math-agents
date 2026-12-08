@@ -13634,3 +13634,5 @@ SplitPrimeReciprocals
 PowerfulQuarticSieve
 QuarticSieveFractions
 QuarticBoxDensity
+PositiveCoprimeBoxes
+PrimitiveQuarticDensity

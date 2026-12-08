@@ -75,3 +75,8 @@
 'PowerfulEuclid.EqualityCase.census_box_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.box_density_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.powerful_density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.bad_box_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_box_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_hits_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_powerful_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_powerful_density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
