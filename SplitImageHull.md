@@ -1,0 +1,10 @@
+# Finding two fixed points from rational forward orbits
+
+Let `f` be Minkowski’s question-mark function on the unit interval. Suppose `z` is a rational separator in the lower seed, and `a ≤ z ≤ b`. If `f(z) > z`, the interval contains one fixed point strictly to the left of `z` and one strictly to its right exactly when, at every iteration `k`, both `f^k(a) ≤ z` and `f^k(z) ≤ b`. If `f(z) < z`, the two inequalities are `a ≤ f^k(z)` and `z ≤ f^k(b)`. Rational starting points have rational forward images. [Oriented tests](OrientedIntervalOrbits.lean)
+
+The interval [a,b] contains a fixed point exactly when `f^k(a) ≤ b` and `a ≤ f^k(b)` for all k. A fixed point gives the inequalities by monotonicity. In its absence the continuous function `f(x) − x` has a constant strict sign throughout [a,b]. Its absolute value attains a positive minimum there. The appropriate endpoint orbit must therefore leave in finitely many iterations. Apply this result to the intervals on either side of the nonfixed separator. [Proof of the interval and two-sided criteria](IntervalOrbitCrossing.lean)
+
+For the five-fixed-point question, take a candidate coarsest binary midpoint `z=(2i+1)/2^(n+1)` and intersect its Farey parent, binary parent and the seed [5/12,3/7] to obtain K. There are two distinct lower fixed points if and only if some candidate satisfies both `f^k(z) ∈ K` and `z ∈ f^k(K)` at every k. The forward implication uses the known quantitative rational separation of the extremal fixed points. The converse uses the interval criterion. All endpoints in K are rational. [Equivalence](SplitImageHull.lean) · [Forward implication](SplitIntervalImages.lean)
+
+The project checker accepted the reduction and the proof that distinct separated fixed points furnish such a candidate. Universal finite exclusion remains open. On the five candidates from the bounded census, the two exterior endpoints move outward and the midpoint exits after 2, 1, 1, 1 and 1 iterations. A separate test with a piecewise-linear map of known fixed set checks the two orientations on 5,740 rational triples. [Exact replay](verify_oriented_split.py) · [Axiom audit](SplitImageHullAudit.lean)
+

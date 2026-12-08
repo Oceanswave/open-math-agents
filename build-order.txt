@@ -2183,3 +2183,8 @@ DirectionalSplitEscape
 FiniteSplitSeparation
 QuotientSplitDisplacement
 TwoStepSeparationAudit
+IntervalOrbitCrossing
+SplitIntervalImages
+SplitImageHull
+OrientedIntervalOrbits
+SplitImageHullAudit
