@@ -16,4 +16,5 @@ lake env bash -eu -c '
     fi
   done < build-order.txt
   lean -j1 -s 65536 NoeVerified.lean
+  lean -j1 -s 65536 LargestTwoExceptions.lean
 ' bash "$workspace"

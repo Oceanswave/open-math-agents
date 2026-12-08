@@ -325,3 +325,5 @@ OMAReductions/R_oeis_a121571_R1_H3_R1_H4_R2
 CloseEight
 ClosedCount
 NoeVerified
+TailPairing
+LargestTwoExceptions

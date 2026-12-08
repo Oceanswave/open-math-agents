@@ -1,2 +1,6 @@
 'FourthKernel.noe' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.full_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.penultimate_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.gap_represented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Tail.largest_two' depends on axioms: [propext, Classical.choice, Quot.sound]

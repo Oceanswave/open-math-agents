@@ -6,7 +6,7 @@ The boundary and upper-bound sources come from [@maaaakks, PR 46159](https://git
 
 ## Rebuild
 
-Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 327 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
+Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 329 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
 
 The build uses only Lean source and the dependencies of the pinned checkout. `sha256.txt` lists SHA-256 digests for each bundled Lean source. Read `NoeVerified.lean` for the final composition, `ClosedCount.lean` for the assembly of the finite count, and `ActualThirteen.lean` for the last computational interval.
 
@@ -26,3 +26,19 @@ python3 project-checks/recheck.py /path/to/open-math-agents /path/to/formal-conj
 Individual checks can be replayed by adding `--only` followed by a path from the manifest.
 
 A fresh pinned project checkout replayed all 81 checker submissions and type-checked the composition. The independent run accepted 24 reductions and 57 terminal proofs. [Full output](project-checks/independent-replay.log) · [Replay receipt](project-checks/independent-replay.json)
+
+## The two largest exceptions
+
+The largest missing numbers are **340,250,525,752** and **340,250,525,127**. For residues 78 through 94 modulo 240 in the finite range, adding or removing the prime 5 pairs representations at distance 625. [Pairing theorem](TailPairing.lean)
+
+The 624 integers strictly between the two exceptions each have an explicit set of distinct primes. Lean verifies primality and the exact fourth-power sum for every set. Combining these sets with the existing upper bound proves the two-largest statement. [Certificates and theorem](LargestTwoExceptions.lean)
+
+A separate implementation using GMP shifts each row by its minimum attainable sum at that cardinality. It reproduced all 324,720 per-chunk counts. The TSV columns are the residue modulo 240, chunk index, number of integers, and number missing. Each chunk covers up to 1,048,576 consecutive quotients within its residue. [GMP source](finite-replay/independent_fourth_sums.cpp) · [Compressed chunk counts](finite-replay/chunk-counts.tsv.gz) · [Replay result](finite-replay/result.json)
+
+Run the following commands from the archive root with a C++20 compiler and GMP. The full numerical replay used about 11 GiB of memory.
+
+```sh
+c++ -O2 -std=c++20 finite-replay/independent_fourth_sums.cpp -lgmpxx -lgmp -o /tmp/a121571-fourth-sums
+/tmp/a121571-fourth-sums 340250525752 /tmp/a121571-chunks.tsv
+gzip -dc finite-replay/chunk-counts.tsv.gz | cmp - /tmp/a121571-chunks.tsv
+```
