@@ -2173,3 +2173,8 @@ AlignedSplitOrbit
 TwoOccurrenceShadow
 DistinctExtremalWindows
 AlignedSplitAudit
+LocalSplitOrbit
+ArithmeticSplitEscape
+LocalSplitHeights
+SplitWeightBudget
+ArithmeticSplitAudit
