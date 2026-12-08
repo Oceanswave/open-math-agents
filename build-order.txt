@@ -2155,3 +2155,9 @@ RationalLogarithmicGap
 FibonacciFanBudget
 ExtremalLogarithmicGap
 ExtremalFibonacciSeparation
+UniformExtremalDenominator
+ExtremalRunBudgets
+DirectionalExtremalBudgets
+InteriorExtremalBudgets
+ExtremalRationalCells
+ExtremalPrefixDecision
