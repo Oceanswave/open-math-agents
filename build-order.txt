@@ -1920,3 +1920,10 @@ FixedContactExcluded
 UnconditionalCellDecision
 CertifiedDyadicFrontier
 ComputableUnitFixedSet
+TwoPeriodRatioRules
+BackwardsRatioStates
+TwoPeriodDescent
+BoundedFiveBlock
+BoundedReversalRatio
+SparseReversalWindows
+BoundedSimultaneousRationals
