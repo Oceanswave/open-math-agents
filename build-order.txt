@@ -1831,3 +1831,10 @@ PackedRunPart14
 PackedRunPart15
 PackedRunTable
 EqualRunAudit
+ExactContinuantParameters
+SharpContinuantGrowth
+OptimalContinuantRate
+SharpRunFrequency
+PeriodicContinuantExample
+RunPeriodPrefixes
+SharpContinuantAudit
