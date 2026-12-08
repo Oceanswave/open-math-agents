@@ -1540,3 +1540,13 @@ ContractingSecant
 ReturnConeAttraction
 ReturnTraceMutation
 ContactFrequencyAudit
+SupportingSlopePacking
+ScaledContactSupport
+ContactTailScale
+UniqueContactSlope
+FlatContactSides
+AdjacentReversal
+ArithmeticReversal
+ReversalDescent
+NativeAdjacentReduction
+FlatAndAdjacentAudit

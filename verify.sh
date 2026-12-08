@@ -30,6 +30,7 @@ python3 verify_contact_hulls.py
 python3 contact_return_bound.py
 python3 verify_reversal_rows.py
 python3 farey_return_directive.py
+python3 verify_reversal_descent.py
 python3 verify_fan_prefixes.py
 python3 verify_billion_farey.py
 python3 verify_ten_million.py
@@ -71,4 +72,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ContactReturnAudit.lean
   lean -j1 -s 65536 ReversalAudit.lean
   lean -j1 -s 65536 ContactFrequencyAudit.lean
+  lean -j1 -s 65536 FlatAndAdjacentAudit.lean
 ' bash "$workspace"
