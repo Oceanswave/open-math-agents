@@ -1874,5 +1874,11 @@ FixedMixedVisitOrder
 DirectedReturnIsolation
 FareyRefinementTraces
 FareyContactIsolation
+MediantWindowCounts
+IsolatedMediantCounts
+NonrecordCountExtension
+QuantitativeFareyStep
+InitialFactorTable
+InitialFareyCounts
 TraceSelectedIntervals
 AllLengthContactBalance
