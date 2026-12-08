@@ -1,0 +1,13 @@
+import ReversalSpan
+import NativeContactCensus
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.row_at
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.vertex_comparison
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.row_iff_graph
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.nine_of_reversed_row
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.contact_of_ordered_signs
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.two_of_contact
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.two_iff_contact_or_reversal
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.two_iff_row_of_repeat_test
+#print axioms MinkowskiSeparation.MixedGrowth.Chords.reversal_span
+#print axioms OMA.R_oeis_a048820_R1_H3_R17_H1_R1.main
+

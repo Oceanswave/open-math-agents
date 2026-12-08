@@ -1525,3 +1525,8 @@ ContactSixDigits
 FareyRunRatio
 UniformContactApproximation
 ContactReturnAudit
+SignedRowReversal
+ContactOrReversal
+ReversalSpan
+NativeContactCensus
+ReversalAudit
