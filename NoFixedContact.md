@@ -95,6 +95,8 @@ We now obtain \(T_L/L\to0\) on an unbounded subsequence.
 
 Finally let \(p_s(d)\) count **all** distinct length-\(d\) factors of the original binary expansion, including the initial prefix. At each such \(L\), positions before the cutoff contribute at most \(T_L\) words and the remaining positions at most \(L+1\). Hence \(\liminf p_s(d)/d\le1\). A badly approximable irrational has irrationality exponent two. Theorem 1.2 in the paper by Bugeaud, Kaneko and Kim gives \(\liminf p_s(d)/d\ge8/7\) at exponent two in any integer base. This contradiction rules out the fixed local extremum. [Factor complexity and irrationality exponent, Theorem 1.2](https://arxiv.org/html/2510.17177v3#S1)
 
+An elementary alternative now supplies the final contradiction directly from a single length-L factor after the cutoff. The finite repetition theorem applies for every intercept and gives two equal blocks whose length exceeds their second absolute starting index by an arbitrarily large amount. [Finite proof](SturmianContactProof.md) · [Lean Diophantine contradiction](SturmianContactCriterion.lean)
+
 The remaining fixed-point question is now an arithmetic one. A reversed adjacent edge exists exactly when at some row of mesh \(2^n\), with Farey neighbors \(a/b<c/d\) in \( (5/12,3/7)\), the matched dyadic interval \([i/2^n,(i+1)/2^n]\) lies strictly inside \((a/b,c/d)\). Any such edge persists on a unique child, and any unbounded sequence of rows without one proves exactly five fixed points. [Reversal descent](ReversalDescent.lean)
 
 ## Finite reproduction

@@ -1,5 +1,11 @@
 # Rational separation for Minkowski’s question-mark function
 
+## A finite repetition bound for every Sturmian factor
+
+For every irrational rotation slope, every intercept and every C ≥ 0, the first 400(C+3) digits contain two equal blocks of length t at positions a < b with t ≥ b+C. This supplies an elementary, kernel-checked final contradiction in the proof excluding fixed contacts. A separate theorem turns long such factors at sublinear initial offsets into rational approximations of exponent at least 2+1/200. [Proof](SturmianContactProof.md) · [Uniform finite bound](SturmianAllSlopes.lean) · [Project checks](project-sturmian-contact)
+
+The earlier complexity reduction now includes the nonnegative input domain for its natural-floor digit formula. The application is inside the lower seed. [Corrected reduction and checks](project-contact-complexity)
+
 ## A rational obstruction at one eighth
 
 Any reversed edge in the lower seed forces a reduced rational p/q in that seed with q > 2⁵⁷¹⁶²³³ and 8q²|?(p/q) − p/q| < 1. The test at a given vertex also reduces to one explicitly located descendant on the side of its displacement. Both results are unconditional Lean theorems. [Proof](EighthRationalSeparation.md) · [Rational obstruction](EighthRationalWitness.lean) · [Project verdicts](project-eighth-witness)
@@ -229,6 +235,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,579 Lean modules in dependency order. The [349 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `ed6253e50ba72d9c68dc0d6ce99f14990ff5b5f1d4d29051d9ba00bd6c4146f0`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,589 Lean modules in dependency order. The [359 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `c721fbdb4930cb5c2ac53fffec36e1f7c8ae5740ccf5892e1ceb6475304dfe2b`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
