@@ -1800,3 +1800,15 @@ SlidingFourBudget
 SlidingFourFixed
 SlidingThreeCounterexample
 SlidingFourAudit
+EqualRunGrowth
+EqualRunDigits
+RunContinuantGrowth
+RunWordCounting
+RunContinuantObstruction
+GaussBinaryStep
+ConstantWindowReflection
+GaussEqualRunSum
+EqualRunFixed
+BinaryRunObstruction
+ContinuedRunCriterion
+ContinuantFrequencyAudit
