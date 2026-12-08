@@ -1858,3 +1858,8 @@ RauzyMixedCutoff
 MixedTraceBuffer
 MatchedPastReturnGain
 EventualReturnOrdering
+RotatedReturnProfiles
+ReturnWordTraceBridge
+FareyLoopTraceIdentities
+TiledReturnEigencones
+FixedReturnEigencones
