@@ -13669,3 +13669,5 @@ QuarticSquarefreeLocal
 QuarticSquarefreeProducts
 PrimitiveSquarefreeQuartics
 SquarefreeDensityError
+PrimitiveBoxEulerProduct
+UnconditionalSquarefreeQuartics

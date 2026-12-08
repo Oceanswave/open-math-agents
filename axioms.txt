@@ -165,3 +165,10 @@
  Quot.sound]
 'PowerfulEuclid.EqualityCase.square_density_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.EqualityCase.density_error_at_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_partial_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_truncation_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.positive_coprime_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.coprime_of_quartic_squarefree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.positive_squarefree_quartic_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

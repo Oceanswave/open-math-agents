@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Squarefree quartic sums in the full positive box
+
+Among all positive pairs the limiting fraction with squarefree quartic sum is 6/π² times the conditional Euler product. [Proof and exact numerical enclosure](UnconditionalSquarefreeQuartics.md)
+
 ## Squarefree values of the primitive quartic sum
 
 The limiting fraction with x⁴+y⁴ squarefree is the product of 1−4/[p(p+1)] over primes 1 modulo 8. The effective product error is at most 4/B. [Proof and checked numerical bounds](PrimitiveSquarefreeQuartics.md)
@@ -94,4 +98,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,671 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `b0abdf24f3caeced2562a58e947795c93bf28477d3a4baf46a1106f0c55eaeca`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,673 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `68778b788d8de774d032bbae9d8f9c173e59ad1fe7ffdba60fcb75f635805a4e`.
