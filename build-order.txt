@@ -1882,3 +1882,8 @@ InitialFactorTable
 InitialFareyCounts
 TraceSelectedIntervals
 AllLengthContactBalance
+FareyLogCorrection
+TraceStageEnergies
+TraceEnergyBounds
+TraceLogDeterminant
+TraceDriftBudget
