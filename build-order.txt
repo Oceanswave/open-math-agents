@@ -13655,3 +13655,7 @@ PrimitiveSieveApproximation
 PrimitivePatternFactors
 QuarticCoprimePatternLaw
 QuarticCoprimeLocalRates
+CoprimeResidueEquidistribution
+PrimitiveQuarticModulus
+QuarticPrimePowerDensities
+PrimitiveValuationLaws

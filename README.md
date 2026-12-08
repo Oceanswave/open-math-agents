@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Divisibility at every modulus on positive coprime pairs
+
+A prime-power product gives the limiting probability of divisibility by any positive modulus. For split primes the probability of exact valuation e≥1 is 4(p−1)/(pᵉ(p+1)). [Proof and checks](PrimitiveValuationLaws.md)
+
 ## Exact prime patterns among positive coprime pairs
 
 For coprime ordered pairs the exact limiting success probability at each split prime is 4(p−1)/(p(p+1)), and all finite patterns factor independently. [Proof and checks](QuarticCoprimePatternLaw.md)
@@ -78,4 +82,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,657 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `3f7899af44779e299b1a73b060715397192619558342dbaf80d9847403942b90`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,661 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `4384aef84c5913bb8012435d613c3af3a1fdba11684b06372f00f516aaba32f1`.
