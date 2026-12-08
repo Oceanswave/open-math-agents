@@ -60,6 +60,7 @@ python3 verify_equal_runs.py
 python3 verify_sharp_continuant.py
 python3 verify_run_length_score.py
 python3 verify_farey_return_coding.py
+python3 verify_mixed_return_cutoff.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -129,4 +130,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 SharpContinuantAudit.lean
   lean -j1 -s 65536 LengthScoreCriterion.lean
   lean -j1 -s 65536 RauzyReturnAudit.lean
+  lean -j1 -s 65536 EventualReturnOrdering.lean
 ' bash "$workspace"

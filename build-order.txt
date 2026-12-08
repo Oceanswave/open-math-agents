@@ -1849,3 +1849,12 @@ RauzyReturnWalks
 FareyReturnCoding
 RauzyBoundarySymbols
 RauzyReturnAudit
+RauzyRepeatCutoff
+RauzySuffixOrder
+ReturnLabelSecants
+RauzyLabelCutoff
+RauzyScheduledReturns
+RauzyMixedCutoff
+MixedTraceBuffer
+MatchedPastReturnGain
+EventualReturnOrdering
