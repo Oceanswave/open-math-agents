@@ -895,3 +895,6 @@
 'MinkowskiSeparation.MixedGrowth.Chords.five_of_unbounded_clear_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.occupied_density' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.five_of_sparse_occupied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.comparison_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.below_selected_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.five_of_selected_floor' depends on axioms: [propext, Classical.choice, Quot.sound]

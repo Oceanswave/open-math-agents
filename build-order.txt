@@ -1929,3 +1929,9 @@ SparseReversalWindows
 BoundedSimultaneousRationals
 FiveWindowFrequency
 PositiveDensityReversalRows
+FirstFanThreshold
+FanLinearCertificates
+RelaxedFanConstraints
+CertifiedFirstFanTrees
+CertifiedRationalFanFloor
+NearSharpFirstFan
