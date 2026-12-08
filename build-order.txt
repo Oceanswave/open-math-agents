@@ -1736,3 +1736,11 @@ TenMillionSignedCovers
 RationalOnlySignedCovers
 SignedCoverAudit
 DriftCoverJumps
+QuarterGapRigidity
+DyadicInteriorScale
+UniformFixedSetHoles
+NearestFixedSigns
+SignedCoverDiameter
+DirectedRationalTails
+ExactTailCutoff
+RationalTailAudit
