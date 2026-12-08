@@ -29,6 +29,7 @@ python3 verify_hypotenuse_denominators.py
 python3 verify_prime_nine_descent.py
 python3 verify_eight_semiprimes.py
 python3 verify_qin_class_pairs.py
+python3 verify_prime_sized_boxes.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -200,6 +201,31 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ReducedClassNumberCensus.lean
   lean -j1 -s 65536 ThreeQuarticCovers.lean
   lean -j1 -s 65536 RecoverQuarticCovers.lean
+  lean -j1 -s 65536 QuarticCoverSieve.lean
+  lean -j1 -s 65536 CoverBox1601.lean
+  lean -j1 -s 65536 CoverBox3889.lean
+  lean -j1 -s 65536 CoverBox4049.lean
+  lean -j1 -s 65536 CoverBox4801.lean
+  lean -j1 -s 65536 CoverBox5153.lean
+  lean -j1 -s 65536 CoverBox5233.lean
+  lean -j1 -s 65536 CoverBox5441.lean
+  lean -j1 -s 65536 CoverBox5569.lean
+  lean -j1 -s 65536 CoverBox5857.lean
+  lean -j1 -s 65536 CoverBox6337.lean
+  lean -j1 -s 65536 CoverBox6529.lean
+  lean -j1 -s 65536 CoverBox7121.lean
+  lean -j1 -s 65536 CoverBox7841.lean
+  lean -j1 -s 65536 CoverBox8209.lean
+  lean -j1 -s 65536 CoverBox8353.lean
+  lean -j1 -s 65536 CoverBox8369.lean
+  lean -j1 -s 65536 CoverBox8513.lean
+  lean -j1 -s 65536 CoverBox8609.lean
+  lean -j1 -s 65536 CoverBox8641.lean
+  lean -j1 -s 65536 CoverBox9137.lean
+  lean -j1 -s 65536 CoverBox9473.lean
+  lean -j1 -s 65536 CoverBox9521.lean
+  lean -j1 -s 65536 CoverBox9601.lean
+  lean -j1 -s 65536 PrimeSizedQuarticBoxes.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
