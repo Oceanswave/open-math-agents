@@ -13610,3 +13610,5 @@ MO191889Verified
 MinimumRepresentation
 GaussianNormDescent
 GaussianMinimum
+FourthPowerScaling
+FourthPowerScalingConverse

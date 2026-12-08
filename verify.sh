@@ -5,6 +5,7 @@ checkout=$(cd "$1" && pwd)
 cd "$workspace"
 sha256sum -c sha256.txt >/dev/null
 python3 verify_minimum_representation.py
+python3 verify_fourth_scaling.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -19,6 +20,8 @@ lake env bash -eu -c '
   done < build-order.txt
   lean -j1 -s 65536 MO191889Verified.lean
   lean -j1 -s 65536 MinimumRepresentation.lean
+  lean -j1 -s 65536 FourthPowerScaling.lean
+  lean -j1 -s 65536 FourthPowerScalingConverse.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
