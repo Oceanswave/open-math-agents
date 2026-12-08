@@ -1795,3 +1795,8 @@ CertifiedOrbitExits
 OrbitExit1024
 OrbitExit64
 SeedEscapeAudit
+SlidingFourPotential
+SlidingFourBudget
+SlidingFourFixed
+SlidingThreeCounterexample
+SlidingFourAudit
