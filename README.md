@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## All 251 nonvanishing central values
+
+Two exact calculations determine the central value up to its nonzero period factor on every remaining even Tunnell parameter. Applying Coates–Wiles gives rational rank zero in all cases. [Proof, exact values and Lean status](EvenTwistSymbols.md)
+
 ## Prime-sized boxes on the three quartic covers
 
 For all 23 remaining primes, each of the three quartics is now excluded throughout the square of side $p-1$. [Theorem, modular slopes and checker verdicts](PrimeSizedQuarticBoxes.md)
@@ -130,4 +134,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,795 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `272524a253e01f72a07b7eb32304662bdb6dab4ad36e029d6f3dc0b89bbed5fc`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,800 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `40672489866bc5b95d25d9948d66661b4838058be055e87353d645c82ef4fa92`.
