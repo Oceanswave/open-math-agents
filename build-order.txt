@@ -1445,3 +1445,14 @@ ExceptionalIntegerCriterion
 ExceptionalWitnessHeight
 RationalDisplacementWitness
 OneSidedExponentAudit
+UniformFixedGap
+UniformFixedMixing
+UniformHeightGrowth
+UniformBinaryRuns
+EffectiveFixedAddresses
+IntegerNormalCells
+IntegerNormalRays
+NormalCellAncestors
+NormalPrefixRange
+NormalDecisionEquivalence
+UniformNormalAudit

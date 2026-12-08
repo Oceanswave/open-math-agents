@@ -22,6 +22,7 @@ python3 verify_fourfold.py
 python3 verify_signed_runs.py
 python3 verify_mixed_growth.py
 python3 verify_vertex_fans.py
+python3 verify_normal_cells.py
 python3 verify_ten_million.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
@@ -53,4 +54,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 RunSwitchAudit.lean
   lean -j1 -s 65536 InverseExponentAudit.lean
   lean -j1 -s 65536 OneSidedExponentAudit.lean
+  lean -j1 -s 65536 UniformNormalAudit.lean
 ' bash "$workspace"

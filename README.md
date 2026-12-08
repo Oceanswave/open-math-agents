@@ -1,5 +1,15 @@
 # Rational separation for Minkowski’s question-mark function
 
+## A finite prefix test for the exponent-two fixed points
+
+For an irrational fixed point, a single reduced interior rational p/q with |x−p/q| < 1/(8q³) forces x to be Liouville. Hence every lower fixed point of exponent two obeys a uniform lower bound for all rational approximations. [Single-approximation theorem](UniformFixedGap.lean)
+
+This gives an integer search for the remaining uniqueness question. At level n keep the dyadic cells whose Stern–Brocot intervals overlap them and whose dyadic intervals meet [5/12,3/7]. Discard an index if its digits are all equal at positions a through 3a+3, for any a with 3a+4 ≤ n. The [prefix decision theorem](NormalDecisionEquivalence.lean) proves that uniqueness among the exponent-two solutions is equivalent to the following statement. For every h, there exists a finite level n ≥ h where all surviving indices have the same first h bits. Every ray in the localized window corresponds exactly to an exponent-two fixed point. [Ray characterization](IntegerNormalRays.lean)
+
+Lean verifies the finite decision for every h ≤ 11,432,464. Establishing it for all h would settle the original count. [Verified range](NormalPrefixRange.lean) · [Self-contained project reduction and checked implication](project-normal-prefix)
+
+The rational separation is also uniform near exponent two. For q < 2^{k(k−1)}, the bound is (16·4ᵏ+1)q²|x−p/q| ≥ 1. Starting at any binary position a, both digits occur before position 2a+2⌊√a⌋+9. [Separation](UniformHeightGrowth.lean) · [Run lengths](UniformBinaryRuns.lean)
+
 ## Exceptional fixed points and a rational test
 
 A Liouville fixed point in the lower half exists if and only if some reduced fraction r=p/q strictly between 5/12 and 3/7 satisfies |?(r)−r| < 1/(8q³). The [integer criterion](ExceptionalIntegerCriterion.lean) uses the exactly computable dyadic value ?(p/q). Every such witness has [q greater than 2^5,716,233](ExceptionalWitnessHeight.lean). Given a witness, [iteration from the fraction converges to a Liouville fixed point](LiouvilleOrbitLimit.lean) with an error bounded by twice the last displacement from the current iterate to the next.
@@ -135,6 +145,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,447 Lean modules in dependency order. The [167 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `71361441b61216b80a4c19dc9ac69ec52ceac515e666e0bff6a72eed040c5cba`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,458 Lean modules in dependency order. The [181 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `51902d40b662e71c8375ecf6e762eccbef8849cb6057ee2a9ce58f9a9df328fe`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
