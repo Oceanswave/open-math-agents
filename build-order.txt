@@ -13659,3 +13659,5 @@ CoprimeResidueEquidistribution
 PrimitiveQuarticModulus
 QuarticPrimePowerDensities
 PrimitiveValuationLaws
+CoprimePatternProduct
+MinimumPrimitiveProfile
