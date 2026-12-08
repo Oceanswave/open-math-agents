@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Unbounded squarefree multiples of the minimum
+
+Primitive quartic sums realize the exact square part of the minimum with positive density. [Proof, density and arithmetic](UnboundedMinimumMultiples.md)
+
 ## Squarefree quartic sums in the full positive box
 
 Among all positive pairs the limiting fraction with squarefree quartic sum is 6/π² times the conditional Euler product. [Proof and exact numerical enclosure](UnconditionalSquarefreeQuartics.md)
@@ -98,4 +102,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,673 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `68778b788d8de774d032bbae9d8f9c173e59ad1fe7ffdba60fcb75f635805a4e`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,677 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `b00dc7689fac5b85e55e61863c1292289f33d544b9e20df8caa112a3fa3eea54`.

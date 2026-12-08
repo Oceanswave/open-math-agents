@@ -172,3 +172,11 @@
 'PowerfulEuclid.EqualityCase.positive_squarefree_quartic_density' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'PowerfulEuclid.EqualityCase.off_partial_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.off_truncated_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.off_truncation_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.prescribed_squarepart_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.prescribed_minimum_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.minimum_squarepart_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.primitive_hits_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.EqualityCase.unbounded_squarefree_multipliers' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -13671,3 +13671,7 @@ PrimitiveSquarefreeQuartics
 SquarefreeDensityError
 PrimitiveBoxEulerProduct
 UnconditionalSquarefreeQuartics
+QuarticSquarefreeOutside
+PrescribedQuarticSquarePart
+MinimumQuarticSquarePart
+UnboundedMinimumMultiples
