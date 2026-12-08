@@ -13612,3 +13612,8 @@ GaussianNormDescent
 GaussianMinimum
 FourthPowerScaling
 FourthPowerScalingConverse
+QuarticRootLifting
+QuarticLocalCounts
+QuarticChineseCounts
+PrimitiveQuarticPairs
+QuarticMinimumDirections
