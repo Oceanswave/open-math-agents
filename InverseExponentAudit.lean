@@ -1,0 +1,16 @@
+import FixedExponentDichotomy
+import DyadicLiouvilleImages
+import TenMillionSignedArea
+#print axioms MinkowskiSeparation.MixedGrowth.arbitrary_power
+#print axioms MinkowskiSeparation.MixedGrowth.dyadic_mix
+#print axioms MinkowskiSeparation.MixedGrowth.inverse_height
+#print axioms MinkowskiSeparation.MixedGrowth.inverse_exponent
+#print axioms MinkowskiSeparation.MixedGrowth.liouville_image_of_approximations
+#print axioms MinkowskiSeparation.MixedGrowth.fixed_dichotomy
+#print axioms MinkowskiSeparation.Jump.computed_octets
+#print axioms MinkowskiSeparation.Bisection.lower_forced_digits_ten
+#print axioms MinkowskiSeparation.Bisection.endpoints_split_next_ten
+#print axioms MinkowskiSeparation.Bisection.scan_ten_million
+#print axioms MinkowskiSeparation.Bisection.area11432481
+#print axioms MinkowskiSeparation.Jump.global5716233
+
