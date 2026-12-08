@@ -1719,3 +1719,11 @@ DescendingDiophantineBounds
 IntegerRigidityThreshold
 RigidityVertexTest
 CrossingRigidityAudit
+OneSidedFareyApproximants
+IrrationalFareyNeighbors
+RationalForbiddenIntervals
+FiniteCoverReversal
+BoundedFareyCover
+ExplicitRationalCover
+CertifiedCoverRange
+FiniteCoverAudit
