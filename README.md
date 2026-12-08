@@ -6,7 +6,7 @@ The boundary and upper-bound sources come from [@maaaakks, PR 46159](https://git
 
 ## Rebuild
 
-Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 884 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
+Use [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and `leanprover/lean4:v4.33.1`. Run `lake exe cache get` inside that checkout. Extract this archive into a separate directory, then run `bash verify.sh /absolute/path/to/formal-conjectures` from the extracted directory. This checks all 890 source modules in dependency order. The full numerical proof requires substantial memory and several hours of computation. Rerunning the same command after interruption resumes with previously produced modules. To begin a fresh check, extract a fresh copy.
 
 The build uses only Lean source and the dependencies of the pinned checkout. `sha256.txt` lists SHA-256 digests for each bundled Lean source. Read `NoeVerified.lean` for the final composition, `ClosedCount.lean` for the assembly of the finite count, and `ActualThirteen.lean` for the last computational interval.
 
@@ -88,3 +88,7 @@ The 24,043,779,559 exceptions in these classes sum to 1,440,888,896,091,819,995,
 ## Verified sum across 231 residue classes
 
 The 26,135,056,685 exceptions in these classes sum to 1,703,608,210,980,044,368,841. [Residue list and Lean proof](Residue84MomentSubtotal.md)
+
+## Verified sum across 232 residue classes
+
+The 26,382,912,354 exceptions in these classes sum to 1,711,808,088,718,738,422,791. [Residue list and Lean proof](Residue150MomentSubtotal.md)

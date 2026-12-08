@@ -882,3 +882,9 @@ SliceMoment84Part3
 CrossWeight84Last
 CrossActualMoment84
 Residue84MomentSubtotal
+MarkedFast150High
+MarkedFast150A
+MarkedFast150B
+MarkedFast150C
+MarkedMoment150
+Residue150MomentSubtotal
