@@ -1656,3 +1656,12 @@ RegisterDescendantBracket
 RegisterOccupancyDecision
 ComputableDiameterTest
 ComputableOccupancyAudit
+GlobalReturnPruning
+GlobalCuspIndices
+AllDyadicNumerators
+GlobalNumeratorCriterion
+GlobalSternUnits
+GlobalReturnCensus
+GlobalMinimumStep
+EightDyadicUnits
+GlobalDyadicAudit
