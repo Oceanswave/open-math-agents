@@ -2166,3 +2166,10 @@ PeriodicExtremalPrefixes
 CubeFreeInitialAddress
 LeastDyadicDenominator
 MinimumHeightAudit
+CoarsestFixedMediant
+CentralSplitMargins
+SimultaneousSplitMinima
+AlignedSplitOrbit
+TwoOccurrenceShadow
+DistinctExtremalWindows
+AlignedSplitAudit
