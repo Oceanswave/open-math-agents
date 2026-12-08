@@ -1,5 +1,15 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Counting possible exceptional fixed points
+
+Every lower Liouville fixed point x admits a rational orbit that approximates x to within 2⁻ⁿ at step n, starting with a finite integer witness. Conversely, each such witness names a lower Liouville fixed point. For any two valid witnesses, equality and strict order both have finite certificates. An integer search comparing the two names eventually returns their order. [Computable approximations](EffectiveExceptionalPoints.lean) · [Comparison theorem](CompareExceptionalNames.lean)
+
+Between any two of these fixed points lies a fixed point of irrationality exponent two. A list of k distinct valid names therefore forces at least 4k+5 fixed points in the unit interval, including the reflected solutions and the three rational solutions. Finding even one valid name would give at least nine. The existence of such a name remains open. [Intervening fixed points](OrdinaryPointsBetween.lean) · [Integer counting theorem](FiniteExceptionalWitnesses.lean)
+
+At any such x the question-mark function satisfies f(y)−f(x) = o(|y−x|ᵐ) for every nonnegative integer m. For every m, the denominator product of its Stern–Brocot cell satisfies (bd)ᵐ ≤ 2ⁿ for all sufficiently large n. In particular the proportion of adjacent binary digits that change tends to zero. [All orders of contact](ExceptionalAllOrders.lean) · [Denominator growth](ExceptionalFareyGrowth.lean) · [Digit changes](ExceptionalDigitSwitches.lean)
+
+Lean now gives a single theorem equating the original five-fixed-points statement to the unbounded integer prefix decision. Independently of the Lean range of 11,432,464 binary digits, two GMP programs followed the unique surviving Farey cell through 1,000,000,000 levels. A second implementation recomposed the path and checked the determinant, strict margins and final endpoints. All possible lower solutions share its first 1,143,231,831 binary digits. To reproduce the numerical extension, run `python3 verify_billion_farey.py --replay`. [Lean equivalence](FiveByIntegerPrefixes.lean) · [56 checkpoints](search-1b-checkpoints.txt) · [Standalone replay](verify_billion_farey.py)
+
 ## A finite prefix test for the exponent-two fixed points
 
 For an irrational fixed point, a single reduced interior rational p/q with |x−p/q| < 1/(8q³) forces x to be Liouville. Hence every lower fixed point of exponent two obeys a uniform lower bound for all rational approximations. [Single-approximation theorem](UniformFixedGap.lean)
@@ -145,6 +155,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,458 Lean modules in dependency order. The [181 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `51902d40b662e71c8375ecf6e762eccbef8849cb6057ee2a9ce58f9a9df328fe`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,470 Lean modules in dependency order. The [196 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `f84f252d2072174380e70c22a51b15e5afd2688b258ab2d8e041b3797bb02cec`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

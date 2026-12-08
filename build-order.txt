@@ -1456,3 +1456,15 @@ NormalCellAncestors
 NormalPrefixRange
 NormalDecisionEquivalence
 UniformNormalAudit
+FourthPowerFan
+HigherContactCharts
+ExceptionalAllOrders
+ExceptionalFareyGrowth
+ExceptionalDigitSwitches
+OrdinaryPointsBetween
+CountExceptionalGaps
+EffectiveExceptionalPoints
+CompareExceptionalNames
+FiniteExceptionalWitnesses
+FiveByIntegerPrefixes
+ExceptionalCensusAudit
