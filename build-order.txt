@@ -13608,3 +13608,5 @@ PriorExceptionalParameters
 PriorCofactor313
 MO191889Verified
 MinimumRepresentation
+GaussianNormDescent
+GaussianMinimum
