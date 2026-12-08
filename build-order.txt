@@ -1863,3 +1863,14 @@ ReturnWordTraceBridge
 FareyLoopTraceIdentities
 TiledReturnEigencones
 FixedReturnEigencones
+ReturnPastRows
+LoopBilinearBridge
+BalancedWindowFloor
+FiniteTiledPast
+ReferenceLoopGain
+DistortedLoopSecants
+ReturnVisitTiles
+FixedMixedVisitOrder
+DirectedReturnIsolation
+FareyRefinementTraces
+FareyContactIsolation
