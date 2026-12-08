@@ -906,3 +906,7 @@
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.comparison_fails_ancestors' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.counterexample_requires_ancestor_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.five_of_ordered_ancestor_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.frontier_witness_12000000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.reversal_frontier_12000000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Bisection.lower_forced_digits_12000000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Jump.global6859316' depends on axioms: [propext, Classical.choice, Quot.sound]
