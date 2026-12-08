@@ -1647,3 +1647,12 @@ BalancedBirthCoordinates
 EuclideanBirthStep
 SternDisplacement
 DyadicNumeratorAudit
+DyadicOccupancy
+DyadicOccupancyDecision
+OccupiedExtremalPaths
+ComputableFixedSet
+RegisterRootCertificates
+RegisterDescendantBracket
+RegisterOccupancyDecision
+ComputableDiameterTest
+ComputableOccupancyAudit
