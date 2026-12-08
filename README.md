@@ -6,6 +6,8 @@ For every positive t with no prime divisor 1 modulo 8, the only representation a
 
 The primitive quartic congruence has an exact count for every modulus. A single seed reconstructs all four slopes at the minimum. [Local counts and reconstruction](QuarticLocalCensus.md)
 
+All quartic solutions can now be counted for every positive modulus, including pairs with a common factor. [Prime-power recurrence and totals at the minimum](AllQuarticPairs.md)
+
 A separate Gaussian-integer descent gives all 18 unordered representations of the minimum as X²+Y². Four are primitive, and only one of all 18 has two square coordinates. This gives an independent proof of uniqueness for the original fourth-power representation. [Proof and primitive pairs](GaussianMinimum.md) · [Lean table](GaussianMinimum.lean)
 
 The minimizing unordered pair is unique, even when all nonnegative integer pairs are allowed. The factorization of the minimum is 17³ × 73,993,169² × 338,837,713², so each representation is primitive. Modulo 338,837,713², a quotient of the two bases must be one of four fourth roots of minus one. A reduced lattice basis for each root leaves 15 positive candidate pairs in the exact height box. Only the displayed pair and its exchange have the required sum. [Equality theorem](MinimumRepresentation.lean) · [Independent 60-pair enumeration](verify_minimum_representation.py)
@@ -42,4 +44,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,619 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `8fbad9335c3df9b4d0e642ae8fcd756b5511b72ef0978a8966d354795e889873`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,624 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `3192f0fa503e9adae43c1f795a2af094377b5937d4bb930dea82097c76f46d37`.

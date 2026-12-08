@@ -13617,3 +13617,8 @@ QuarticLocalCounts
 QuarticChineseCounts
 PrimitiveQuarticPairs
 QuarticMinimumDirections
+QuarticPairDecomposition
+SingularQuarticDescent
+QuarticPairRecurrence
+AllQuarticCounts
+MinimumQuarticPairTotals

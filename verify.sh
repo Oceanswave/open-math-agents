@@ -7,6 +7,7 @@ sha256sum -c sha256.txt >/dev/null
 python3 verify_minimum_representation.py
 python3 verify_fourth_scaling.py
 python3 verify_quartic_local_counts.py
+python3 verify_all_quartic_pairs.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -28,6 +29,11 @@ lake env bash -eu -c '
   lean -j1 -s 65536 QuarticChineseCounts.lean
   lean -j1 -s 65536 PrimitiveQuarticPairs.lean
   lean -j1 -s 65536 QuarticMinimumDirections.lean
+  lean -j1 -s 65536 QuarticPairDecomposition.lean
+  lean -j1 -s 65536 SingularQuarticDescent.lean
+  lean -j1 -s 65536 QuarticPairRecurrence.lean
+  lean -j1 -s 65536 AllQuarticCounts.lean
+  lean -j1 -s 65536 MinimumQuarticPairTotals.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
