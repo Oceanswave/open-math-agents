@@ -1,0 +1,9 @@
+import PureCase57
+import WeightStripes
+open Pure57 PrimeFourthWide PrimeFourthUniversal FourthKernel.Moments
+namespace FourthKernel.Moments.PureStripe57
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 50000000 in
+theorem at8:stripeSum 28 219658111 (answerWord steps 57 219658111) 8 4=198627351040:=by decide +kernel
+#print axioms at8
+end FourthKernel.Moments.PureStripe57

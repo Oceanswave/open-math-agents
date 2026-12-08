@@ -1,0 +1,9 @@
+import Full145
+import WeightStripes
+open PrimeFourthWide PrimeFourthWindows R145 FourthKernel.Moments
+namespace FourthKernel.Moments.MarkedStripe145
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 50000000 in
+theorem at20:stripeSum 28 231592050 (marked 231592050 steps base 145) 20 4=504648627650560:=by decide +kernel
+#print axioms at20
+end FourthKernel.Moments.MarkedStripe145
