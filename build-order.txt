@@ -2150,3 +2150,8 @@ PackedMatrixArithmetic
 PackedFareyBlocks
 BlockFareyJumps
 GeneratedLowerPrefix
+LogarithmicFanWitness
+RationalLogarithmicGap
+FibonacciFanBudget
+ExtremalLogarithmicGap
+ExtremalFibonacciSeparation

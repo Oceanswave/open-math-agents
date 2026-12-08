@@ -920,3 +920,6 @@
 'MinkowskiSeparation.CenterGrowth.generated_lower_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.Jump.packed_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.Jump.word128_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.extrema_fibonacci_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.fibonacci_rational_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.logarithmic_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
