@@ -290,3 +290,8 @@
 'PowerfulEuclid.TwistSymbols.twist_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.TwistSymbols.table_satisfies' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.TwistSymbols.normalized_symbol_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.TwistSymbols.twist_segment' depends on axioms: [propext, Quot.sound]
+'PowerfulEuclid.TwistSymbols.segment_split' depends on axioms: [propext]
+'PowerfulEuclid.TwistSymbols.canonical_law' depends on axioms: [propext, Quot.sound]
+'PowerfulEuclid.TwistSymbols.canonical_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.TwistSymbols.TwistValue1241.value' depends on axioms: [propext, Quot.sound]

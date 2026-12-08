@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Thirteen composite twist certificates
+
+The project checker accepted the exact sums for all thirteen composite inputs and the exhaustiveness proof for the 251-input census. [Values, proofs and verdict](CompositeTwistCertificate.md)
+
 ## All 251 nonvanishing central values
 
 Two exact calculations determine the central value up to its nonzero period factor on every remaining even Tunnell parameter. Applying Coates–Wiles gives rational rank zero in all cases. [Proof, exact values and Lean status](EvenTwistSymbols.md)
@@ -134,4 +138,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,800 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `40672489866bc5b95d25d9948d66661b4838058be055e87353d645c82ef4fa92`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,803 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `8ea00f3162ac69a24bcc7605990d112b113c43efa9635cf12dfb045c62fd43c1`.
