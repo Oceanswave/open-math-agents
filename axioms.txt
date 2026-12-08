@@ -514,3 +514,6 @@
 'FourthKernel.Moments.MarkedRows.residue150' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourthKernel.Moments.Residue150Subtotal.size' does not depend on any axioms
 'FourthKernel.Moments.Residue150Subtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.MarkedRows.residue152' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourthKernel.Moments.Residue152Subtotal.size' does not depend on any axioms
+'FourthKernel.Moments.Residue152Subtotal.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]
