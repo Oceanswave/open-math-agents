@@ -868,3 +868,8 @@
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.fixed_slope_factor_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.uniform_contact_frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.contact_prefix_frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.uniform_contact_frequency_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.lower_minimum_zero_frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.necessary_cutoff_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.finite_occurrence_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy.suffix_prefixes_at_extremum' depends on axioms: [propext, Classical.choice, Quot.sound]

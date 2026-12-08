@@ -2,8 +2,8 @@ import NonrecordCountExtension
 namespace MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy
 open Christoffel Set OMA.S_oeis_a048820
 
-theorem record_step_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+theorem record_step_counts_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x):
     ∃C:ℕ,∀(T:ℕ) {α:ℝ} (v:FareyBracket α),Refinement v.a v.m v.b v.n → Irrational α →
     shortCounts α (zeroPrefix (fun j=>bit x (T+j))) (v.m+v.n) →
     let L:=v.m+v.n;let k:=v.a+v.b;let τ:=(christoffelTrace k L).toNat
@@ -12,7 +12,7 @@ theorem record_step_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
       (if τ^2 < 2^L then w.a=v.a ∧ w.m=v.m ∧ w.b=k ∧ w.n=L
         else w.a=k ∧ w.m=L ∧ w.b=v.b ∧ w.n=v.n) ∧
       Refinement w.a w.m w.b w.n ∧ shortCounts α (zeroPrefix (fun j=>bit x (T'+j))) (w.m+w.n):=by
-  obtain ⟨C,cut⟩:=refinement_contact_isolation hf half fx peak
+  obtain ⟨C,cut⟩:=refinement_contact_isolation_interior hf c
   refine ⟨C,?_⟩
   intro T α v ref irr legal L k τ direction
   obtain ⟨H,b,s,walk,read_,_,hits,inc,empty_,time,_,ban⟩:=cut T v ref irr legal
@@ -66,6 +66,18 @@ theorem record_step_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
     intro p
     have c:=counts (A s+p) (by change A s≤A s+p;omega)
     simpa only [high,low,not_false_eq_true,decide_true,if_true,floor,ceil] using c
+
+theorem record_step_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+    ∃C:ℕ,∀(T:ℕ) {α:ℝ} (v:FareyBracket α),Refinement v.a v.m v.b v.n → Irrational α →
+    shortCounts α (zeroPrefix (fun j=>bit x (T+j))) (v.m+v.n) →
+    let L:=v.m+v.n;let k:=v.a+v.b;let τ:=(christoffelTrace k L).toNat
+    (τ^2 < 2^L ↔ (k:ℝ) < (L:ℝ)*α) →
+    ∃(T':ℕ) (w:FareyBracket α),T ≤ T' ∧ T' < 2*T+18*L+C ∧
+      (if τ^2 < 2^L then w.a=v.a ∧ w.m=v.m ∧ w.b=k ∧ w.n=L
+        else w.a=k ∧ w.m=L ∧ w.b=v.b ∧ w.n=v.n) ∧
+      Refinement w.a w.m w.b w.n ∧ shortCounts α (zeroPrefix (fun j=>bit x (T'+j))) (w.m+w.n):=
+  record_step_counts_interior hf (lower_peak hf half fx peak)
 
 #print axioms record_step_counts
 end MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy

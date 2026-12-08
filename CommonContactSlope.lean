@@ -40,12 +40,12 @@ theorem trace_slope_unique {α:ℝ} (ins:∀i:ℕ,low (stage i) < α ∧ α < hi
   · obtain ⟨q,sq,qa⟩:=exists_rat_btwn g
     exact False.elim (excludes_rationals q (fun i=>⟨(trace_slope_strict i).1.trans sq,qa.trans (ins i).2⟩))
 
-theorem fixed_slope_factor_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x) (h:ℕ):
+theorem fixed_slope_factor_counts_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x) (h:ℕ):
     ∃T:ℕ,∀p ≥ T,∀r:ℕ,0 < r → r ≤ h →
       subcounts (zeroPrefix (bit x)) p r=⌊(r:ℝ)*traceSlope⌋ ∨
       subcounts (zeroPrefix (bit x)) p r=⌈(r:ℝ)*traceSlope⌉:=by
-  obtain ⟨_,_,counts⟩:=all_stage_counts hf half fx peak
+  obtain ⟨_,_,counts⟩:=all_stage_counts_interior hf c
   obtain ⟨T,_,legal⟩:=counts h traceSlope trace_slope_irrational (trace_slope_inside h)
   refine ⟨T,?_⟩
   intro p hp r pos cap
@@ -54,6 +54,13 @@ theorem fixed_slope_factor_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {
   rw [shifted_zero_counts,Nat.add_sub_of_le hp] at hit
   have := FareyBracket.ceil_floor_gap trace_slope_irrational pos
   omega
+
+theorem fixed_slope_factor_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x) (h:ℕ):
+    ∃T:ℕ,∀p ≥ T,∀r:ℕ,0 < r → r ≤ h →
+      subcounts (zeroPrefix (bit x)) p r=⌊(r:ℝ)*traceSlope⌋ ∨
+      subcounts (zeroPrefix (bit x)) p r=⌈(r:ℝ)*traceSlope⌉:=
+  fixed_slope_factor_counts_interior hf (lower_peak hf half fx peak) h
 
 #print axioms later_trace_choices
 #print axioms trace_slope_inside

@@ -1,4 +1,5 @@
 import FixedMixedVisitOrder
+import InteriorPeakData
 namespace MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy
 open Christoffel MinkowskiSeparation.Jump MinkowskiSeparation.Swaps.Distortion MinkowskiSeparation.ReturnGap Set
 open MinkowskiLocalSlopes.Mesh Swap OMA.S_oeis_a048820
@@ -22,8 +23,8 @@ theorem cross_visit {A:ℕ→ℕ} (inc:StrictMono A) {L:ℕ} (step:∀i,A (i+1) 
     have after_:=step j
     omega
 
-theorem directed_return_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun t=>f t-t) x):
+theorem directed_return_isolation_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x):
     ∃C:ℕ,∀(T:ℕ) {α:ℝ} (v:FareyBracket α) (τ:ℕ),Irrational α →
     shortCounts α (zeroPrefix (fun j=>bit x (T+j))) (v.m+v.n) →
     let L:=v.m+v.n;let k:=v.a+v.b
@@ -37,10 +38,8 @@ theorem directed_return_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {
       b < L ∧ (∀i,central k (H (A i))) ∧ StrictMono A ∧
       (∀i j,A i < j → j < A (i+1) → ¬central k (H j)) ∧
       T+A s < 2*T+18*L+C ∧ H (A s) ≠ tag ∧ ∀i ≥ s,¬(H (A i)=tag ∧ H (A (i+1))=tag):=by
-  have unit:x∈Ico (0:ℝ) 1:=⟨half.1.le,by linarith [half.2]⟩
-  have nd:Nondyadic x:=fun n j=>Orbit.no_left_dyadic hf half fx n j
-  obtain ⟨N,orders⟩:=fixed_mixed_visit_order hf unit fx nd peak
-  obtain ⟨C,limits⟩:=contact_return_cutoff hf half fx (Or.inl peak)
+  obtain ⟨N,orders⟩:=fixed_mixed_visit_order hf c.unit c.fixed c.nd c.peak
+  obtain ⟨C,limits⟩:=c.return_cutoff hf
   refine ⟨2*N+C+36,?_⟩
   intro T α v τ irr legal L k X Y kp kl mh long lo hi x4 y4 trace_ fr grows parity
   obtain ⟨H,walk,read_,budget⟩:=limits T α v irr legal
@@ -104,11 +103,11 @@ theorem directed_return_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {
     · simp [tag,cut] at old after_
       change (if τ^2 < 2^L then _ else _) at ord
       rw [if_pos cut] at ord
-      exact (not_lt_of_ge ord) (shifted_label_order half.1.le T kp kl det read_ (opts.resolve_left old) after_)
+      exact (not_lt_of_ge ord) (shifted_label_order c.unit.1 T kp kl det read_ (opts.resolve_left old) after_)
     · simp [tag,cut] at old after_
       change (if τ^2 < 2^L then _ else _) at ord
       rw [if_neg cut] at ord
-      exact (not_lt_of_ge ord) (shifted_label_order half.1.le T kp kl det read_ after_ (opts.resolve_right old))
+      exact (not_lt_of_ge ord) (shifted_label_order c.unit.1 T kp kl det read_ after_ (opts.resolve_right old))
   obtain ⟨s,bound,other,all_⟩:=label_cutoff qp (fun b N h=>budget b q N qp ql h) step forbid
   refine ⟨H,b,r+s,walk,read_,fit,hits,inc,between,?_,other,?_⟩
   · change T+A (r+s) < 2*(T+A (r+0))+2*q+C at bound
@@ -120,6 +119,23 @@ theorem directed_return_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {
     have now:=all_ (i-r) hi
     dsimp only [E] at now
     rwa [show r+(i-r)=i by omega,show r+(i-r+1)=i+1 by omega] at now
+
+theorem directed_return_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun t=>f t-t) x):
+    ∃C:ℕ,∀(T:ℕ) {α:ℝ} (v:FareyBracket α) (τ:ℕ),Irrational α →
+    shortCounts α (zeroPrefix (fun j=>bit x (T+j))) (v.m+v.n) →
+    let L:=v.m+v.n;let k:=v.a+v.b
+    let X:=trace (matrixWord (word v.a v.m));let Y:=trace (matrixWord (word v.b v.n))
+    0  <  k → k  <  (L:ℤ) → 2 ≤ v.m → 6  <  L → 1 ≤ 6*α → 6*α ≤ 5 →
+    4 ≤ X → 4 ≤ Y → trace (matrixWord (word k L))=τ → FrickeFive X Y τ → max X Y ≤ τ → τ%2=1-L%2 →
+    ∃(H:ℕ→ℤ) (b s:ℕ),Walk k L H ∧
+      (∀p t:ℕ,t  <  L → profile k L (H p) t=subcounts (zeroPrefix (fun j=>bit x (T+j))) p t) ∧
+      let A:=visits H k v.m v.n b
+      let tag:=if τ^2 < 2^L then k-1 else k
+      b < L ∧ (∀i,central k (H (A i))) ∧ StrictMono A ∧
+      (∀i j,A i < j → j < A (i+1) → ¬central k (H j)) ∧
+      T+A s < 2*T+18*L+C ∧ H (A s) ≠ tag ∧ ∀i ≥ s,¬(H (A i)=tag ∧ H (A (i+1))=tag):=
+  directed_return_isolation_interior hf (lower_peak hf half fx peak)
 
 #print axioms directed_return_isolation
 end

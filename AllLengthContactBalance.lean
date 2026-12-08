@@ -6,12 +6,12 @@ def stageBudget (T C:ℕ):ℕ→ℕ
   | 0=>T
   | j+1=>2*stageBudget T C j+18*(stage j).length+C
 
-theorem all_stage_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+theorem all_stage_counts_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x):
     ∃B C:ℕ,∀j:ℕ,∀α:ℝ,Irrational α → (stage j).inside α →
       ∃T ≤ stageBudget B C j,shortCounts α (zeroPrefix (fun p=>bit x (T+p))) (stage j).length:=by
-  obtain ⟨B,initial⟩:=initial_farey_counts hf half fx peak
-  obtain ⟨C,advance⟩:=record_step_counts hf half fx peak
+  obtain ⟨B,initial⟩:=initial_farey_counts_interior hf c
+  obtain ⟨C,advance⟩:=record_step_counts_interior hf c
   refine ⟨B,C,?_⟩
   intro j
   induction j with
@@ -44,6 +44,12 @@ theorem all_stage_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
       · rw [if_neg h] at coords
         have size:v.next.length=w.m+w.n:=by simp only [TraceBracket.next,contracting,h,decide_false,Bool.false_eq_true,if_false];change v.length+v.n=_;rw [coords.2.1,coords.2.2.2]
         rwa [size]
+
+theorem all_stage_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+    ∃B C:ℕ,∀j:ℕ,∀α:ℝ,Irrational α → (stage j).inside α →
+      ∃T ≤ stageBudget B C j,shortCounts α (zeroPrefix (fun p=>bit x (T+p))) (stage j).length:=
+  all_stage_counts_interior hf (lower_peak hf half fx peak)
 
 theorem balanced_after_every_length {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
     (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x) (h:ℕ):

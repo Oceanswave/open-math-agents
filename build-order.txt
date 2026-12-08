@@ -1871,6 +1871,7 @@ ReferenceLoopGain
 DistortedLoopSecants
 ReturnVisitTiles
 FixedMixedVisitOrder
+InteriorPeakData
 DirectedReturnIsolation
 FareyRefinementTraces
 FareyContactIsolation
@@ -1893,3 +1894,6 @@ CommonContactSlope
 BinaryBlockAverages
 UniformContactFrequency
 TraceSlopeEnclosure
+MechanicalWindowObstruction
+TransientContactFactors
+OrientedContactFrequency

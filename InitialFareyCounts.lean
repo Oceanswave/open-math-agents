@@ -2,14 +2,12 @@ import InitialFactorTable
 namespace MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy
 open Set OMA.S_oeis_a048820 MinkowskiLocalSlopes.Mesh
 
-theorem maximum_initial_forbidden {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+theorem maximum_initial_forbidden_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x):
     ∃B:ℕ,∀p≥B,∀v∈initialForbidden,block (bit x) p v.1≠v.2:=by
-  have nd:Nondyadic x:=fun n j=>Orbit.no_left_dyadic hf half fx n j
-  have unit:x∈Ico (0:ℝ) 1:=⟨half.1.le,by linarith [half.2]⟩
-  obtain ⟨T,short⟩:=max_forbidden hf unit fx nd peak
-  obtain ⟨M,motif⟩:=maximum_motifs hf unit fx nd peak
-  obtain ⟨N,mixed⟩:=contact_six_window hf half fx (Or.inl peak)
+  obtain ⟨T,short⟩:=max_forbidden hf c.unit c.fixed c.nd c.peak
+  obtain ⟨M,motif⟩:=maximum_motifs hf c.unit c.fixed c.nd c.peak
+  obtain ⟨N,mixed⟩:=c.six hf
   refine ⟨max T (max M N),?_⟩
   intro p late v mem
   obtain ⟨p1,p2,p3,p4⟩:=short p (by omega)
@@ -26,6 +24,11 @@ theorem maximum_initial_forbidden {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {
   · exact b1
   · exact b2
 
+theorem maximum_initial_forbidden {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+    ∃B:ℕ,∀p≥B,∀v∈initialForbidden,block (bit x) p v.1≠v.2:=
+  maximum_initial_forbidden_interior hf (lower_peak hf half fx peak)
+
 def firstBracket (α:ℝ) (lo:1/6 < α) (hi:α < 1/5):FareyBracket α where
   a:=1
   m:=5
@@ -39,11 +42,11 @@ def firstBracket (α:ℝ) (lo:1/6 < α) (hi:α < 1/5):FareyBracket α where
   down:=by norm_num;linarith
   down_lt:=by norm_num;linarith
 
-theorem initial_farey_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+theorem initial_farey_counts_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x):
     ∃T:ℕ,∀α:ℝ,Irrational α → 1/6 < α → α < 1/5 →
     shortCounts α (zeroPrefix (fun j=>bit x (T+j))) 11:=by
-  obtain ⟨B,all_⟩:=maximum_initial_forbidden hf half fx peak
+  obtain ⟨B,all_⟩:=maximum_initial_forbidden_interior hf c
   refine ⟨B+6,?_⟩
   intro α irr lo hi
   let v:=firstBracket α lo hi
@@ -85,6 +88,12 @@ theorem initial_farey_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ
     norm_num only [Nat.cast_ofNat] at *
     rw [floor,ceil,←num 6 le_rfl]
     exact ⟨by exact_mod_cast sixLo,by exact_mod_cast sixHi⟩
+
+theorem initial_farey_counts {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+    ∃T:ℕ,∀α:ℝ,Irrational α → 1/6 < α → α < 1/5 →
+    shortCounts α (zeroPrefix (fun j=>bit x (T+j))) 11:=
+  initial_farey_counts_interior hf (lower_peak hf half fx peak)
 
 #print axioms initial_farey_counts
 end MinkowskiSeparation.MixedGrowth.Chords.Rotation.Rauzy

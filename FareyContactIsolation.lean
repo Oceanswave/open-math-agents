@@ -10,8 +10,8 @@ theorem Refinement.band {a b:ℤ} {m n:ℕ} (v:Refinement a m b n):
   | lower _ ih=>push_cast;omega
   | upper _ ih=>push_cast;omega
 
-theorem refinement_contact_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+theorem refinement_contact_isolation_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x):
     ∃C:ℕ,∀(T:ℕ) {α:ℝ} (v:FareyBracket α),Refinement v.a v.m v.b v.n → Irrational α →
     shortCounts α (zeroPrefix (fun j=>bit x (T+j))) (v.m+v.n) →
     let L:=v.m+v.n;let k:=v.a+v.b;let τ:=(christoffelTrace k L).toNat
@@ -22,7 +22,7 @@ theorem refinement_contact_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f
       b < L ∧ (∀i,central k (H (A i))) ∧ StrictMono A ∧
       (∀i j,A i < j → j < A (i+1) → ¬central k (H j)) ∧
       T+A s < 2*T+18*L+C ∧ H (A s) ≠ tag ∧ ∀i ≥ s,¬(H (A i)=tag ∧ H (A (i+1))=tag):=by
-  obtain ⟨C,all_⟩:=directed_return_isolation hf half fx peak
+  obtain ⟨C,all_⟩:=directed_return_isolation_interior hf c
   refine ⟨C,?_⟩
   intro T α v ref irr legal L k τ
   have h:=ref.invariants
@@ -58,6 +58,20 @@ theorem refinement_contact_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f
   · rw [cast_];exact h.fricke
   · rw [cast_];exact h.zmax
   · exact parity
+
+theorem refinement_contact_isolation {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
+    ∃C:ℕ,∀(T:ℕ) {α:ℝ} (v:FareyBracket α),Refinement v.a v.m v.b v.n → Irrational α →
+    shortCounts α (zeroPrefix (fun j=>bit x (T+j))) (v.m+v.n) →
+    let L:=v.m+v.n;let k:=v.a+v.b;let τ:=(christoffelTrace k L).toNat
+    ∃(H:ℕ→ℤ) (b s:ℕ),Walk k L H ∧
+      (∀p t:ℕ,t  <  L → profile k L (H p) t=subcounts (zeroPrefix (fun j=>bit x (T+j))) p t) ∧
+      let A:=visits H k v.m v.n b
+      let tag:=if τ^2 < 2^L then k-1 else k
+      b < L ∧ (∀i,central k (H (A i))) ∧ StrictMono A ∧
+      (∀i j,A i < j → j < A (i+1) → ¬central k (H j)) ∧
+      T+A s < 2*T+18*L+C ∧ H (A s) ≠ tag ∧ ∀i ≥ s,¬(H (A i)=tag ∧ H (A (i+1))=tag):=
+  refinement_contact_isolation_interior hf (lower_peak hf half fx peak)
 
 #print axioms balanced_context_floor
 #print axioms common_fixed_past

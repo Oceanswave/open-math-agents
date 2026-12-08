@@ -7,13 +7,13 @@ noncomputable section
 theorem trace_slope_interval:1/6 < traceSlope ∧ traceSlope<1/5:=by
   simpa [low,high,stage] using trace_slope_strict 0
 
-theorem uniform_contact_frequency {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
-    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x) {ε:ℝ} (ep:0<ε):
+theorem uniform_contact_frequency_interior {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (c:InteriorPeak f x) {ε:ℝ} (ep:0<ε):
     ∃N:ℕ,∀l≥N,∀p:ℕ,|(subcounts (zeroPrefix (bit x)) p l:ℝ)/(l:ℝ)-traceSlope|<ε:=by
   obtain ⟨h,hs⟩:=exists_nat_gt (2/ε)
   have hr:0<(h:ℝ):=(div_pos (by norm_num) ep).trans hs
   have hp:0<h:=by exact_mod_cast hr
-  obtain ⟨T,rounded⟩:=fixed_slope_factor_counts hf half fx peak h
+  obtain ⟨T,rounded⟩:=fixed_slope_factor_counts_interior hf c h
   have small:∀p≥T,∀r≤h,|blockError (bit x) traceSlope p r|≤1:=by
     intro p pt r rb
     by_cases z:r=0
@@ -38,6 +38,11 @@ theorem uniform_contact_frequency {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {
   rw [show (subcounts (zeroPrefix (bit x)) p l:ℝ)/(l:ℝ)-traceSlope=blockError (bit x) traceSlope p l/l by
     unfold blockError;rw [sub_div,mul_div_cancel_left₀ _ lp.ne'],abs_div,abs_of_pos lp]
   exact (div_lt_iff₀ lp).mpr total
+
+theorem uniform_contact_frequency {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
+    (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x) {ε:ℝ} (ep:0<ε):
+    ∃N:ℕ,∀l≥N,∀p:ℕ,|(subcounts (zeroPrefix (bit x)) p l:ℝ)/(l:ℝ)-traceSlope|<ε:=
+  uniform_contact_frequency_interior hf (lower_peak hf half fx peak) ep
 
 theorem contact_prefix_frequency {f:ℝ→ℝ} (hf:IsMinkowskiQuestionMark f) {x:ℝ}
     (half:x∈Ioo (0:ℝ) (1/2)) (fx:f x=x) (peak:IsLocalMax (fun y=>f y-y) x):
