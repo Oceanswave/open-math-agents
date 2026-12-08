@@ -70,6 +70,7 @@ python3 verify_oriented_contact_windows.py
 python3 verify_selected_cutoffs.py
 python3 verify_two_step_budget.py
 python3 verify_fixed_contact_census.py
+python3 verify_unit_fixed_set.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -149,4 +150,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 FastSelectedCutoff.lean
   lean -j1 -s 65536 SelectedStageCutoffs.lean
   lean -j1 -s 65536 FixedContactExcluded.lean
+  lean -j1 -s 65536 ComputableUnitFixedSet.lean
 ' bash "$workspace"

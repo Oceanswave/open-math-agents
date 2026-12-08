@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Computability of the full fixed set
+
+A terminating integer search approximates every unit-interval fixed point and certifies that every returned rational sample lies within the prescribed error of a fixed point. [Algorithm and Hausdorff theorem](ComputableUnitFixedSet.md)
+
 ## Fixed contact is impossible
 
 Every neighborhood of every lower-half fixed point contains both displacement signs. The five-fixed-point conjecture is equivalent to absence of a reversed adjacent Farey edge. If the fixed set is finite its exact size is eventually 4rₙ+5, where rₙ counts reversed seed edges. [Unconditional theorems, proof and outstanding question](FixedContactExcluded.md)
@@ -379,6 +383,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,919 Lean modules in dependency order. The [889 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `4bcc4ccf2bb4ae0605b3e933172e8711d0eedf0b495c1240abb02462fcbab932`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,922 Lean modules in dependency order. The [892 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `4a18bcf4fc974e9ec43d2f2065e9e4b1f63e3684a36dd2ee6112a2a34674adb6`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

@@ -887,3 +887,6 @@
 'MinkowskiSeparation.MixedGrowth.Chords.native_contact_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.five_iff_no_reversed_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.two_lower_force_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Bisection.Occupancy.SeedNode.unit_sample_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Bisection.Occupancy.SeedNode.unit_sample_accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Bisection.Occupancy.SeedNode.unit_fixed_hausdorff' depends on axioms: [propext, Classical.choice, Quot.sound]
