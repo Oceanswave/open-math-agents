@@ -79,4 +79,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ReversalCountAudit.lean
   lean -j1 -s 65536 EighthReversalAudit.lean
   lean -j1 -s 65536 SturmianContactAudit.lean
+  lean -j1 -s 65536 SupportedWordsAudit.lean
 ' bash "$workspace"

@@ -30,14 +30,14 @@ theorem finite_gaps {x : ℝ} (irr : Irrational x) (B : ℕ) :
     · exact (min_le_left ..).trans (cap q qp (by omega) p)
     · exact e ▸ (min_le_right c d).trans (all_ p)
 
-theorem large_denominator_approximation {x : ℝ} (irr : Irrational x) (xp : 0 ≤ x)
-    (patch : longPatches (bit x)) (B D : ℕ) :
+theorem large_denominator_of_repeats {x : ℝ} (irr : Irrational x) (xp : 0 ≤ x)
+    (patch : scaledRepeats (bit x)) (B D : ℕ) :
     ∃ (p : ℤ) (q : ℕ), B < q ∧
       (q:ℝ)*((q:ℝ)^2*|x-(p:ℝ)/q|)^200 < 1/(2:ℝ)^D := by
   obtain ⟨c,cp,cap⟩:=finite_gaps irr B
   obtain ⟨K,small⟩:=pow_unbounded_of_one_lt (1/c^200) (by norm_num : (1:ℝ) < 2)
   let k:=max D K
-  obtain ⟨p,q,qp,good⟩:=weighted_approximation xp patch k
+  obtain ⟨p,q,qp,good⟩:=weighted_of_repeats xp patch k
   have mono (u : ℕ) (h : u ≤ k) : 1/(2:ℝ)^k ≤ 1/(2:ℝ)^u :=
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) h)
   refine ⟨p,q,?_,good.trans_le (mono D (le_max_left ..))⟩
@@ -58,6 +58,12 @@ theorem large_denominator_approximation {x : ℝ} (irr : Irrational x) (xp : 0 �
     have v:=(div_lt_iff₀ cpos).mp small
     linarith only [v])
   exact not_lt_of_ge floor_ ((good.trans_le (mono K (le_max_right ..))).trans cut)
+
+theorem large_denominator_approximation {x : ℝ} (irr : Irrational x) (xp : 0 ≤ x)
+    (patch : longPatches (bit x)) (B D : ℕ) :
+    ∃ (p : ℤ) (q : ℕ), B < q ∧
+      (q:ℝ)*((q:ℝ)^2*|x-(p:ℝ)/q|)^200 < 1/(2:ℝ)^D :=
+  large_denominator_of_repeats irr xp (large_ratio_repeat patch) B D
 
 #print axioms large_denominator_approximation
 end MinkowskiSeparation.MixedGrowth.Chords.Rotation
