@@ -27,6 +27,7 @@ python3 verify_least_primitive_multiplier.py
 python3 verify_even_tunnell_height.py
 python3 verify_hypotenuse_denominators.py
 python3 verify_prime_nine_descent.py
+python3 verify_eight_semiprimes.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -188,6 +189,11 @@ lake env bash -eu -c '
   lean -j1 -s 65536 DiagonalPrimeObstructions.lean
   lean -j1 -s 65536 PrincipalPrimeDescent.lean
   lean -j1 -s 65536 PrimeNineModSixteen.lean
+  lean -j1 -s 65536 FiniteDiagonalWeights.lean
+  lean -j1 -s 65536 SemiprimeDiagonalPruning.lean
+  lean -j1 -s 65536 DistinctDiagonalResidues.lean
+  lean -j1 -s 65536 EightSemiprimeAreas.lean
+  lean -j1 -s 65536 RemainingTunnellAreas.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

@@ -13758,3 +13758,8 @@ PrimeKernelAssignments
 DiagonalPrimeObstructions
 PrincipalPrimeDescent
 PrimeNineModSixteen
+FiniteDiagonalWeights
+SemiprimeDiagonalPruning
+DistinctDiagonalResidues
+EightSemiprimeAreas
+RemainingTunnellAreas
