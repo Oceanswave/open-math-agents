@@ -42,6 +42,7 @@ python3 verify_fixed_enclosures.py
 python3 verify_global_dyadic_returns.py
 python3 verify_successive_returns.py
 python3 verify_palindrome_factors.py
+python3 verify_peak_swaps.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -93,4 +94,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 GlobalDyadicAudit.lean
   lean -j1 -s 65536 SuccessiveReturnAudit.lean
   lean -j1 -s 65536 ForbiddenContextAudit.lean
+  lean -j1 -s 65536 PeakFilterAudit.lean
 ' bash "$workspace"

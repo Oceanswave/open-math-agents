@@ -1682,3 +1682,17 @@ PalindromeFactorTest
 FareyForbiddenProfiles
 ForcedPalindromeContext
 ForbiddenContextAudit
+ActualPeakSwaps
+EventualPeakSwaps
+SwapConePositivity
+FiniteSwapCertificate
+FinitePeakSwaps
+FiniteSwapDetection
+CompleteSwapDetection
+ArithmeticPeakCells
+IntegerPeakFilter
+ChristoffelCuts
+ChristoffelWords
+ChristoffelTraceRules
+SharpSwapArea
+PeakFilterAudit
