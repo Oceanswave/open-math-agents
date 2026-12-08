@@ -13622,3 +13622,6 @@ SingularQuarticDescent
 QuarticPairRecurrence
 AllQuarticCounts
 MinimumQuarticPairTotals
+ExactQuarticValuations
+QuarticValuationCRT
+MinimumValuationProfile

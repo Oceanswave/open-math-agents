@@ -1,5 +1,7 @@
 # The least powerful sum of two coprime positive fourth powers
 
+The exact valuations at each prime dividing the minimum can be counted simultaneously by lifting one exponent and applying CRT. [Valuation distribution](MinimumValuations.md)
+
 Lean proves the least value is **3,088,257,489,493,360,278,725,196,965,477,359,217**, attained by **427,511,122⁴ + 1,322,049,209⁴**. An integer is powerful if the square of each prime divisor divides it. The [final theorem](MO191889Verified.lean) has exactly the type of the [project statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-191889.lean).
 
 For every positive t with no prime divisor 1 modulo 8, the only representation at t⁴ times the minimum is the original pair scaled by t. The same prime-support condition exactly characterizes the universal rule for cancelling fourth powers from a sum. [Proof and converse](FourthPowerScaling.md)
@@ -44,4 +46,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,624 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `3192f0fa503e9adae43c1f795a2af094377b5937d4bb930dea82097c76f46d37`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,627 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `1f6c2560728f242444b42b6e73e2c8a7b484e8f3be8f225e6e3f1c08c41fc92c`.
