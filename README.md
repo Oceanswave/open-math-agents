@@ -1,5 +1,11 @@
 # Rational separation for Minkowski’s question-mark function
 
+## An irrational frequency forced at every fixed contact
+
+At a lower fixed local maximum of the displacement, zeros have a limiting frequency strictly between 110175/568786 and 469291/2422747. Every fixed local minimum has the same limiting frequency of ones. The trace recursion computes this single irrational limit to arbitrary precision. The set of lower fixed contacts has Hausdorff dimension zero, and none has any recurrent binary suffix. [Mathematical proof](ContactFrequency.md) · [Trace recursion](farey_return_directive.py)
+
+The proof iterates a two-word decomposition of the binary tail. Sixteen Lean axiom reports cover the secant comparisons, the eigencone estimates, trace mutations, and previously checked contact lemmas. The infinite symbolic induction and its consequences are proved in the accompanying note. The existence of a fixed contact and the exact count remain open. [Lean audit](ContactFrequencyAudit.lean)
+
 ## An exact alternative for the fixed-point count
 
 There are two distinct lower fixed points if and only if either a lower fixed point is a local extremum of ?(t)−t, or two vertices in one finite Farey row have displacement signs in the order positive, negative. Each alternative alone is sufficient for a second lower point. A reversed pair gives three lower points and at least nine in total. In the absence of any reversed pair, an additional point forces a local extremum. If the unbounded finite repetition test established earlier holds, the finite signed pair becomes both necessary and sufficient for any additional lower fixed point. [Equivalence](ContactOrReversal.lean) · [Integer comparisons](SignedRowReversal.lean)
@@ -201,6 +207,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,532 Lean modules in dependency order. The [289 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `4a0cea4a76ff424393f39253a5127fe50e33006fc097c7b32d4ba52a34c23c71`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 1,542 Lean modules in dependency order. The [305 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `8d40b618ef293c61e4088be67f714a99783979efccbee814b0edfdb594f6b6ec`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)

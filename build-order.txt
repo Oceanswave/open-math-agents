@@ -1530,3 +1530,13 @@ ContactOrReversal
 ReversalSpan
 NativeContactCensus
 ReversalAudit
+UnimodularReturnGap
+FrickeReturnIdentity
+ReturnEigenrays
+ReturnConeDirection
+ContactSecantOrder
+MixedReturnSign
+ContractingSecant
+ReturnConeAttraction
+ReturnTraceMutation
+ContactFrequencyAudit
