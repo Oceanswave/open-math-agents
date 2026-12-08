@@ -13763,3 +13763,8 @@ SemiprimeDiagonalPruning
 DistinctDiagonalResidues
 EightSemiprimeAreas
 RemainingTunnellAreas
+ReducedClassFormCounts
+ReducedFormCountBatches
+ReducedClassNumberCensus
+ThreeQuarticCovers
+RecoverQuarticCovers
