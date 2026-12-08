@@ -1841,3 +1841,11 @@ SharpContinuantAudit
 RunLengthContinuant
 RunLengthGrid
 LengthScoreCriterion
+RauzyResidueProfiles
+RauzyLegalFactors
+RauzyFareyReturns
+RauzyLegalWalk
+RauzyReturnWalks
+FareyReturnCoding
+RauzyBoundarySymbols
+RauzyReturnAudit
