@@ -6,6 +6,7 @@ cd "$workspace"
 python3 verify_longest_exception_runs.py
 python3 verify_long_exception_bands.py
 python3 verify_run_variation.py
+python3 verify_certified_run_columns.py
 sha256sum -c sha256.txt >/dev/null
 python3 verify_residue_census.py
 python3 verify_small_prime_translations.py
@@ -45,4 +46,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ExactLongestExceptionRuns.lean
   lean -j1 -s 65536 AllLongExceptionRuns.lean
   lean -j1 -s 65536 RunStartVariation.lean
+  lean -j1 -s 65536 VerifiedRunColumns.lean
 ' bash "$workspace"
