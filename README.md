@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## The least primitive multiple above the minimum
+
+The next representable multiplier is 858813503643924871898517336921121 and its unordered representation is unique. [Exact arithmetic and certificate](LeastPrimitiveMinimumMultiplier.md)
+
 ## Unbounded squarefree multiples of the minimum
 
 Primitive quartic sums realize the exact square part of the minimum with positive density. [Proof, density and arithmetic](UnboundedMinimumMultiples.md)
@@ -102,4 +106,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,677 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `b00dc7689fac5b85e55e61863c1292289f33d544b9e20df8caa112a3fa3eea54`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,680 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `e4b63066a69d29cf112da8eafb370e8b7d9d3619abed46a42d4fbb1764d29f7e`.

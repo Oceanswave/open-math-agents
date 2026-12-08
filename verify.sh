@@ -23,6 +23,7 @@ python3 verify_quartic_square_tail.py
 python3 verify_squarefree_density.py
 python3 verify_unconditional_squarefree.py
 python3 verify_prescribed_squarepart.py
+python3 verify_least_primitive_multiplier.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -102,6 +103,9 @@ lake env bash -eu -c '
   lean -j1 -s 65536 PrescribedQuarticSquarePart.lean
   lean -j1 -s 65536 MinimumQuarticSquarePart.lean
   lean -j1 -s 65536 UnboundedMinimumMultiples.lean
+  lean -j1 -s 65536 MinimumMultiplierDirections.lean
+  lean -j1 -s 65536 MinimumMultiplierFactors.lean
+  lean -j1 -s 65536 LeastPrimitiveMinimumMultiplier.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
