@@ -2144,3 +2144,9 @@ FixedAndRational20000000
 FareyFrontier20000000
 FareyFrontier20000000Span
 FareyFrontier20000000Audit
+ComputedFareyLocks
+AlignedOctetFarey
+PackedMatrixArithmetic
+PackedFareyBlocks
+BlockFareyJumps
+GeneratedLowerPrefix

@@ -917,3 +917,6 @@
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.reversal_frontier_20000000' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.Bisection.lower_forced_digits_20000000' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.Jump.global11432737' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.CenterGrowth.generated_lower_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Jump.packed_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.Jump.word128_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
