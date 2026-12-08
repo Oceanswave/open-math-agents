@@ -157,4 +157,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 BoundedSimultaneousRationals.lean
   lean -j1 -s 65536 PositiveDensityReversalRows.lean
   lean -j1 -s 65536 NearSharpFirstFan.lean
+  lean -j1 -s 65536 ContactConsequences.lean
 ' bash "$workspace"

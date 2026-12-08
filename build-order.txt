@@ -1935,3 +1935,7 @@ RelaxedFanConstraints
 CertifiedFirstFanTrees
 CertifiedRationalFanFloor
 NearSharpFirstFan
+NativeRegisterDecision
+NativeSturmianReduction
+NativePalindromeReduction
+ContactConsequences
