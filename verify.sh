@@ -43,6 +43,7 @@ python3 verify_curve_period_growth.py
 python3 verify_ordinary_twist.py
 python3 verify_odd_prime_coefficients.py
 python3 verify_arithmetic_curve_coefficients.py
+python3 verify_curve_hasse.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -284,6 +285,11 @@ lake env bash -eu -c '
   lean -j1 -s 65536 EvenCurveCoefficients.lean
   lean -j1 -s 65536 ArithmeticCurveCoefficients.lean
   lean -j1 -s 65536 StrictCurveCoefficientBounds.lean
+  lean -j1 -s 65536 QuarticTraceCharacters.lean
+  lean -j1 -s 65536 SplitPrimeJacobiTrace.lean
+  lean -j1 -s 65536 CurvePrimeHasseBound.lean
+  lean -j1 -s 65536 CurveDivisorBound.lean
+  lean -j1 -s 65536 TwistAbsoluteHalfPlane.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

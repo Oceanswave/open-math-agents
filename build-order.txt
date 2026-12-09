@@ -13850,3 +13850,8 @@ TwoAdicInvariantObstruction
 EvenCurveCoefficients
 ArithmeticCurveCoefficients
 StrictCurveCoefficientBounds
+QuarticTraceCharacters
+SplitPrimeJacobiTrace
+CurvePrimeHasseBound
+CurveDivisorBound
+TwistAbsoluteHalfPlane
