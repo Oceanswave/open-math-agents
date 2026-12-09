@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## From reflected cusp periods to a twisted central value
+
+The finite Fourier identity connecting the normalized plus symbols and the twisted central limit now has a standalone project proof. [Character, limit formula and remaining analytic obligations](ReflectedTwistLimits.md)
+
 ## The full rational torsion subgroup
 
 For every positive rational parameter of odd 2-adic valuation, each affine rational point with nonzero ordinate has infinite order. [Group-law proof and project verdicts](EvenTwistTorsion.md)
@@ -158,4 +162,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,810 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `8ada96786e0afb05082731c9fceeec75be63f279bab0b9fffe343e9c2bd59399`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,813 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `1a9967f1943ffbf1d60331bfd2e306717a24722985b9c534d74e74f9459522af`.

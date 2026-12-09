@@ -13808,3 +13808,6 @@ PrimePrefixInventory
 TwistThetaTable
 TwistGroupDoubling
 EvenTwistTorsion
+PrimitiveJacobiTwists
+JacobiFourierPeriods
+ReflectedTwistLimits
