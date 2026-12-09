@@ -1,0 +1,8 @@
+import TwoThresholdSecants
+namespace MinkowskiSeparation.ChordOscillation
+#print axioms cell_secant_bounds
+#print axioms rational_secant_band
+#print axioms canonical_rational_steep
+#print axioms rational_steep_of_unique
+#print axioms five_iff_two_thresholds
+end MinkowskiSeparation.ChordOscillation

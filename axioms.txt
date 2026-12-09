@@ -1172,3 +1172,8 @@
 'MinkowskiSeparation.ChordOscillation.canonical_steep_in_34' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.ChordOscillation.descent_flat_in_34' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.ChordOscillation.reversing_flat_and_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.ChordOscillation.cell_secant_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.ChordOscillation.rational_secant_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.ChordOscillation.canonical_rational_steep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.ChordOscillation.rational_steep_of_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.ChordOscillation.five_iff_two_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]

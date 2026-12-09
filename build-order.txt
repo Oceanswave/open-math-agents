@@ -2831,3 +2831,6 @@ FareyChordBudget
 ChordPathSeparation
 FixedChordOscillation
 AttractorsAndChordsAudit
+SecantBandOscillation
+TwoThresholdSecants
+TwoThresholdAudit
