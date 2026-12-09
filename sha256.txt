@@ -14066,7 +14066,7 @@ c87290d0dba8b17c499536ed2de7039cd670d055e7a6c6fd9884a6de3b58cf12  GaussianShellR
 da56a93590fef404b83159f7155e5a5747fa2c67b9e41250a9308e0f893feec7  GaussianHeckeIdentity.lean
 8fa9718eb0223a0db98d62875edc4b6fb0f87fc0d986365cd7da8ddec371fc6b  WeightedGaussianDisks.lean
 1a34f15509b1fbddfd8e97543fb6cb1c8350d1e2893644816c2633a776162d27  verify_gaussian_disks.py
-a25736d51a93b89fce043ec6b862932200dcaca81aa6757d8a58ddc37aa92b18  GaussianDiskCancellation.md
+1e27d707e22eef27f6c896d64403e31ab9de29b8815b123d0350d75b0061c0d4  GaussianDiskCancellation.md
 4b6d361b23742717de51570c8573f04fa70b4be66850a3584cfb9f128572d10a  pack_gaussian_disk_step.py
 0dea8c1e4a61e7a64ca94d54f777dc3f6f2711998a2142791793736127dda49d  project-even-tunnell/mo-191889.R1.H1.R1.H1.R2.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.lean
 610e350a3ef2fc9b9ca07a34957637a77be2fa131eb8d0cda2a5a826405c1a04  project-even-tunnell/mo-191889.R1.H1.R1.H1.R2.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1-verdict.json

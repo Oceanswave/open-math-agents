@@ -26,7 +26,7 @@ Iosevich and Wyman’s Theorem 1.9 applies to a translated planar lattice, with 
 P(a,c;R) = (2/3) R³/L² + O(L (R/L)^(5/3)).
 ```
 
-Here `2/3` is the integral of the first coordinate over the right half of the unit disk. The identical main term cancels for the reflected class. Summing the finitely many weighted class differences therefore gives `S_b(N) = Σ_{n≤N}(n/b)a_n = O_b(N^(5/6))`. This argument includes `b=1` and permits Jacobi symbols equal to zero. [Iosevich and Wyman, Theorem 1.9](https://arxiv.org/html/1909.11844#Thmtheorem1.9)
+Here `2/3` is the integral of the first coordinate over the right half of the unit disk. The identical main term cancels for the reflected class. Summing the finitely many weighted class differences therefore gives `S_b(N) = Σ_{n≤N}(n/b)a_n = O_b(N^(5/6))`. This argument includes `b=1` and permits Jacobi symbols equal to zero. [Iosevich and Wyman, Theorem 1.9](https://arxiv.org/html/1909.11844#S1.Thmtheorem9)
 
 Partial summation bounds the tail by a constant times `|S_b(N)|/N + ∫_N^∞ |S_b(t)|/t² dt`, which is `O_b(N^(−1/6))`. The same argument gives an ordinary Dirichlet-series limit for real part greater than `5/6`. This establishes the convergence input to the proposed rank argument. Identifying a central value as nonzero and deducing rank zero are separate arithmetic steps. [Lean partial-summation implication](OrdinaryDirichletLimit.lean)
 
