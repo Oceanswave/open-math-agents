@@ -2792,3 +2792,8 @@ ContinuantSieveBlock1941
 ContinuantSieveBlock1957
 QuadrillionPhase
 QuadrillionPhaseAudit
+OrientedRationalBarrier
+DescendantProbeFloor
+OrientedProbeAudit
+ExactOrientedCriterion
+OrientedCriterionAudit

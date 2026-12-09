@@ -1,0 +1,9 @@
+import ExactOrientedCriterion
+namespace MinkowskiSeparation.MixedGrowth.Chords.BirthFan
+#print axioms descendant_floor_excludes_reversal
+#print axioms descendant_frontier_witness
+#print axioms oriented_barrier
+#print axioms nine_of_oriented_mass
+#print axioms reversal_reciprocal_witness
+#print axioms nine_iff_oriented_hit
+end MinkowskiSeparation.MixedGrowth.Chords.BirthFan
