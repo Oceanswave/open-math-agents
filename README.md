@@ -160,3 +160,5 @@ The project checker accepted the first two subtotals in the original count reduc
 The checker accepted the exact count for the first 1,330,644,130 integers congruent to 87 modulo 240. [Proof and independent replay](Early87Prefix.md)
 
 Five residue classes contribute exactly 8,315,696 missing integers. [Single-file proof and independent replay](FiveResidueSubtotal.md)
+
+The project checker accepted all four terminal residue-87 subtotals. [Five verdicts, independent calculation and replay instructions](Terminal87Subtotals.md)
