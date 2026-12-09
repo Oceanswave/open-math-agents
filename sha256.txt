@@ -1334,3 +1334,14 @@ dced5382cfc4312c3253ef4ada6d812490722590e57f265d8f5f6fba59b350f4  terminal-87/oe
 69092193b42481be2eb0a1a2a22c4fbf2c05abd0c183f0a5b7857eb6dd716f36  terminal-87/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H3-verdict.json
 e728fffe2b47d0fe755560b74a25a7c092e8daf7b840319d71d47b5c2e4304e5  terminal-87/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4.lean
 bf0e10c6f3fdb216bf13d819c491dcaf64fccf3abb4c58b97bf22db2aca74755  terminal-87/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H3.R1.H4-verdict.json
+b1f092d0ca12b378a412c52a8893d62871d3ec742e81bcc6e019ba961439f11f  NineteenResidueClosure.md
+bf2c95f877502492090ba964ed77acb415dba490bad05619038590796a7d6b72  verify_nineteen_residues.py
+cc723568153f9a106baa1e0c5711d105e81eb916ac501c7cda25aa6b61b190e8  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2-verdict.json
+63fb7dad6467d4fac56bf58d7a0e6e8d2d2c874de4cc937e99cf101622112244  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H1.lean
+b66a28205fbd31d1e1a35fec6fa8d10dbf4ab659b4d81b32c4f6b9a33b066cf4  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H1-verdict.json
+ed19224905331983b69eb1355ab71c3b96649f778425c255a61eff2af314e0cf  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H2.lean
+080ae62a0c2e0f7ce683d3805558430aafe191254f7ef0420cc0a0d60cd94422  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H2-verdict.json
+3affb327610725088942a5b069f5e5e09dc497ca8beb3a3dfea3c5a7255bbb57  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H3.R1-verdict.json
+c56df41ad299a32cdc21b3fd86fd68b026fef7ab5ab7efa59cf9039cb60f471c  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1.lean
+46467cf8ab4f3c3e2f89433396b701161f7528f32e5310b89b027f390e5603f1  nineteen-closure/oeis-a121571.R1.H3.R1.H3.R2.H3.R1.H1-verdict.json
+be3b6a716b4d26c61eb1c6520c21e4861f2d9fe1023a3f0362276ce519af6057  nineteen-closure/index.json
