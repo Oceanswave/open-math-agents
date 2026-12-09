@@ -2240,3 +2240,8 @@ FirstEmptyCentralRays
 CentralFixedFreeGap
 FixedFreeRowCompleteness
 CentralRayAudit
+CompleteRayGapCover
+RationalRayChains
+CertifiedRayChainSplits
+RayCoveredCode
+RationalRayAudit
