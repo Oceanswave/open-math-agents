@@ -2252,3 +2252,14 @@ FullHistoryCertificates
 Hist63x512
 FullHistorySeparation
 FullHistoryAudit
+AngularFirstReversal
+ReversalIndexSuffix
+FirstActualHistory
+NarrowReversalAngles
+ThreeReversalAngles
+NinthReversalAngles
+FirstReversalResidues
+SignedMeshHulls
+TwoIterateMeshHulls
+EarlyHullWitnesses
+FirstReversalResidueAudit

@@ -95,6 +95,7 @@ python3 verify_pruned_frontier.py
 python3 verify_central_rays.py
 python3 verify_rational_ray_chains.py
 python3 verify_full_farey_history.py
+python3 verify_first_reversal_residues.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -199,4 +200,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 CentralRayAudit.lean
   lean -j1 -s 65536 RationalRayAudit.lean
   lean -j1 -s 65536 FullHistoryAudit.lean
+  lean -j1 -s 65536 FirstReversalResidueAudit.lean
 ' bash "$workspace"
