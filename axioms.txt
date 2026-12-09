@@ -1117,3 +1117,5 @@
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.growing_period_limits_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.oddPart197' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.rational_or_period_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.calibrated_envelopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.nine_of_calibrated_mass' depends on axioms: [propext, Classical.choice, Quot.sound]

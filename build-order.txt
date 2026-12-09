@@ -2568,3 +2568,6 @@ ContinuantSieveBlock0192
 HundredTrillionPhase
 GrowingPhasePeriods
 ContinuantReturnAudit
+RationalBarrier
+BarrierEnvelope
+CalibratedBarrierEnvelope
