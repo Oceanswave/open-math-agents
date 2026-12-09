@@ -38,6 +38,7 @@ python3 verify_prime_prefix.py
 python3 verify_complete_twist_values.py
 python3 verify_even_twist_torsion.py
 python3 verify_reflected_twist_limits.py
+python3 verify_abel_cutoff.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -252,6 +253,9 @@ lake env bash -eu -c '
   lean -j1 -s 65536 PrimitiveJacobiTwists.lean
   lean -j1 -s 65536 JacobiFourierPeriods.lean
   lean -j1 -s 65536 ReflectedTwistLimits.lean
+  lean -j1 -s 65536 AbelSquareCutoff.lean
+  lean -j1 -s 65536 AbelPacketApproximation.lean
+  lean -j1 -s 65536 WeightTwoRadialLimits.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

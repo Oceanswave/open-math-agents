@@ -13811,3 +13811,6 @@ EvenTwistTorsion
 PrimitiveJacobiTwists
 JacobiFourierPeriods
 ReflectedTwistLimits
+AbelSquareCutoff
+AbelPacketApproximation
+WeightTwoRadialLimits
