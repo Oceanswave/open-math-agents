@@ -1,0 +1,11 @@
+# A slope-two criterion for the five fixed points
+
+Lean proves that if Minkowski’s question-mark function has an extra fixed point, there is a fixed \(x\) in \((5/12,3/7)\) outside one canonical bracket with
+\[
+  \limsup_{t\to x,\,t\ne x}\frac{|F(t)-x|}{|t-x|}\le 199/100.
+\]
+The same descending construction gives a witness whose cell denominator product \(BD\) stays below \(2^m\) at every sufficiently large level \(m\). Conversely, five fixed points are equivalent to finite rational covers by strict slope-two probes on each closed portion of the seed outside a canonical bracket, for every bracket and radius. One can also require that every lower fixed point either has \(BD\ge2^m\) at arbitrarily large levels or has arbitrarily short secants of slope greater than two. [Witness and cover equivalences](SlopeTwoCriterion.lean) · [Alternative with denominator growth](TwoSlopeDichotomy.lean)
+
+At the first exit from a downward branch, the midpoint separates \(x\) from the probe. Let \(q\) be its denominator, \(d\) the adjacent denominator on the side of the probe and \(\theta=d/q\). The Farey chart contains the factor \(F(s)(1-(1-\theta)s)/s\). A dyadic mesh bounds it above for 64 ranges of \(\theta\). The shape estimate uses \(F(s)/s\le9/10\) for \(s\le 1/3\), then a 512-cell Farey row for larger \(s\). To convert the shape into a secant bound, the checker divides the orientation range into 4,096 boxes. It uses the area and height at each of six preceding cells, which one recovers by subtracting neighboring denominators. The largest factor in the grouped rational calculation is \(47408/23895<199/100\). The initial height contributes an additive term that tends to zero after division by \(2^m\). [Shape estimate](SiblingShapeEnvelope.lean) · [Ancestor estimates](SiblingAncestorHistory.lean) · [Slope calculation](CalibratedSiblingCost.lean)
+
+The project checker accepted the new reduction, the proof giving the upper slope bound, and the proof giving cofinal denominator growth in the absence of a reversed crossing. Five exact rational covers at slope two used 7 to 80 probes. The all-scales condition is open. [Project sources and verdicts](project-slope-two) · [Independent rational verifier](verify_sibling_slope_ceiling.py) · [Counts and digests](sibling-slope-ceiling-results.txt)

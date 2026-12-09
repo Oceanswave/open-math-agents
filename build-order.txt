@@ -2811,3 +2811,13 @@ ThreeSlopeCover
 FourSlopeDichotomy
 FullSiblingDisplacement
 ThreeSlopeAudit
+SiblingShapeTable
+SiblingShapeEnvelope
+SiblingAreaCertificate
+SiblingAncestorHistory
+CalibratedSiblingCost
+OrientedSiblingSlope
+CalibratedSiblingExit
+SlopeTwoCriterion
+TwoSlopeDichotomy
+SlopeTwoAudit

@@ -108,6 +108,8 @@ python3 verify_quadrillion_phase.py
 python3 verify_oriented_criterion.py
 python3 verify_rational_secant_covers.py
 python3 verify_four_slope_covers.py
+python3 verify_sibling_slope_ceiling.py
+python3 verify_four_billion_farey.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -225,4 +227,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 OrientedCriterionAudit.lean
   lean -j1 -s 65536 RationalSecantAudit.lean
   lean -j1 -s 65536 ThreeSlopeAudit.lean
+  lean -j1 -s 65536 SlopeTwoAudit.lean
 ' bash "$workspace"

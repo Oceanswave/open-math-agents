@@ -1,0 +1,10 @@
+largest slope upper bound 236048/119475 1.975710399665202 at orientation bin 2655 of 4096
+winning ancestor depth and inequality counts [((0, 'area'), 884), ((1, 'area'), 367), ((2, 'area'), 207), ((3, 'area'), 139), ((4, 'area'), 158), ((5, 'area'), 206), ((6, 'area'), 297), ((6, 'height'), 1838)]
+strict upper bound True
+64 orientation groups as in Lean 47408/23895 1.9840133919229965
+slope two 0 0 7 24 f4ea81269d8e8c1f2f3e1939e9fdef337f44bc802eb6e0bda98f6e6c6b40776c
+slope two 4 37 7 29 43626e90a7b1f94c77bc40fc54069a13cf9495572a6adc4ec40431f45a58c111
+slope two 16 4096 40 40 788c4216b4ff6c1d79923d9364bb23143f7188fb9617aa7f7fb0743fd98833c4
+slope two 64 4096 40 89 7b249ed68f22712f681f90f92360bf22f15aaa65c480c821fde3e6c0379065e7
+slope two 128 8192 80 154 9485bca4fcb19c6f05f28806288172419f6300ddc23d04ad03272b145abbfc55
+certificate digest 7117888e13b6c1cc7f6e70014c5b68f7d009dfecb4a68d047fb2ac48fc88fbd2
