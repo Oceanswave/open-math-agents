@@ -495,3 +495,8 @@
 'PowerfulEuclid.CoefficientGrowth.GaussianShells.periodic_zero_at_infinity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.CoefficientGrowth.GaussianShells.twist_primitive_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.CoefficientGrowth.GaussianShells.accelerated_twist_radial_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CoefficientGrowth.GaussianShells.ordinary_to_fricke' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CoefficientGrowth.GaussianShells.geometric_cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CoefficientGrowth.GaussianShells.accelerated_cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CoefficientGrowth.GaussianShells.candidate_fricke_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CoefficientGrowth.GaussianShells.table_cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

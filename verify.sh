@@ -51,6 +51,7 @@ python3 verify_reflected_half_disks.py
 python3 verify_cusp_periods.py
 python3 verify_periodic_cusps.py
 python3 verify_accelerated_twists.py
+python3 verify_short_fricke_cuts.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -340,6 +341,9 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ReflectedTwistHeat.lean
   lean -j1 -s 65536 SplitTwistFricke.lean
   lean -j1 -s 65536 AcceleratedTwistPeriod.lean
+  lean -j1 -s 65536 OrdinaryFrickeValue.lean
+  lean -j1 -s 65536 GeometricTwistTail.lean
+  lean -j1 -s 65536 FiniteFrickeTwists.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

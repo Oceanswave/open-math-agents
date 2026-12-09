@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Finite certificates for ordinary twist limits
+
+[Geometric tail, all 251 modular witnesses and short positive certificates](OrdinaryFrickeCuts.md)
+
 ## Positive radial periods for 251 quadratic twists
 
 [Fricke identity, accelerated series and outward-rounded enclosures](AcceleratedTwistPeriods.md)
@@ -214,4 +218,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,900 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `6514c5d1fb686fdbbf11e6b6cb3150fa6ea2dfb033402a51376beeda9752e9e4`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,903 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `ef05659bcd92f8744e1246d20b93bf2000c287ee190e57c93c8039875f4ce364`.

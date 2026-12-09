@@ -13898,3 +13898,6 @@ TwistResiduePhases
 ReflectedTwistHeat
 SplitTwistFricke
 AcceleratedTwistPeriod
+OrdinaryFrickeValue
+GeometricTwistTail
+FiniteFrickeTwists
