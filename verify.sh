@@ -11,6 +11,7 @@ python3 verify_certified_run_columns.py
 python3 verify_pure_column_counts.py
 python3 verify_adjacent_column_counts.py
 python3 verify_boundary_run_counts.py
+python3 verify_two_boundary_windows.py
 sha256sum -c sha256.txt >/dev/null
 python3 verify_residue_census.py
 python3 verify_small_prime_translations.py
@@ -54,4 +55,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 PureColumnCounts59.lean
   lean -j1 -s 65536 AdjacentColumnCounts224.lean
   lean -j1 -s 65536 AdjacentColumnCounts236.lean
+  lean -j1 -s 65536 AdjacentColumnCounts238.lean
 ' bash "$workspace"
