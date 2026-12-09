@@ -49,6 +49,7 @@ python3 verify_primary_gaussian_trace.py
 python3 verify_gaussian_disks.py
 python3 verify_reflected_half_disks.py
 python3 verify_cusp_periods.py
+python3 verify_periodic_cusps.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -325,6 +326,11 @@ lake env bash -eu -c '
   lean -j1 -s 65536 BaseCuspPositive.lean
   lean -j1 -s 65536 QuarterFricke.lean
   lean -j1 -s 65536 CentralFrickePeriod.lean
+  lean -j1 -s 65536 ResidueKernelDecay.lean
+  lean -j1 -s 65536 CosetHeatExpansion.lean
+  lean -j1 -s 65536 WeightedCosetHeat.lean
+  lean -j1 -s 65536 UnconditionalPeriodicLimits.lean
+  lean -j1 -s 65536 AllCuspRadialLimits.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

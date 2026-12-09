@@ -13885,3 +13885,8 @@ PositiveCentralPeriod
 BaseCuspPositive
 QuarterFricke
 CentralFrickePeriod
+ResidueKernelDecay
+CosetHeatExpansion
+WeightedCosetHeat
+UnconditionalPeriodicLimits
+AllCuspRadialLimits
