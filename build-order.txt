@@ -2212,3 +2212,14 @@ ExpandedSplitEscape
 BlockStepRanges
 GeneratedMidpointCensus
 RationalLevelAudit
+SingleRowChains
+FiniteChainCovers
+RowCoverEvents
+OneNeighborRowTest
+RationalRowSweep
+ClippedRowEndpoints
+SplitRowSweep
+FiveSplitSweepRows
+UniformEarlySweep
+SweepCodeSoundness
+ClippedRowAudit
