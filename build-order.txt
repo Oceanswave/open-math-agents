@@ -13865,3 +13865,8 @@ PrimarySplitPrimeSign
 GaussianJacobiCoordinates
 UniqueSplitTraceCoordinate
 GaussianPrimePowerTrace
+GaussianNormShells
+GaussianShellFactors
+GaussianShellRecurrences
+GaussianHeckeIdentity
+WeightedGaussianDisks

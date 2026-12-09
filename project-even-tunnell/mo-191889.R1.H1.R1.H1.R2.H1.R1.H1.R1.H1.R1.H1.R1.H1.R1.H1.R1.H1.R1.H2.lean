@@ -1,0 +1,1768 @@
+import OMAReductions.R_mo_191889_R1_H1_R1_H1_R2_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1
+import Mathlib
+/-! Identify every twisted partial sum with a weighted Gaussian disk using normalized prime factors and the elliptic point counts. Credit: @Oceanswave. -/
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset
+
+def signInverseOrbit {F:Type*} [Field F] [DecidableEq F] (x:F):Finset F:={x,-x,x⁻¹,-x⁻¹}
+
+theorem signInverseOrbit_eq {F:Type*} [Field F] [DecidableEq F] {x y:F}:
+    signInverseOrbit y=signInverseOrbit x ↔ y∈signInverseOrbit x:=by
+  constructor
+  · intro eq
+    rw [←eq];simp [signInverseOrbit]
+  · intro mem
+    simp only [signInverseOrbit,mem_insert,mem_singleton] at mem
+    rcases mem with rfl|rfl|rfl|rfl <;> ext u <;>
+      simp only [signInverseOrbit,mem_insert,mem_singleton,neg_neg,inv_inv,inv_neg] <;> tauto
+
+theorem cardinal_four_orbits {F:Type*} [Field F] [DecidableEq F] (S:Finset F)
+    (free:∀x∈S,x≠-x ∧ x≠x⁻¹ ∧ x≠-x⁻¹) (closed:∀x∈S,∀y∈signInverseOrbit x,y∈S):4∣S.card:=by
+  classical
+  rw [card_eq_sum_card_image signInverseOrbit S]
+  apply dvd_sum
+  intro set mem
+  obtain ⟨x,hx,rfl⟩:=mem_image.mp mem
+  have fiber:S.filter (fun y=>signInverseOrbit y=signInverseOrbit x)=signInverseOrbit x:=by
+    ext y
+    simp only [mem_filter,signInverseOrbit_eq]
+    exact and_iff_right_of_imp (closed x hx y)
+  rw [fiber]
+  obtain ⟨a,b,c⟩:=free x hx
+  have d:-x≠x⁻¹:=by intro eq;exact c (by rw [←eq,neg_neg])
+  have e:-x≠-x⁻¹:=by simpa using b
+  have g:x⁻¹≠-x⁻¹:=by
+    intro eq
+    have v:=congrArg (Inv.inv:F→F) eq
+    exact a (by simpa only [inv_inv,inv_neg] using v)
+  simp [signInverseOrbit,a,b,c,d,e,g]
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open ArithmeticFunction WeierstrassCurve
+
+theorem local_multiplicative (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    {K:Type*} [Field K] [Algebra R K] [IsFractionRing R K] (W:WeierstrassCurve K):
+    IsMultiplicative (W.localEulerFactor R):=by
+  let q:=Nat.card (IsLocalRing.ResidueField R)
+  let P:=W.localPowerSeries R
+  have h:P.constantCoeff=1:=by simp [P,localPowerSeries]
+  change IsMultiplicative (ofPowerSeries q P)
+  by_cases big:1<q
+  · letI:Finite (IsLocalRing.ResidueField R):=Nat.finite_of_card_ne_zero (by change q≠0;omega)
+    letI:=Fintype.ofFinite (IsLocalRing.ResidueField R)
+    have prime:IsPrimePow q:=by simpa [q,Nat.card_eq_fintype_card] using FiniteField.isPrimePow_card (IsLocalRing.ResidueField R)
+    exact isMultiplicative_ofPowerSeries_of_isPrimePow q prime P h
+  · have eq:ofPowerSeries q P=1:=by
+      ext n
+      simp [ofPowerSeries,big,h]
+    rw [eq];exact isMultiplicative_one
+
+theorem curve_multiplicative {K:Type*} [Field K] [NumberField K] (W:WeierstrassCurve K):
+    IsMultiplicative W.LFunction:=by
+  apply isMultiplicative_eulerProduct
+  intro place
+  exact local_multiplicative _ _
+
+theorem prime_powers_suffice {A:ArithmeticFunction ℤ} (multi:IsMultiplicative A) (k:ℕ)
+    (bound:∀p e:ℕ,p.Prime → 0<e → ‖(A (p^e):ℂ)‖≤((p^e:ℕ):ℝ)^k) (n:ℕ):
+    ‖(A n:ℂ)‖≤(n:ℝ)^k:=by
+  induction n using Nat.recOnPosPrimePosCoprime with
+  | prime_pow p e prime pos=>exact bound p e prime pos
+  | zero=>simp
+  | one=>simp [multi.map_one]
+  | coprime a b ha hb ab L R=>
+    rw [multi.map_mul_of_coprime ab,Int.cast_mul,norm_mul,Nat.cast_mul,mul_pow]
+    exact mul_le_mul L R (norm_nonneg _) (by positivity)
+
+theorem normalized_bound {K:Type*} [Field K] [NumberField K] (W:WeierstrassCurve K) (k:ℕ)
+    (bound:∀p e:ℕ,p.Prime → 0<e → ‖(W.LFunction (p^e):ℂ)‖≤((p^e:ℕ):ℝ)^k):
+    ∀n:ℕ,0<n → ‖(W.LFunction n:ℂ)/(n:ℂ)‖≤(n:ℝ)^k:=by
+  intro n hn
+  rw [norm_div,Complex.norm_natCast]
+  exact (div_le_self (norm_nonneg _) (by exact_mod_cast hn : 1≤(n:ℝ))).trans (prime_powers_suffice (curve_multiplicative W) k bound n)
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open PowerSeries
+
+def recurrence (a b:ℤ):ℕ→ℤ
+  | 0=>1
+  | 1=>a
+  | k+2=>a*recurrence a b (k+1)-b*recurrence a b k
+
+noncomputable def quad (a b:ℤ):PowerSeries ℤ:=1-C a*X+C b*X^2
+
+theorem quad_reciprocal (a b:ℤ):
+    PowerSeries.invOfUnit (quad a b) 1=PowerSeries.mk (recurrence a b):=by
+  let F:=PowerSeries.mk (recurrence a b)
+  have prod:quad a b*F=1:=by
+    have alg:quad a b*F=F-C a*(F*X^1)+C b*(F*X^2):=by unfold quad;ring
+    rw [alg]
+    ext n
+    simp only [map_add,map_sub,coeff_C_mul,coeff_mul_X_pow',F,coeff_mk,coeff_one]
+    match n with
+    | 0=>simp [recurrence]
+    | 1=>simp [recurrence]
+    | k+2=>simp [recurrence]
+  have one:constantCoeff (quad a b)=1:=by simp [quad]
+  have inv:=PowerSeries.mul_invOfUnit (quad a b) 1 one
+  change _=F
+  calc
+    _ = (quad a b*F)*PowerSeries.invOfUnit (quad a b) 1:=by rw [prod,one_mul]
+    _ = F*(quad a b*PowerSeries.invOfUnit (quad a b) 1):=by ring
+    _ = F:=by rw [inv,mul_one]
+
+theorem recurrence_bound {q a b:ℤ} (Q:2≤q) (A:|a|≤q^2) (B:|b|≤q) (n:ℕ):
+    |recurrence a b n|≤(q^3)^n:=by
+  have P:1≤q^3:=by nlinarith [sq_nonneg (q-2),mul_nonneg (by linarith : 0≤q-2) (sq_nonneg q)]
+  have gain:q^2+q≤q^3:=by nlinarith [mul_nonneg (by linarith : 0≤q-2) (sq_nonneg q),sq_nonneg (q-1)]
+  induction n using Nat.twoStepInduction with
+  | zero=>simp [recurrence]
+  | one=>simp only [recurrence,pow_one];linarith only [A,gain,Q]
+  | more n h₀ h₁=>
+    have inc:(q^3)^n≤(q^3)^(n+1):=pow_le_pow_right₀ P (by omega)
+    calc
+      |recurrence a b (n+2)| ≤ |a*recurrence a b (n+1)|+|b*recurrence a b n|:=abs_sub _ _
+      _ ≤ q^2*(q^3)^(n+1)+q*(q^3)^(n+1):=by
+        rw [abs_mul,abs_mul]
+        exact add_le_add (mul_le_mul A h₁ (abs_nonneg _) (sq_nonneg _)) (mul_le_mul B (h₀.trans inc) (abs_nonneg _) (by omega))
+      _ = (q^2+q)*(q^3)^(n+1):=by ring
+      _ ≤ q^3*(q^3)^(n+1):=mul_le_mul_of_nonneg_right gain (pow_nonneg (by omega) _)
+      _ = (q^3)^(n+2):=by ring
+
+theorem quad_coeff_bound {q a b:ℤ} (Q:2≤q) (A:|a|≤q^2) (B:|b|≤q) (n:ℕ):
+    |coeff n (PowerSeries.invOfUnit (quad a b) 1)|≤(q^n)^3:=by
+  rw [quad_reciprocal,coeff_mk,←pow_mul, mul_comm n 3,pow_mul]
+  exact recurrence_bound Q A B n
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve
+
+theorem affine_card_le {F:Type*} [Field F] [Finite F] (W:WeierstrassCurve F):
+    Nat.card W.toAffine.Point≤(Nat.card F)^2+1:=by
+  let f:W.toAffine.Point→Option (F×F)
+    | .zero=>none
+    | .some x y _=>some (x,y)
+  have inj:Function.Injective f:=by
+    intro P Q h
+    cases P <;> cases Q <;> simp_all [f]
+  have H:=Nat.card_le_card_of_injective f inj
+  letI:=Fintype.ofFinite F
+  simpa [Nat.card_eq_fintype_card,pow_two] using H
+
+theorem local_quadratic (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    {K:Type*} [Field K] [Algebra R K] [IsFractionRing R K] (W:WeierstrassCurve K)
+    (big:2≤Nat.card (IsLocalRing.ResidueField R)):
+    let q:ℤ:=Nat.card (IsLocalRing.ResidueField R)
+    ∃a b:ℤ,|a|≤q^2 ∧ |b|≤q ∧ (W.localPolynomial R:PowerSeries ℤ)=quad a b:=by
+  let q:ℤ:=Nat.card (IsLocalRing.ResidueField R)
+  let S:=(W.minimal R).reduction R
+  let A:ℤ:=q+1-Nat.card S.toAffine.Point
+  have Q:2≤q:=by dsimp only [q];exact_mod_cast big
+  letI:Finite (IsLocalRing.ResidueField R):=Nat.finite_of_card_ne_zero (by omega)
+  have hi:(Nat.card S.toAffine.Point:ℤ)≤q^2+1:=by dsimp only [q];exact_mod_cast affine_card_le S
+  have low:0≤(Nat.card S.toAffine.Point:ℤ):=by positivity
+  have aBound:|A|≤q^2:=by
+    rw [abs_le]
+    dsimp only [A]
+    constructor <;> nlinarith only [Q,hi,low,sq_nonneg (q-1)]
+  dsimp only
+  unfold localPolynomial
+  split
+  · refine ⟨A,q,aBound,abs_of_nonneg (by omega) |>.le,?_⟩
+    change (((1-Polynomial.C A*Polynomial.X+Polynomial.C q*Polynomial.X^2 : Polynomial ℤ):PowerSeries ℤ))=quad A q
+    simp only [quad,Polynomial.coe_add,Polynomial.coe_sub,Polynomial.coe_mul,Polynomial.coe_C,Polynomial.coe_X,Polynomial.coe_pow,Polynomial.coe_one]
+  · split
+    · refine ⟨1,0,?_,by rw [abs_zero];exact (by omega : (0:ℤ)≤q),?_⟩
+      · norm_num;nlinarith [sq_nonneg (q-1)]
+      · simp [quad]
+    · split
+      · refine ⟨-1,0,?_,by rw [abs_zero];exact (by omega : (0:ℤ)≤q),?_⟩
+        · norm_num;nlinarith [sq_nonneg (q-1)]
+        · simp [quad]
+      · exact ⟨0,0,by simp [sq_nonneg],by simpa using Q.trans' (by decide : (0:ℤ)≤2),by simp [quad]⟩
+
+theorem local_power_bound (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    {K:Type*} [Field K] [Algebra R K] [IsFractionRing R K] (W:WeierstrassCurve K)
+    (big:2≤Nat.card (IsLocalRing.ResidueField R)) (e:ℕ):
+    let q:ℤ:=Nat.card (IsLocalRing.ResidueField R)
+    |PowerSeries.coeff e (W.localPowerSeries R)|≤(q^e)^3:=by
+  obtain ⟨a,b,A,B,eq⟩:=local_quadratic R W big
+  unfold localPowerSeries
+  rw [eq]
+  exact quad_coeff_bound (by exact_mod_cast big) A B e
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open ArithmeticFunction Filter Finset
+
+private theorem product_congr_divisors {ι:Type*} [DecidableEq ι] (s:Finset ι)
+    (F G:ι→ArithmeticFunction ℤ) (n:ℕ)
+    (agree:∀i∈s,∀d:ℕ,d∣n → F i d=G i d):(∏i∈s,F i) n=(∏i∈s,G i) n:=by
+  induction s using Finset.induction_on generalizing n with
+  | empty=>simp
+  | @insert i s outside ih=>
+    rw [prod_insert outside,prod_insert outside,mul_apply,mul_apply]
+    apply sum_congr rfl
+    intro pair mem
+    obtain ⟨prod,_⟩:=Nat.mem_divisorsAntidiagonal.mp mem
+    have left:pair.1∣n:=⟨pair.2,prod.symm⟩
+    have right:pair.2∣n:=⟨pair.1,by rw [←prod,mul_comm]⟩
+    rw [agree i (mem_insert_self ..) _ left,ih _ (fun j hj d hd=>agree j (mem_insert_of_mem hj) d (hd.trans right))]
+
+theorem prime_euler_coeff {ι:Type*} (index:ι≃Nat.Primes) (F:ι→PowerSeries ℤ)
+    (constant:∀i,(F i).constantCoeff=1) (v:ι) (e:ℕ):
+    (eulerProduct (fun i=>ofPowerSeries (index i).val (F i))) ((index v).val^e)=(F v).coeff e:=by
+  classical
+  let q:ι→ℕ:=fun i=>(index i).val
+  have inject:Function.Injective q:=Subtype.val_injective.comp index.injective
+  letI:Northcott q:=⟨fun b=>(Set.finite_Iic b).preimage inject.injOn⟩
+  let A:=fun i=>ofPowerSeries (q i) (F i)
+  let G:=fun i=>if i=v then A v else (1:ArithmeticFunction ℤ)
+  have eqs:=tendsTo_eulerProduct_ofPowerSeries q F constant (q v^e)
+  have both:∀ᶠ s:Finset ι in atTop,v∈s ∧ (∏i∈s,A i) (q v^e)=eulerProduct A (q v^e):=by
+    filter_upwards [eventually_ge_atTop ({v}:Finset ι),eqs] with s hs eq
+    exact ⟨hs (mem_singleton_self v),eq⟩
+  obtain ⟨s,mem,at_s⟩:=both.exists
+  have same: (∏i∈s,A i) (q v^e)=(∏i∈s,G i) (q v^e):=by
+    apply product_congr_divisors
+    intro i _ d hd
+    by_cases iv:i=v
+    · subst i;simp only [G,if_pos rfl]
+    rw [show G i=1 by simp [G,iv]]
+    by_cases one:d=1
+    · subst d;simp [A,constant]
+    have N:¬∃k,q i^k=d:=by
+      rintro ⟨k,rfl⟩
+      have pos:k≠0:=by rintro rfl;exact one (pow_zero _)
+      have divides:q i∣q v^e:=(dvd_pow_self _ pos).trans hd
+      exact iv (inject ((Nat.prime_dvd_prime_iff_eq (index i).2 (index v).2).mp ((index i).2.dvd_of_dvd_pow divides)))
+    change ofPowerSeries (q i) (F i) d=(1:ArithmeticFunction ℤ) d
+    rw [ofPowerSeries_apply (index i).2.one_lt,Function.extend_apply' _ _ _ N,Pi.zero_apply,one_apply_ne one]
+  have prod:(∏i∈s,G i)=A v:=by simp [G,mem]
+  change eulerProduct A (q v^e)=_
+  rw [←at_s,same,prod]
+  exact ofPowerSeries_apply_pow (index v).2.one_lt _ _
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open IsDedekindDomain NumberField ArithmeticFunction WeierstrassCurve
+
+abbrev Place:=HeightOneSpectrum (𝓞 ℚ)
+noncomputable abbrev primeIndex:Place≃Nat.Primes:=Rat.HeightOneSpectrum.primesEquiv
+
+theorem residue_order (v:Place):Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ))=(primeIndex v).val:=by
+  let p:=primeIndex v
+  letI:Fact (p.val.Prime):=⟨p.2⟩
+  let E:=Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v
+  let e:=IsLocalRing.ResidueField.mapEquiv E.toAlgEquiv.toRingEquiv
+  let g:=PadicInt.residueField (p:=p.val)
+  exact (Nat.card_congr (e.trans g).toEquiv).trans (Nat.card_zmod p.val)
+
+noncomputable abbrev localSeries (W:WeierstrassCurve ℚ) (v:Place):PowerSeries ℤ:=
+  (W.baseChange (v.adicCompletion ℚ)).localPowerSeries (v.adicCompletionIntegers ℚ)
+
+theorem rational_prime_coefficient (W:WeierstrassCurve ℚ) (v:Place) (e:ℕ):
+    W.LFunction ((primeIndex v).val^e)=PowerSeries.coeff e (localSeries W v):=by
+  change (eulerProduct (fun w:Place=>ofPowerSeries (Nat.card (IsLocalRing.ResidueField (w.adicCompletionIntegers ℚ))) (localSeries W w))) _=_
+  simp_rw [residue_order]
+  exact prime_euler_coeff primeIndex (localSeries W) (fun i=>by simp [localSeries,localPowerSeries]) v e
+
+theorem rational_prime_bound (W:WeierstrassCurve ℚ) (p e:ℕ) (hp:p.Prime):
+    ‖(W.LFunction (p^e):ℂ)‖≤((p^e:ℕ):ℝ)^3:=by
+  let v:Place:=primeIndex.symm ⟨p,hp⟩
+  have idx:(primeIndex v).val=p:=congrArg Subtype.val (primeIndex.apply_symm_apply ⟨p,hp⟩)
+  have eq:=residue_order v
+  rw [idx] at eq
+  have size:2≤Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ)):=eq ▸ hp.two_le
+  have local_:=local_power_bound (v.adicCompletionIntegers ℚ) (W.baseChange (v.adicCompletion ℚ)) size e
+  change |PowerSeries.coeff e (localSeries W v)|≤((Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ)):ℤ)^e)^3 at local_
+  rw [eq] at local_
+  have E:=rational_prime_coefficient W v e
+  rw [idx] at E
+  rw [E,Complex.norm_intCast]
+  exact_mod_cast local_
+
+theorem rational_polynomial_growth (W:WeierstrassCurve ℚ) (n:ℕ):‖(W.LFunction n:ℂ)‖≤(n:ℝ)^3:=
+  prime_powers_suffice (curve_multiplicative W) 3 (fun p e hp _=>rational_prime_bound W p e hp) n
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve IsDedekindDomain.HeightOneSpectrum
+
+variable (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+variable (K:Type*) [Field K] [Algebra R K] [IsFractionRing R K]
+
+theorem good_model_of_unit (W:WeierstrassCurve R) (unit:IsUnit W.Δ):
+    (W.baseChange K).HasGoodReduction R ∧ ((W.baseChange K).minimal R).HasGoodReduction R:=by
+  let E:=W.baseChange K
+  letI integ:E.IsIntegral R:=⟨W,rfl⟩
+  have vE:((IsDiscreteValuationRing.maximalIdeal R)).valuation K E.Δ=1:=by
+    change ((IsDiscreteValuationRing.maximalIdeal R)).valuation K ((W.map (algebraMap R K)).Δ)=1
+    rw [map_Δ,valuation_eq_one_iff_notMem]
+    exact IsLocalRing.notMem_maximalIdeal.mpr unit
+  have valE:(valuation_Δ_aux R E).val=1:=(valuation_Δ_aux_eq_of_isIntegral R E).trans vE
+  let C:VariableChange K:=(E.exists_isMinimal R).choose
+  let S:=C • E
+  letI mins:IsMinimal R S:=(E.exists_isMinimal R).choose_spec
+  have Etop:IsMinimal R E:=by
+    refine ⟨⟨by simpa using integ,?_⟩⟩
+    intro D _ _
+    simp only [one_smul]
+    exact (valuation_Δ_aux R (D • E)).property.trans_eq valE.symm
+  have lt:S=C • E:=rfl
+  have inv:C⁻¹ • S=E:=by rw [lt,inv_smul_smul]
+  have bound:valuation_Δ_aux R ((1:VariableChange K) • S)≤valuation_Δ_aux R (C⁻¹ • S):=by
+    rw [one_smul,inv]
+    exact (valuation_Δ_aux R S).property.trans_eq valE.symm
+  have high:=mins.val_Δ_maximal.2 (show IsIntegral R (C⁻¹ • S) from inv ▸ integ) bound
+  change valuation_Δ_aux R (C⁻¹ • S) ≤ valuation_Δ_aux R ((1:VariableChange K) • S) at high
+  rw [inv,one_smul] at high
+  change (valuation_Δ_aux R E).val≤(valuation_Δ_aux R S).val at high
+  have eq:(valuation_Δ_aux R S).val=1:=le_antisymm (valuation_Δ_aux R S).property (by simpa only [valE] using high)
+  have vS:((IsDiscreteValuationRing.maximalIdeal R)).valuation K S.Δ=1:=(valuation_Δ_aux_eq_of_isIntegral R S).symm.trans eq
+  letI : IsMinimal R E:=Etop
+  exact ⟨HasGoodReduction.mk (W:=E) vE,HasGoodReduction.mk (W:=S) vS⟩
+
+def baseCurve (F:Type*) [CommRing F]:WeierstrassCurve F:=⟨0,0,0,-4,0⟩
+
+theorem base_delta {F:Type*} [CommRing F]:(baseCurve F).Δ=(2:F)^12:=by
+  simp only [baseCurve,Δ,b₂,b₄,b₆,b₈]
+  ring
+
+theorem base_odd_good (two:IsUnit (2:R)):
+    (baseCurve K).HasGoodReduction R ∧ ((baseCurve K).minimal R).HasGoodReduction R:=by
+  have b:(baseCurve R).baseChange K=baseCurve K:=by ext <;> simp [baseCurve,baseChange,map_ofNat]
+  rw [←b];apply good_model_of_unit
+  rw [base_delta];exact two.pow _
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve
+
+variable {R:Type*} [CommRing R] [IsDomain R] [IsIntegrallyClosed R]
+variable {K:Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+
+theorem lift_scale_of_power (u:Kˣ) (d:Rˣ) {n:ℕ} (hn:0<n)
+    (power:(u:K)^n=algebraMap R K (d:R)):∃w:Rˣ,Units.map (algebraMap R K) w=u:=by
+  obtain ⟨a,A⟩:=IsIntegrallyClosed.exists_algebraMap_eq_of_isIntegral_pow (R:=R) hn (power ▸ isIntegral_algebraMap)
+  have inv:((↑u⁻¹:K)^n)=algebraMap R K (↑d⁻¹:R):=by
+    have H:Units.map (algebraMap R K) d=u^n:=Units.ext power.symm
+    exact congrArg (fun v:Kˣ=>(↑v⁻¹:K)) H.symm |>.trans (by simp)
+  obtain ⟨b,B⟩:=IsIntegrallyClosed.exists_algebraMap_eq_of_isIntegral_pow (R:=R) hn (inv ▸ isIntegral_algebraMap)
+  have mul:a*b=1:=by
+    apply IsFractionRing.injective R K
+    rw [map_mul,A,B,map_one,Units.mul_inv]
+  exact ⟨⟨a,b,mul,mul_comm a b ▸ mul⟩,Units.ext A⟩
+
+theorem integral_change_scale (W W':WeierstrassCurve R) (u₁:IsUnit W.Δ) (u₂:IsUnit W'.Δ)
+    (C:VariableChange K) (eq:C • W.baseChange K=W'.baseChange K):
+    ∃w:Rˣ,Units.map (algebraMap R K) w=C.u:=by
+  obtain ⟨d₁,d₁eq⟩:=u₁;obtain ⟨d₂,d₂eq⟩:=u₂
+  apply lift_scale_of_power C.u (d₁/d₂) (n:=12) (by decide)
+  have e:=congrArg WeierstrassCurve.Δ eq
+  simp only [variableChange_Δ,baseChange,map_Δ,←d₁eq,←d₂eq] at e
+  let E:Kˣ:=Units.map (algebraMap R K).toMonoidHom d₂
+  have U:((C.u:K)≠0):=C.u.ne_zero
+  have V:(algebraMap R K) (d₂:R)≠0:=E.ne_zero
+  change (C.u:K)^12=algebraMap R K ((d₁:R)*((↑d₂⁻¹):R))
+  rw [map_mul]
+  have back:(algebraMap R K) ((↑d₂⁻¹):R)=((algebraMap R K) (d₂:R))⁻¹:=by simp [←Units.coe_map,RingHom.toMonoidHom_eq_coe]
+  rw [back,←div_eq_mul_inv,eq_div_iff V]
+  rw [Units.val_inv_eq_inv_val] at e
+  field_simp [U] at e
+  linear_combination -e
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve Polynomial
+
+variable {R:Type*} [CommRing R] [IsDomain R] [IsIntegrallyClosed R]
+variable {K:Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+
+theorem cubic_lift (r:K) (d:R) (cubic:r^3-4*r=algebraMap R K d):
+    ∃x:R,algebraMap R K x=r:=by
+  apply IsIntegrallyClosed.algebraMap_eq_of_integral
+  refine ⟨X^3-(Polynomial.C (4:R)*X+Polynomial.C d),?_,?_⟩
+  · exact monic_X_pow_sub ((degree_linear_lt (a:=(4:R)) (b:=d)).trans (by norm_num))
+  · simp [map_ofNat];linear_combination cubic
+
+theorem integral_base_variable_change (two:IsUnit (2:R)) (W':WeierstrassCurve R)
+    (good:IsUnit W'.Δ) (C:VariableChange K) (eq:C • baseCurve K=W'.baseChange K):
+    ∃D:VariableChange R,D.map (algebraMap R K)=C:=by
+  have E:(baseCurve R).baseChange K=baseCurve K:=by ext <;> simp [baseCurve,baseChange,map_ofNat]
+  obtain ⟨u,hu⟩:=integral_change_scale (baseCurve R) W' (by rw [base_delta];exact two.pow _) good C (E ▸ eq)
+  obtain ⟨τ,hτ⟩:=two
+  have U:algebraMap R K (u:R)=(C.u:K):=congrArg Units.val hu
+  have T:algebraMap R K (τ:R)=(2:K):=by rw [hτ,map_ofNat]
+  have Tinv:(algebraMap R K) (↑τ⁻¹:R) * 2=1:=by rw [←T,←map_mul,Units.inv_mul,map_one]
+  have coeff₁:=congrArg WeierstrassCurve.a₁ eq
+  have coeff₃:=congrArg WeierstrassCurve.a₃ eq
+  have coeff₆:=congrArg WeierstrassCurve.a₆ eq
+  simp only [variableChange_a₁,variableChange_a₃,variableChange_a₆,baseCurve,baseChange,map_a₁,map_a₃,map_a₆,
+    mul_zero,zero_add,add_zero,sub_zero] at coeff₁ coeff₃ coeff₆
+  let s:R:=(↑τ⁻¹:R)*u*W'.a₁
+  let t:R:=(↑τ⁻¹:R)*(u:R)^3*W'.a₃
+  have scale:((C.u:K)*(↑C.u⁻¹:K))=1:=C.u.mul_inv
+  have prod (k:ℕ):((C.u:K)^k*(↑C.u⁻¹:K)^k)=1:=by rw [←mul_pow,scale,one_pow]
+  have S:algebraMap R K s=C.s:=by
+    dsimp only [s];rw [map_mul,map_mul,U,←coeff₁]
+    calc
+      _ = ((algebraMap R K) (↑τ⁻¹:R)*2)*((C.u:K)*(↑C.u⁻¹:K))*C.s:=by ring
+      _ = _:=by rw [Tinv,scale,one_mul,one_mul]
+  have B:algebraMap R K t=C.t:=by
+    dsimp only [t];rw [map_mul,map_mul,map_pow,U,←coeff₃]
+    calc
+      _ = ((algebraMap R K) (↑τ⁻¹:R)*2)*((C.u:K)^3*(↑C.u⁻¹:K)^3)*C.t:=by ring
+      _ = _:=by rw [Tinv,prod,one_mul,one_mul]
+  obtain ⟨r,H⟩:=cubic_lift C.r ((u:R)^6*W'.a₆+t^2) (by
+    rw [map_add,map_mul,map_pow,map_pow,U,B,←coeff₆]
+    have e:=prod 6
+    linear_combination (4*C.r-C.r^3+C.t^2)*e)
+  refine ⟨⟨u,r,s,t⟩,?_⟩
+  exact VariableChange.ext hu H S B
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve IsDedekindDomain.HeightOneSpectrum
+
+variable (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+variable (K:Type*) [Field K] [Algebra R K] [IsFractionRing R K]
+
+theorem base_map {R F:Type*} [CommRing R] [CommRing F] (g:R →+* F):
+    (baseCurve R).map g=baseCurve F:=by ext <;> simp [baseCurve,map_ofNat]
+
+theorem odd_minimal_reduction (two:IsUnit (2:R)):
+    ∃D:VariableChange (IsLocalRing.ResidueField R),
+      D • baseCurve _ = ((baseCurve K).minimal R).reduction R:=by
+  let E:=baseCurve K
+  let S:=E.minimal R
+  let W:=integralModel R S
+  let C:VariableChange K:=(E.exists_isMinimal R).choose
+  have orig:C • E=W.baseChange K:=(baseChange_integralModel_eq R S).symm
+  have good:HasGoodReduction R S:=(base_odd_good R K two).2
+  have val: (IsDiscreteValuationRing.maximalIdeal R).valuation K (algebraMap R K W.Δ)=1:=by
+    rw [integralModel_Δ_eq];exact good.goodReduction
+  have unit:IsUnit W.Δ:=IsLocalRing.notMem_maximalIdeal.mp ((valuation_eq_one_iff_notMem _).mp val)
+  obtain ⟨D,eq⟩:=integral_base_variable_change two W unit C orig
+  have same:D • baseCurve R=W:=by
+    apply WeierstrassCurve.map_injective (f:=algebraMap R K) (IsFractionRing.injective R K)
+    change (D • baseCurve R).map (algebraMap R K)=W.map (algebraMap R K)
+    rw [←map_variableChange,base_map,eq];exact orig
+  refine ⟨D.map (IsLocalRing.residue R),?_⟩
+  rw [←base_map (IsLocalRing.residue R),map_variableChange,same]
+  rfl
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve Finset
+
+def affineTraceCount (p:ℕ) [NeZero p]:ℕ:=
+  ((univ:Finset (ZMod p×ZMod p)).filter (fun z=>z.2^2=z.1^3-4*z.1)).card+1
+
+theorem base_affine_count (p:ℕ) [Fact p.Prime] (odd:p≠2):
+    Nat.card (baseCurve (ZMod p)).toAffine.Point=affineTraceCount p:=by
+  let W:=baseCurve (ZMod p)
+  have pos:2%p≠0:=by
+    have ge:=Fact.out (p:=p.Prime) |>.two_le
+    rw [Nat.mod_eq_of_lt (by omega : 2<p)]
+    decide
+  have nz:(2:ZMod p)≠0:=by
+    intro zero
+    have e:=congrArg ZMod.val zero
+    simpa [ZMod.val_ofNat,pos] using e
+  letI hW:W.IsElliptic:=W.isElliptic_iff.mpr (by rw [base_delta];exact (isUnit_iff_ne_zero.mpr nz).pow _)
+  have same:{z:ZMod p×ZMod p|W.toAffine.Equation z.1 z.2}={z|z.2^2=z.1^3-4*z.1}:=by
+    ext z
+    change W.toAffine.Equation z.1 z.2 ↔ _
+    rw [Affine.equation_iff]
+    simp [W,baseCurve,sub_eq_add_neg]
+  have E:=Nat.card_congr (Affine.pointEquiv W.toAffine)
+  change Nat.card W.toAffine.Point=_
+  rw [E]
+  change Nat.card (Option {z:ZMod p×ZMod p // W.toAffine.Equation z.1 z.2})=_
+  change Nat.card (Option ↥{z:ZMod p×ZMod p | W.toAffine.Equation z.1 z.2})=_
+  rw [same]
+  simp only [Nat.card_eq_fintype_card,Fintype.card_option,affineTraceCount]
+  rw [Fintype.card_subtype]
+  rfl
+
+theorem trace_three:3+1-(Nat.card (baseCurve (ZMod 3)).toAffine.Point:ℤ)=0:=by
+  rw [base_affine_count 3 (by decide)]
+  decide +kernel
+
+theorem trace_five:5+1-(Nat.card (baseCurve (ZMod 5)).toAffine.Point:ℤ)=2:=by
+  letI : Fact (Nat.Prime 5):=⟨by decide⟩
+  rw [base_affine_count 5 (by decide)]
+  decide +kernel
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve
+
+variable {F:Type*} [Field F]
+
+def equationCoordinates (C:VariableChange F):(F×F) ≃ (F×F) where
+  toFun q:=((C.u:F)^2*q.1+C.r,(C.u:F)^3*q.2+C.s*(C.u:F)^2*q.1+C.t)
+  invFun q:=((q.1-C.r)/(C.u:F)^2,(q.2-C.s*(q.1-C.r)-C.t)/(C.u:F)^3)
+  left_inv q:=by ext <;> dsimp <;> field_simp <;> ring
+  right_inv q:=by ext <;> dsimp <;> field_simp <;> ring
+
+theorem equation_coordinates (W:WeierstrassCurve F) (C:VariableChange F) (q:F×F):
+    (C • W).toAffine.Equation q.1 q.2 ↔ W.toAffine.Equation ((equationCoordinates C q).1)
+      ((equationCoordinates C q).2):=by
+  rw [Affine.equation_iff',Affine.equation_iff']
+  change _ ↔ _ = 0
+  simp only [equationCoordinates,Equiv.coe_fn_mk,
+    variableChange_a₁,variableChange_a₂,variableChange_a₃,variableChange_a₄,variableChange_a₆,Units.val_inv_eq_inv_val]
+  field_simp
+  constructor <;> intro h <;> linear_combination h
+
+theorem card_variable_change (W:WeierstrassCurve F) (C:VariableChange F)
+    [W.IsElliptic] [(C • W).IsElliptic]:
+    Nat.card (C • W).toAffine.Point=Nat.card W.toAffine.Point:=by
+  apply Nat.card_congr
+  refine (Affine.pointEquiv _).trans ((Equiv.optionCongr ?_).trans (Affine.pointEquiv _).symm)
+  exact (equationCoordinates C).subtypeEquiv (equation_coordinates W C)
+
+theorem card_map_ring_equiv {k:Type*} [Field k] (e:F ≃+* k) (W:WeierstrassCurve F)
+    [W.IsElliptic] [(W.map e.toRingHom).IsElliptic]:
+    Nat.card W.toAffine.Point=Nat.card (W.map e.toRingHom).toAffine.Point:=by
+  apply Nat.card_congr
+  refine (Affine.pointEquiv _).trans ((Equiv.optionCongr ?_).trans (Affine.pointEquiv _).symm)
+  apply (e.toEquiv.prodCongr e.toEquiv).subtypeEquiv
+  intro q
+  change W.toAffine.Equation q.1 q.2 ↔ (W.map e.toRingHom).toAffine.Equation (e q.1) (e q.2)
+  rw [Affine.equation_iff,Affine.equation_iff,←e.injective.eq_iff]
+  simp
+end PowerfulEuclid.CoefficientGrowth
+
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve IsDedekindDomain NumberField PowerSeries
+
+theorem odd_model_point_count (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    (K:Type*) [Field K] [Algebra R K] [IsFractionRing R K] {p:ℕ} [Fact p.Prime]
+    (e:IsLocalRing.ResidueField R ≃+* ZMod p) (odd:p≠2):
+    Nat.card (((baseCurve K).minimal R).reduction R).toAffine.Point=affineTraceCount p:=by
+  let k:=IsLocalRing.ResidueField R
+  have ge:=Fact.out (p:=p.Prime) |>.two_le
+  have pos:2%p≠0:=by rw [Nat.mod_eq_of_lt (by omega : 2<p)];decide
+  have nz:(2:ZMod p)≠0:=by intro zero;have eq:=congrArg ZMod.val zero;simpa [ZMod.val_ofNat,pos] using eq
+  have nz':(2:k)≠0:=by intro zero;apply nz;exact (map_ofNat e 2).symm.trans ((congrArg e zero).trans (map_zero e))
+  have two:IsUnit (2:R):=(IsLocalRing.residue_ne_zero_iff_isUnit _).mp (by simpa [map_ofNat] using nz')
+  obtain ⟨D,hd⟩:=odd_minimal_reduction R K two
+  letI ell:(baseCurve k).IsElliptic:=(baseCurve k).isElliptic_iff.mpr (by rw [base_delta];exact (isUnit_iff_ne_zero.mpr nz').pow _)
+  letI ell':(D • baseCurve k).IsElliptic:=by
+    rw [hd];exact (hasGoodReduction_iff_isElliptic_reduction R).mp (base_odd_good R K two).2
+  letI target:((baseCurve k).map e.toRingHom).IsElliptic:=by
+    rw [base_map];apply (baseCurve (ZMod p)).isElliptic_iff.mpr
+    rw [base_delta];exact (isUnit_iff_ne_zero.mpr nz).pow _
+  have card:=card_map_ring_equiv e (baseCurve k)
+  rw [base_map] at card
+  rw [←hd,card_variable_change,card,base_affine_count p odd]
+
+theorem odd_prime_powers (p:ℕ) (hp:p.Prime) (odd:p≠2) (n:ℕ):
+    letI : Fact p.Prime:=⟨hp⟩
+    (baseCurve ℚ).LFunction (p^n)=recurrence ((p:ℤ)+1-affineTraceCount p) p n:=by
+  letI : Fact p.Prime:=⟨hp⟩
+  let v:Place:=primeIndex.symm ⟨p,hp⟩
+  let R:=v.adicCompletionIntegers ℚ
+  let K:=v.adicCompletion ℚ
+  have idx:(primeIndex v).val=p:=congrArg Subtype.val (primeIndex.apply_symm_apply ⟨p,hp⟩)
+  haveI : Fact (primeIndex v).val.Prime:=⟨(primeIndex v).property⟩
+  let E:=Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v
+  let e:IsLocalRing.ResidueField R ≃+* ZMod (primeIndex v).val:=
+    (IsLocalRing.ResidueField.mapEquiv E.toAlgEquiv.toRingEquiv).trans (PadicInt.residueField (p:=(primeIndex v).val))
+  let g:IsLocalRing.ResidueField R ≃+* ZMod p:=e.trans (RingEquiv.cast idx)
+  have q:Nat.card (IsLocalRing.ResidueField R)=p:=(residue_order v).trans idx
+  have count:=odd_model_point_count R K g odd
+  have two:IsUnit (2:R):=by
+    apply (IsLocalRing.residue_ne_zero_iff_isUnit _).mp
+    intro zero
+    have h:=congrArg (fun x=>ZMod.val (g x)) zero
+    have size:2<p:=lt_of_le_of_ne hp.two_le (Ne.symm odd)
+    simpa [map_ofNat,ZMod.val_ofNat,Nat.mod_eq_of_lt size] using h
+  have good:= (base_odd_good R K two).2
+  have eq:=rational_prime_coefficient (baseCurve ℚ) v n
+  rw [idx] at eq
+  rw [eq]
+  change coeff n (((baseCurve ℚ).map (algebraMap ℚ K)).localPowerSeries R)=_
+  rw [base_map]
+  have poly:((baseCurve K).localPolynomial R:PowerSeries ℤ)=quad ((p:ℤ)+1-affineTraceCount p) p:=by
+    unfold localPolynomial;rw [if_pos good]
+    simp only [q,count,quad,Polynomial.coe_add,Polynomial.coe_sub,Polynomial.coe_mul,Polynomial.coe_C,Polynomial.coe_X,Polynomial.coe_pow,Polynomial.coe_one]
+  rw [localPowerSeries,poly,quad_reciprocal,coeff_mk]
+
+theorem actual_hecke_traces:(baseCurve ℚ).LFunction 3=0 ∧ (baseCurve ℚ).LFunction 5=2:=by
+  constructor
+  · have h:=odd_prime_powers 3 (by decide) (by decide) 1
+    change (baseCurve ℚ).LFunction (3^1)=recurrence _ _ 1 at h
+    exact h.trans (by decide +kernel)
+  · have h:=odd_prime_powers 5 (by decide) (by decide) 1
+    change (baseCurve ℚ).LFunction (5^1)=recurrence _ _ 1 at h
+    exact h.trans (by decide +kernel)
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve IsDedekindDomain.HeightOneSpectrum
+
+private def reduceTwo:ZMod 16 →+* ZMod 2:=ZMod.castHom (by decide : 2∣16) _
+private theorem first_zero (W:WeierstrassCurve (ZMod 2)) (h:W.c₆=0):W.a₁=0:=by
+  obtain ⟨a,b,c,d,e⟩:=W
+  exact (show ∀a b c d e:ZMod 2,(⟨a,b,c,d,e⟩:WeierstrassCurve _).c₆=0 → a=0 by decide +kernel) a b c d e h
+
+private theorem bad_pair (W:WeierstrassCurve (ZMod 2)) (a:W.a₁=0) (c:W.a₃=0):W.Δ=0 ∧ W.c₄=0:=by
+  obtain ⟨i,j,k,l,m⟩:=W
+  change i=0 at a;change k=0 at c
+  subst i;subst k
+  exact (show ∀b d e:ZMod 2,(⟨0,b,0,d,e⟩:WeierstrassCurve _).Δ=0 ∧ (⟨0,b,0,d,e⟩:WeierstrassCurve _).c₄=0 by decide +kernel) j l m
+
+theorem singular_mod_sixteen (W:WeierstrassCurve (ZMod 16)) (h:W.c₆=0):¬IsUnit W.Δ ∧ ¬IsUnit W.c₄:=by
+  let U:=W.map reduceTwo
+  have z:U.c₆=0:=by simp [U,map_c₆,h]
+  have a:=first_zero U z
+  change reduceTwo W.a₁=0 at a
+  have lift:∀x:ZMod 16,reduceTwo x=0 → ∃s:ZMod 16,x=2*s:=by decide +kernel
+  obtain ⟨s,hs⟩:=lift W.a₁ a
+  have eq:W.c₆=8*W.a₃^2:=by
+    simp only [c₆,b₂,b₄,b₆,hs]
+    ring_nf
+    simp only [show (288:ZMod 16)=0 by decide,show (192:ZMod 16)=0 by decide,show (64:ZMod 16)=0 by decide,show (864:ZMod 16)=0 by decide,show (216:ZMod 16)= -8 by decide]
+    ring
+  rw [eq] at h
+  have c:reduceTwo W.a₃=0:=(show ∀x:ZMod 16,8*x^2=0 → reduceTwo x=0 by decide +kernel) _ h
+  obtain ⟨d,f⟩:=bad_pair U a c
+  rw [show U=W.map reduceTwo from rfl,map_Δ] at d
+  rw [show U=W.map reduceTwo from rfl,map_c₄] at f
+  exact ⟨fun unit=>(unit.map reduceTwo).ne_zero d,fun unit=>(unit.map reduceTwo).ne_zero f⟩
+
+theorem two_adic_additive (R:Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    (K:Type*) [Field K] [Algebra R K] [IsFractionRing R K] (g:R →+* ZMod 16):
+    ((baseCurve K).minimal R).HasAdditiveReduction R:=by
+  let S:=(baseCurve K).minimal R
+  let W:=integralModel R S
+  have zero:(baseCurve K).c₆=0:=by simp [baseCurve,c₆,b₂,b₄,b₆]
+  have Z:S.c₆=0:=by unfold S minimal;rw [variableChange_c₆,zero,mul_zero]
+  have Zw:W.c₆=0:=by
+    apply IsFractionRing.injective R K
+    rw [map_zero,integralModel_c₆_eq,Z]
+  have bad:=singular_mod_sixteen (W.map g) (by rw [map_c₆,Zw,map_zero])
+  rw [map_Δ,map_c₄] at bad
+  have nonD:¬IsUnit W.Δ:=fun u=>bad.1 (u.map g)
+  have non4:¬IsUnit W.c₄:=fun u=>bad.2 (u.map g)
+  change HasAdditiveReduction R S
+  refine ⟨?_,?_⟩
+  · rw [←integralModel_Δ_eq R S,valuation_lt_one_iff_mem]
+    exact by_contra fun nm=>nonD (IsLocalRing.notMem_maximalIdeal.mp nm)
+  · rw [←integralModel_c₄_eq R S,valuation_lt_one_iff_mem]
+    exact by_contra fun nm=>non4 (IsLocalRing.notMem_maximalIdeal.mp nm)
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset WeierstrassCurve
+
+theorem trace_character (p:ℕ) [Fact p.Prime] (odd:p≠2):
+    (affineTraceCount p:ℤ)=(p:ℤ)+1+∑x:ZMod p,quadraticChar (ZMod p) (x^3-4*x):=by
+  classical
+  have ch:ringChar (ZMod p)≠2:=by rwa [ZMod.ringChar_zmod_n]
+  have row (x:ZMod p):
+      (∑y:ZMod p,if y^2=x^3-4*x then (1:ℤ) else 0)=quadraticChar (ZMod p) (x^3-4*x)+1:=by
+    rw [sum_boole]
+    convert quadraticChar_card_sqrts ch (x^3-4*x) using 1
+    simp [Set.toFinset_ofPred]
+  unfold affineTraceCount
+  rw [Nat.cast_add,Finset.natCast_card_filter,Fintype.sum_prod_type]
+  simp only [row,sum_add_distrib,sum_const,nsmul_eq_mul,mul_one,card_univ,ZMod.card,Nat.cast_one]
+  ring
+
+theorem inert_character_sum (p:ℕ) [Fact p.Prime] (inert:p%4=3):
+    ∑x:ZMod p,quadraticChar (ZMod p) (x^3-4*x)=0:=by
+  let w:=fun x:ZMod p=>quadraticChar (ZMod p) (x^3-4*x)
+  have non:¬IsSquare (-1:ZMod p):=by rw [FiniteField.isSquare_neg_one_iff,ZMod.card];exact not_not_intro inert
+  have law (x:ZMod p):w (-x)= -w x:=by
+    dsimp only [w]
+    rw [show (-x)^3-4*(-x)=(-1)*(x^3-4*x) by ring,map_mul,quadraticChar_neg_one_iff_not_isSquare.mpr non,neg_one_mul]
+  have H:(∑x:ZMod p,w (-x))=∑x:ZMod p,w x:=(Equiv.neg _).sum_comp univ w (by simp)
+  simp only [law,sum_neg_distrib] at H
+  change ∑x:ZMod p,w x=0
+  omega
+
+theorem inert_prime_coefficients (p:ℕ) (hp:p.Prime) (inert:p%4=3) (m:ℕ):
+    (baseCurve ℚ).LFunction (p^(2*m))=(-(p:ℤ))^m ∧ (baseCurve ℚ).LFunction (p^(2*m+1))=0:=by
+  letI : Fact p.Prime:=⟨hp⟩
+  have odd:p≠2:=by omega
+  have count:=trace_character p odd
+  rw [inert_character_sum p inert,add_zero] at count
+  have values (n:ℕ):(baseCurve ℚ).LFunction (p^n)=recurrence 0 p n:=by
+    have e:=odd_prime_powers p hp odd n
+    simpa only [count,sub_self] using e
+  rw [values,values]
+  induction m with
+  | zero=>simp [recurrence]
+  | succ m ih=>
+    rw [show 2*(m+1)=2*m+2 by omega,show 2*m+2+1=(2*m+1)+2 by omega]
+    simp only [recurrence,zero_mul,zero_sub,ih.1,ih.2,mul_zero,neg_zero,pow_succ]
+    exact ⟨by ring,trivial⟩
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open ArithmeticFunction WeierstrassCurve Finset
+
+theorem curve_coefficient_support {n:ℕ} (nonzero:(baseCurve ℚ).LFunction n≠0):
+    ∃x y:ℕ,n=x^2+y^2:=by
+  have nn:n≠0:=by intro e;simpa [e] using nonzero
+  apply Nat.eq_sq_add_sq_iff.mpr
+  intro p mem inert
+  let hp:=Nat.prime_of_mem_primeFactors mem
+  have hs:p∈n.factorization.support:=by simpa only [Nat.support_factorization] using mem
+  rw [←Nat.factorization_def n hp]
+  by_contra odd
+  obtain ⟨k,H⟩:=Nat.not_even_iff_odd.mp odd
+  have value:=inert_prime_coefficients p hp inert k
+  apply nonzero
+  rw [IsMultiplicative.multiplicative_factorization _ (curve_multiplicative _) nn]
+  apply Finset.prod_eq_zero hs
+  rw [H];exact value.2
+
+theorem twist_sum_supported (b N:ℕ):
+    ∑n∈Finset.range N,(jacobiSym (n:ℤ) b:ℂ)*((baseCurve ℚ).LFunction n:ℂ)/n=
+    ∑n∈(Finset.range N).filter (fun n=>∃x y:ℕ,n=x^2+y^2),
+      (jacobiSym (n:ℤ) b:ℂ)*((baseCurve ℚ).LFunction n:ℂ)/n:=by
+  classical
+  apply Eq.symm
+  apply Finset.sum_subset (Finset.filter_subset ..)
+  intro n mem no
+  have van:(baseCurve ℚ).LFunction n=0:=by
+    by_contra nz
+    exact no (Finset.mem_filter.mpr ⟨mem,curve_coefficient_support nz⟩)
+  simp [van]
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve IsDedekindDomain NumberField PowerSeries ArithmeticFunction
+
+theorem local_at_two (v:Place) (idx:(primeIndex v).val=2):
+    localSeries (baseCurve ℚ) v=1:=by
+  let R:=v.adicCompletionIntegers ℚ
+  let K:=v.adicCompletion ℚ
+  let p:=(primeIndex v).val
+  haveI : Fact p.Prime:=⟨(primeIndex v).property⟩
+  let E:=Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v
+  let res:=PadicInt.toZModPow (p:=p) 4
+  have eq:p^4=16:=by dsimp [p];rw [idx];decide
+  let g:R →+* ZMod 16:=(ZMod.ringEquivCongr eq).toRingHom.comp (res.comp E.toAlgEquiv.toRingHom)
+  have bad:=two_adic_additive R K g
+  have non:=bad.not_hasMultiplicativeReduction
+  have ns:¬((baseCurve K).minimal R).HasSplitMultiplicativeReduction R:=fun s=>non s.toHasMultiplicativeReduction
+  have poly:(baseCurve K).localPolynomial R=1:=by
+    unfold localPolynomial
+    rw [if_neg bad.not_hasGoodReduction,if_neg ns,if_neg non]
+  change (((baseCurve ℚ).map (algebraMap ℚ K)).localPowerSeries R)=_
+  rw [base_map,localPowerSeries,poly,Polynomial.coe_one]
+  simpa only [one_mul] using (PowerSeries.mul_invOfUnit (1:PowerSeries ℤ) 1 (by simp))
+
+theorem two_powers_zero (n:ℕ) (positive:0<n):(baseCurve ℚ).LFunction (2^n)=0:=by
+  let v:Place:=primeIndex.symm ⟨2,Nat.prime_two⟩
+  have idx:(primeIndex v).val=2:=congrArg Subtype.val (primeIndex.apply_symm_apply ⟨2,Nat.prime_two⟩)
+  have h:=rational_prime_coefficient (baseCurve ℚ) v n
+  rw [idx,local_at_two v idx,coeff_one,if_neg positive.ne'] at h
+  exact h
+
+theorem even_coefficients_zero {n:ℕ} (even:2∣n):(baseCurve ℚ).LFunction n=0:=by
+  by_cases z:n=0
+  · simp [z]
+  have p:=Nat.prime_two.factorization_pos_of_dvd z even
+  rw [IsMultiplicative.multiplicative_factorization _ (curve_multiplicative _) z]
+  exact Finset.prod_eq_zero (Finsupp.mem_support_iff.mpr p.ne') (two_powers_zero _ p)
+
+theorem nonzero_odd_norm {n:ℕ} (hit:(baseCurve ℚ).LFunction n≠0):
+    Odd n ∧ ∃x y:ℕ,n=x^2+y^2:=by
+  exact ⟨Nat.not_even_iff_odd.mp (fun ev=>hit (even_coefficients_zero (even_iff_two_dvd.mp ev))),curve_coefficient_support hit⟩
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open WeierstrassCurve ArithmeticFunction Finset
+
+def arithmeticTrace (p:ℕ):ℤ:=if hp:p.Prime then
+  letI : Fact p.Prime:=⟨hp⟩
+  (p:ℤ)-((Finset.univ:Finset (ZMod p×ZMod p)).filter (fun z=>z.2^2=z.1^3-4*z.1)).card
+  else 0
+
+def tracePower (p n:ℕ):ℤ:=if p=2 then if n=0 then 1 else 0 else
+  (Nat.rec (motive:=fun _=>ℤ×ℤ) ((1:ℤ),arithmeticTrace p) (fun _ v=>(v.2,arithmeticTrace p*v.2-p*v.1)) n).1
+
+def arithmeticCoeff (n:ℕ):ℤ:=if n=0 then 0 else n.factorization.prod tracePower
+
+theorem pair_recurrence (a q:ℤ) (n:ℕ):
+    Nat.rec ((1:ℤ),a) (fun _ v=>(v.2,a*v.2-q*v.1)) n=(recurrence a q n,recurrence a q (n+1)):=by
+  induction n with
+  | zero=>rfl
+  | succ n ih=>simp only [Nat.rec_add_one,ih];rfl
+
+theorem powers_arithmetic (p:ℕ) (hp:p.Prime) (e:ℕ):
+    (baseCurve ℚ).LFunction (p^e)=tracePower p e:=by
+  by_cases two:p=2
+  · subst p
+    cases e with
+    | zero=>simpa [tracePower] using (curve_multiplicative (baseCurve ℚ)).map_one
+    | succ e=>simpa [tracePower] using (two_powers_zero (e+1) (by omega))
+  letI : Fact p.Prime:=⟨hp⟩
+  have T:arithmeticTrace p=(p:ℤ)+1-affineTraceCount p:=by simp [arithmeticTrace,hp,affineTraceCount]
+  rw [tracePower,if_neg two,pair_recurrence,T]
+  exact odd_prime_powers p hp two e
+
+theorem arithmetic_correct (n:ℕ):(baseCurve ℚ).LFunction n=arithmeticCoeff n:=by
+  by_cases zero:n=0
+  · simp [arithmeticCoeff,zero]
+  rw [arithmeticCoeff,if_neg zero,IsMultiplicative.multiplicative_factorization _ (curve_multiplicative _) zero]
+  apply Finset.prod_congr rfl
+  intro p mem
+  exact powers_arithmetic p (Nat.prime_of_mem_primeFactors (by simpa only [Nat.support_factorization] using mem)) _
+
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset WeierstrassCurve ArithmeticFunction
+
+theorem trace_strict_bound (p:ℕ) [Fact p.Prime] (odd:p≠2):|arithmeticTrace p| ≤ (p:ℤ)-3:=by
+  classical
+  let hp:p.Prime:=Fact.out
+  let w:=fun x:ZMod p=>quadraticChar (ZMod p) (x^3-4*x)
+  have two:(2:ZMod p)≠0:=by
+    intro h
+    have size:2<p:=lt_of_le_of_ne hp.two_le (Ne.symm odd)
+    have eq:=congrArg ZMod.val h
+    simpa [ZMod.val_ofNat,Nat.mod_eq_of_lt size] using eq
+  have dist:(2:ZMod p)≠ -2:=by
+    intro h
+    apply mul_ne_zero two two
+    linear_combination h
+  let roots:Finset (ZMod p):={0,2,-2}
+  have nr:roots.card=3:=by simp [roots,two,Ne.symm two,dist]
+  have vanish (x:ZMod p) (mem:x∈roots):w x=0:=by
+    simp only [roots,mem_insert,mem_singleton] at mem
+    rcases mem with rfl|rfl|rfl <;> unfold w <;> convert (quadraticChar_zero (F:=ZMod p)) using 2 <;> ring
+  have b (x:ZMod p):|w x|≤1:=by
+    rcases quadraticChar_isQuadratic (ZMod p) (x^3-4*x) with h|h|h <;> unfold w <;> rw [h] <;> norm_num
+  have eq:arithmeticTrace p= -∑x,w x:=by
+    have T:=trace_character p odd
+    unfold arithmeticTrace
+    simp only [dif_pos hp]
+    unfold affineTraceCount at T
+    push_cast at T
+    dsimp only [w]
+    linarith
+  rw [eq,abs_neg]
+  calc
+    _ ≤ ∑x:ZMod p,|w x|:=Finset.abs_sum_le_sum_abs w univ
+    _ ≤ ∑x:ZMod p,if x∈roots then (0:ℤ) else 1:=by
+      apply sum_le_sum
+      intro x _
+      split_ifs with h
+      · simp [vanish x h]
+      · exact b x
+    _ = (p:ℤ)-3:=by
+      classical
+      rw [show (∑x:ZMod p,if x∈roots then (0:ℤ) else 1)=∑x:ZMod p,if x∉roots then (1:ℤ) else 0 by simp]
+      rw [sum_boole]
+      have sub:univ.filter (fun x:ZMod p=>x∉roots)=univ\roots:=by ext;simp
+      rw [sub,card_sdiff,Finset.inter_univ,card_univ,ZMod.card,nr,Nat.cast_sub (by have:=hp.two_le;omega),Nat.cast_ofNat]
+
+theorem strict_recurrence_bound {p t:ℤ} (P:3≤p) (T:|t|≤p-3) (e:ℕ):
+    |recurrence t p e|≤(p-1)^e:=by
+  induction e using Nat.twoStepInduction with
+  | zero=>simp [recurrence]
+  | one=>simp only [recurrence,pow_one];omega
+  | more n h₀ h₁=>
+    calc
+      _ ≤ |t*recurrence t p (n+1)|+|p*recurrence t p n|:=abs_sub _ _
+      _ ≤ (p-3)*(p-1)^(n+1)+p*(p-1)^n:=by
+        rw [abs_mul,abs_mul,abs_of_nonneg (show 0≤p by omega)]
+        exact add_le_add (mul_le_mul T h₁ (abs_nonneg _) (by omega)) (mul_le_mul_of_nonneg_left h₀ (by omega))
+      _ ≤ (p-1)^(n+2):=by
+        have h:=mul_nonneg (show 0≤p-2 by omega) (pow_nonneg (show 0≤p-1 by omega) n)
+        simp only [pow_succ]
+        nlinarith only [h]
+
+theorem strict_prime_power_bound (p:ℕ) (hp:p.Prime) (e:ℕ):
+    |(baseCurve ℚ).LFunction (p^e)|≤((p:ℤ)-1)^e:=by
+  by_cases even:p=2
+  · subst p;cases e with
+    | zero=>simp [(curve_multiplicative _).map_one]
+    | succ e=>rw [two_powers_zero _ (by omega)];simp
+  letI : Fact p.Prime:=⟨hp⟩
+  rw [powers_arithmetic p hp,tracePower,if_neg even,pair_recurrence]
+  exact strict_recurrence_bound (by exact_mod_cast (show 3≤p by have:=hp.two_le;omega)) (trace_strict_bound p even) e
+
+theorem linear_growth (n:ℕ):‖((baseCurve ℚ).LFunction n:ℂ)‖≤(n:ℝ):=by
+  suffices h:‖((baseCurve ℚ).LFunction n:ℂ)‖≤(n:ℝ)^1 by simpa using h
+  apply prime_powers_suffice (curve_multiplicative _) 1 _ n
+  intro p e hp _
+  rw [Complex.norm_intCast,pow_one]
+  have h: |(baseCurve ℚ).LFunction (p^e)|≤(p:ℤ)^e:=(strict_prime_power_bound p hp e).trans (pow_le_pow_left₀ (by have:=hp.two_le;omega) (by omega) _)
+  exact_mod_cast h
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset Complex
+noncomputable def legendreC (F:Type*) [Field F] [Fintype F] [DecidableEq F]:MulChar F ℂ:=
+  (quadraticChar F).ringHomComp (Int.castRingHom ℂ)
+
+theorem legendreC_value {F:Type*} [Field F] [Fintype F] [DecidableEq F] (v:F):
+    legendreC F v=(quadraticChar F v:ℂ):=rfl
+
+theorem quartic_sqrt (p:ℕ) [Fact p.Prime] (split:p%4=1):
+    ∃χ:MulChar (ZMod p) ℂ,orderOf χ=4 ∧ χ^2=legendreC (ZMod p):=by
+  let F:=ZMod p
+  have d:4∣Fintype.card F-1:=by change 4∣Fintype.card (ZMod p)-1;rw [ZMod.card];omega
+  obtain ⟨χ,O⟩:=MulChar.exists_mulChar_orderOf F d Complex.isPrimitiveRoot_I
+  have ch:ringChar F≠2:=by change ringChar (ZMod p)≠2;rw [ZMod.ringChar_zmod_n];omega
+  have non:legendreC F≠1:=by
+    obtain ⟨v,minus⟩:=quadraticChar_exists_neg_one' ch
+    intro e
+    have h:=congrArg (fun a:MulChar F ℂ=>a v) e
+    change (quadraticChar F v:ℂ)=(1:MulChar F ℂ) v at h
+    norm_num [minus] at h
+  have chiNon:χ^2≠1:=by
+    intro e
+    have d:=orderOf_dvd_of_pow_eq_one e
+    rw [O] at d
+    norm_num at d
+  let E:=MulChar.equiv_rootsOfUnity F ℂ
+  let V:=fun t:MulChar F ℂ=>((E t).val.val:ℂ)
+  have inject:Function.Injective V:=Units.val_injective.comp (Subtype.val_injective.comp E.injective)
+  have neg (t:MulChar F ℂ) (sq:t^2=1) (ne:t≠1):V t= -1:=by
+    have h:=congrArg V sq
+    have one:V 1=1:=by simp [V]
+    have S:(V t)^2=1:=by simpa [V] using h
+    exact (sq_eq_one_iff.mp S).resolve_left (fun v=>ne (inject (v.trans one.symm)))
+  have pow4:χ^4=1:=O ▸ pow_orderOf_eq_one χ
+  have charSq:(legendreC F)^2=1:=((quadraticChar_isQuadratic F).comp (Int.castRingHom ℂ)).sq_eq_one
+  refine ⟨χ,O,inject ((neg _ ?_ chiNon).trans (neg _ charSq non).symm)⟩
+  rwa [←pow_mul]
+
+theorem jacobi_absolute {F:Type*} [Field F] [Fintype F] [DecidableEq F]
+    (h:ringChar ℂ ≠ringChar F) (χ ψ:MulChar F ℂ) (X:χ≠1) (Y:ψ≠1) (XY:χ*ψ≠1):
+    ‖jacobiSum χ ψ‖=Real.sqrt (Fintype.card F):=by
+  have C:star (jacobiSum χ ψ)=jacobiSum χ⁻¹ ψ⁻¹:=by
+    simp only [jacobiSum,star_sum,star_mul,MulChar.star_apply',mul_comm]
+  have H:=jacobiSum_mul_jacobiSum_inv h X Y XY
+  rw [←C] at H
+  have N:=congrArg norm H
+  rw [norm_mul,norm_star,Complex.norm_natCast] at N
+  have sq:=Real.sq_sqrt (Nat.cast_nonneg (Fintype.card F) : (0:ℝ)≤_)
+  nlinarith only [N,sq,Real.sqrt_nonneg (Fintype.card F),norm_nonneg (jacobiSum χ ψ)]
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset Complex
+
+theorem sum_over_squares {F:Type*} [Field F] [Fintype F] [DecidableEq F]
+    (ch:ringChar F≠2) (g:F→ℂ):
+    ∑x:F,g (x^2)=∑y:F,(1+legendreC F y)*g y:=by
+  classical
+  have fib:=Finset.sum_fiberwise_of_maps_to' (s:=(univ:Finset F)) (t:=univ) (g:=fun x:F=>x^2) (fun i _=>mem_univ _) g
+  rw [←fib]
+  apply sum_congr rfl
+  intro y _
+  rw [sum_const,nsmul_eq_mul]
+  congr 1
+  have count:=quadraticChar_card_sqrts ch y
+  have H:((univ.filter (fun x:F=>x^2=y)).card:ℤ)=quadraticChar F y+1:=by simpa [Set.toFinset_ofPred] using count
+  rw [legendreC_value,add_comm]
+  exact_mod_cast H
+
+theorem arithmetic_character (p:ℕ) [Fact p.Prime] (odd:p≠2):
+    (arithmeticTrace p:ℂ)= -∑x:ZMod p,legendreC _ (x^3-4*x):=by
+  have hp:p.Prime:=Fact.out
+  have eq:=trace_character p odd
+  unfold affineTraceCount at eq
+  push_cast at eq
+  have H:arithmeticTrace p= -∑x:ZMod p,quadraticChar _ (x^3-4*x):=by
+    unfold arithmeticTrace
+    simp only [dif_pos hp]
+    linarith only [eq]
+  rw [H,Int.cast_neg,Int.cast_sum]
+  rfl
+
+theorem split_jacobi_trace (p:ℕ) [Fact p.Prime] (odd:p≠2) (χ:MulChar (ZMod p) ℂ)
+    (sq:χ^2=legendreC (ZMod p)):
+    (arithmeticTrace p:ℂ)= -legendreC (ZMod p) (-8)*
+      (jacobiSum χ (legendreC (ZMod p))+jacobiSum (χ*legendreC (ZMod p)) (legendreC (ZMod p))):=by
+  let eta:=legendreC (ZMod p)
+  have two:(2:ZMod p)≠0:=by
+    intro h
+    have hp:p.Prime:=Fact.out
+    have size:2<p:=lt_of_le_of_ne hp.two_le (Ne.symm odd)
+    have eq:=congrArg ZMod.val h
+    simpa [ZMod.val_ofNat,Nat.mod_eq_of_lt size] using eq
+  have ch:ringChar (ZMod p)≠2:=by rwa [ZMod.ringChar_zmod_n]
+  have law (x:ZMod p):eta x=χ (x^2):=by
+    rw [map_pow,←MulChar.pow_apply' χ (by decide : 2≠0),sq]
+  have S:∑x:ZMod p,eta (x^3-4*x)=∑x:ZMod p,eta ((2*x)^3-4*(2*x)):=by
+    exact ((Equiv.mulLeft₀ (2:ZMod p) two).sum_comp univ (fun x=>eta (x^3-4*x)) (by simp)).symm
+  let g:=fun v:ZMod p=>χ v*eta (1-v)
+  have row (x:ZMod p):eta ((2*x)^3-4*(2*x))=eta (-8)*g (x^2):=by
+    rw [show (2*x)^3-4*(2*x)=(-8)*x*(1-x^2) by ring,map_mul,map_mul,law x]
+    dsimp only [g];ring
+  rw [arithmetic_character p odd]
+  change -(∑x:ZMod p,eta (x^3-4*x))= -eta (-8)*_
+  rw [S];simp only [row,←mul_sum,neg_mul]
+  congr 2
+  rw [sum_over_squares ch g,jacobiSum,jacobiSum,←sum_add_distrib]
+  apply sum_congr rfl
+  intro x _
+  change (1+eta x)*(χ x*eta (1-x))=χ x*eta (1-x)+(χ x*eta x)*eta (1-x)
+  ring
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset
+
+private noncomputable def g {F:Type*} [Field F] [Fintype F] [DecidableEq F] (x:F):ℤ:=
+  quadraticChar F (x*(1-x^2))
+
+private theorem g_neg {F:Type*} [Field F] [Fintype F] [DecidableEq F]
+    (sq:IsSquare (-1:F)) (x:F):g (-x)=g x:=by
+  have k:quadraticChar F (-1)=1:=(quadraticChar_one_iff_isSquare (neg_ne_zero.mpr one_ne_zero)).mpr sq
+  simp only [g,show -x*(1-(-x)^2)=(-1)*(x*(1-x^2)) by ring,map_mul,k,one_mul]
+
+private theorem g_inv {F:Type*} [Field F] [Fintype F] [DecidableEq F]
+    (sq:IsSquare (-1:F)) (x:F) (nz:x≠0):g x⁻¹=g x:=by
+  have k:quadraticChar F (-1)=1:=(quadraticChar_one_iff_isSquare (neg_ne_zero.mpr one_ne_zero)).mpr sq
+  have four:quadraticChar F (x⁻¹^4)=1:=by
+    rw [show (4:ℕ)=2*2 by decide,pow_mul]
+    exact quadraticChar_sq_one' (pow_ne_zero _ (inv_ne_zero nz))
+  have I:x⁻¹*(1-(x⁻¹)^2)=(-1)*(x*(1-x^2))*(x⁻¹)^4:=by field_simp;ring
+  simp only [g,I,map_mul,k,four,one_mul,mul_one]
+
+private theorem g_zero {F:Type*} [Field F] [Fintype F] [DecidableEq F] {x:F}:
+    g x=0 ↔ x=0 ∨ x=1 ∨ x= -1:=by
+  rw [g,quadraticChar_eq_zero_iff,mul_eq_zero,sub_eq_zero,eq_comm (a:=1),sq_eq_one_iff]
+
+private theorem negative_quartets {F:Type*} [Field F] [Fintype F] [DecidableEq F]
+    (ch:ringChar F≠2) (sq:IsSquare (-1:F)):
+    4∣(univ.filter (fun x:F=>g x= -1)).card:=by
+  classical
+  apply cardinal_four_orbits
+  · intro x hx
+    have H:=mem_filter.mp hx |>.2
+    have K:¬(x=0 ∨ x=1 ∨ x= -1):=fun a=>by have:=g_zero.mpr a;omega
+    have nz:x≠0:=fun h=>K (Or.inl h)
+    refine ⟨fun eq=>nz ((Ring.eq_self_iff_eq_zero_of_char_ne_two ch).mp eq.symm),?_,?_⟩
+    · intro eq
+      have v:x^2=1:=by calc
+        x^2=x*x⁻¹:=by rw [pow_two,←eq]
+        _=1:=mul_inv_cancel₀ nz
+      exact K (Or.inr (sq_eq_one_iff.mp v))
+    · intro eq
+      have v:x^2= -1:=by calc
+        x^2=x*(-x⁻¹):=by rw [pow_two,←eq]
+        _= -1:=by rw [mul_neg,mul_inv_cancel₀ nz]
+      have fs:x*(1-x^2)=(1+x)^2:=by linear_combination -(x+1)*v
+      exact (quadraticChar_neg_one_iff_not_isSquare.mp H) (fs ▸ IsSquare.sq _)
+  · intro x hx y hy
+    have H:=mem_filter.mp hx |>.2
+    have nz:x≠0:=fun h=>by have:=g_zero.mpr (Or.inl h);omega
+    apply mem_filter.mpr
+    refine ⟨mem_univ _,?_⟩
+    simp only [signInverseOrbit,mem_insert,mem_singleton] at hy
+    rcases hy with eq|eq|eq|eq <;> rw [eq] <;> simp only [g_neg sq,g_inv sq x nz,H]
+
+theorem split_character_sum_mod_eight {p m:ℕ} [Fact p.Prime] (form:p=4*m+1):
+    (∑x:ZMod p,g x) ≡ (p:ℤ)-3 [ZMOD 8]:=by
+  classical
+  have ch:ringChar (ZMod p)≠2:=by rw [ZMod.ringChar_zmod_n];omega
+  have sq:IsSquare (-1:ZMod p):=FiniteField.isSquare_neg_one_iff.mpr (by rw [ZMod.card];omega)
+  let S:=univ.filter (fun x:ZMod p=>g x= -1)
+  let Z:=univ.filter (fun x:ZMod p=>g x=0)
+  have Zeq:Z={0,1,-1}:=by ext x;simp [Z,g_zero]
+  have distinct:(1:ZMod p)≠ -1:=fun E=>(one_ne_zero ((Ring.eq_self_iff_eq_zero_of_char_ne_two ch).mp E.symm))
+  have Zc:Z.card=3:=by rw [Zeq];simp [distinct]
+  obtain ⟨v,V⟩:=negative_quartets ch sq
+  have Ssize:(S.card:ℤ)=4*v:=by exact_mod_cast V
+  have row (x:ZMod p):g x=1-(if g x=0 then (1:ℤ) else 0)-2*(if g x= -1 then (1:ℤ) else 0):=by
+    rcases quadraticChar_isQuadratic (ZMod p) (x*(1-x^2)) with h|h|h <;> change g x=_ at h <;> rw [h] <;> decide
+  have J:∑x:ZMod p,g x=(p:ℤ)-(Z.card:ℤ)-2*(S.card:ℤ):=by
+    rw [Finset.sum_congr rfl (fun x _=>row x)]
+    rw [sum_sub_distrib,sum_sub_distrib,←mul_sum]
+    simp [S,Z]
+  rw [J,Zc,Ssize]
+  apply Int.modEq_iff_dvd.mpr
+  exact ⟨v,by push_cast;ring⟩
+
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset
+
+theorem split_trace_mod_eight {p m:ℕ} [Fact p.Prime] (form:p=4*m+1):
+    arithmeticTrace p ≡ 2 [ZMOD 8]:=by
+  classical
+  have odd:p≠2:=by omega
+  have hp:p.Prime:=Fact.out
+  have two:(2:ZMod p)≠0:=by
+    intro h
+    have div:=(ZMod.natCast_eq_zero_iff 2 p).mp h
+    have:=Nat.le_of_dvd (by decide : 0<2) div
+    have:=hp.two_le;omega
+  let eta:=quadraticChar (ZMod p)
+  have count:=trace_character p odd
+  have trace:arithmeticTrace p= -∑x:ZMod p,eta (x^3-4*x):=by
+    unfold arithmeticTrace
+    simp only [dif_pos hp]
+    unfold affineTraceCount at count
+    push_cast at count
+    change _= -∑x:ZMod p,quadraticChar _ (x^3-4*x)
+    linarith only [count]
+  have S:∑x:ZMod p,eta (x^3-4*x)=∑x:ZMod p,eta ((2*x)^3-4*(2*x)):=by
+    exact ((Equiv.mulLeft₀ (2:ZMod p) two).sum_comp univ (fun x=>eta (x^3-4*x)) (by simp)).symm
+  have row (x:ZMod p):eta ((2*x)^3-4*(2*x))=eta (-8)*PowerfulEuclid.CoefficientGrowth.g x:=by
+    rw [show (2*x)^3-4*(2*x)=(-8)*(x*(1-x^2)) by ring,map_mul];rfl
+  rw [S] at trace
+  simp only [row,←mul_sum] at trace
+  have one:eta (-1)=1:=(quadraticChar_one_iff_isSquare (neg_ne_zero.mpr one_ne_zero)).mpr
+    (FiniteField.isSquare_neg_one_iff.mpr (by rw [ZMod.card];omega))
+  have twoValue:eta (2:ZMod p)=legendreSym p 2:=by simp [legendreSym,eta]
+  have scalar:eta (-8)=ZMod.χ₈ p:=by
+    rw [show (-8:ZMod p)=(-1)*2^2*2 by ring,map_mul,map_mul,one,one_mul]
+    have q:eta (2^2)=1:=quadraticChar_sq_one' two
+    rw [q,one_mul,twoValue,legendreSym.at_two odd]
+  have base:=split_character_sum_mod_eight form
+  have ded:=base.mul_left (-(ZMod.χ₈ p))
+  have T:arithmeticTrace p= -ZMod.χ₈ p*(∑x:ZMod p,PowerfulEuclid.CoefficientGrowth.g x):=by rw [trace,scalar,neg_mul]
+  rw [T]
+  apply ded.trans
+  rw [ZMod.χ₈_nat_eq_if_mod_eight]
+  split_ifs <;> change _%8=_ <;> omega
+
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset Complex
+
+def GaussianCoordinates (z:ℂ):Prop:=∃a b:ℤ,z=(a:ℂ)+(b:ℂ)*I
+
+private theorem gaussian_add {u v:ℂ} (U:GaussianCoordinates u) (V:GaussianCoordinates v):
+    GaussianCoordinates (u+v):=by
+  obtain ⟨a,b,rfl⟩:=U;obtain ⟨c,d,rfl⟩:=V
+  exact ⟨a+c,b+d,by push_cast;ring⟩
+
+private theorem gaussian_times_int {u:ℂ} (U:GaussianCoordinates u) (v:ℤ):
+    GaussianCoordinates (u*v):=by
+  obtain ⟨a,b,rfl⟩:=U
+  exact ⟨a*v,b*v,by push_cast;ring⟩
+
+private theorem quartic_value {p:ℕ} [Fact p.Prime] (χ:MulChar (ZMod p) ℂ)
+    (power:χ^4=1) (x:ZMod p):GaussianCoordinates (χ x):=by
+  by_cases zero:x=0
+  · subst x;exact ⟨0,0,by simp [MulChar.map_zero]⟩
+  have X:=congrArg (fun f:MulChar (ZMod p) ℂ=>f x) power
+  have four:(χ x)^4=1:=by simpa only [MulChar.pow_apply' χ (by decide : 4≠0),MulChar.one_apply (isUnit_iff_ne_zero.mpr zero)] using X
+  have half:(χ x)^2=1 ∨ (χ x)^2= -1:=sq_eq_one_iff.mp (by convert four using 1 <;> ring)
+  rcases half with pos|neg
+  · rcases sq_eq_one_iff.mp pos with plus|minus
+    · exact ⟨1,0,by simp [plus]⟩
+    · exact ⟨-1,0,by simp [minus]⟩
+  · have H:(χ x)^2=I^2:=neg.trans I_sq.symm
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp H with plus|minus
+    · exact ⟨0,1,by simp [plus]⟩
+    · exact ⟨0,-1,by simp [minus]⟩
+
+theorem quartic_jacobi_gaussian {p:ℕ} [Fact p.Prime] (χ:MulChar (ZMod p) ℂ) (power:χ^4=1):
+    GaussianCoordinates (jacobiSum χ (legendreC (ZMod p))):=by
+  classical
+  have S (t:Finset (ZMod p)):GaussianCoordinates (∑x∈t,χ x*legendreC _ (1-x)):=by
+    induction t using Finset.induction_on with
+    | empty=>exact ⟨0,0,by simp⟩
+    | insert a t miss ih=>
+      rw [Finset.sum_insert miss]
+      exact gaussian_add (gaussian_times_int (quartic_value χ power a) _) ih
+  exact S univ
+
+theorem split_gaussian_trace {p m:ℕ} [Fact p.Prime] (form:p=4*m+1):
+    ∃x y:ℤ,(p:ℤ)=x^2+y^2 ∧ x≡1 [ZMOD 4] ∧ arithmeticTrace p=2*x:=by
+  have hp:p.Prime:=Fact.out
+  have odd:p≠2:=by omega
+  let eta:=legendreC (ZMod p)
+  obtain ⟨χ,O,sq⟩:=quartic_sqrt p (by omega)
+  change χ^2=eta at sq
+  have char_ne:ringChar ℂ≠ringChar (ZMod p):=by rw [ringChar.eq_zero,ZMod.ringChar_zmod_n];exact hp.ne_zero.symm
+  have non (k:ℕ) (small:0<k) (less:k<4):χ^k≠1:=by
+    intro h
+    have d:=orderOf_dvd_of_pow_eq_one h
+    rw [O] at d
+    exact (Nat.le_of_dvd small d).not_gt less
+  have X:χ≠1:=by simpa using non 1 (by decide) (by decide)
+  have Y:eta≠1:=sq ▸ non 2 (by decide) (by decide)
+  have cube:χ*eta=χ^3:=by rw [←sq];group
+  have pow4:χ^4=1:=O ▸ pow_orderOf_eq_one χ
+  have XY:χ*eta≠1:=cube ▸ non 3 (by decide) (by decide)
+  let J:=jacobiSum χ eta
+  have absolute:‖J‖=Real.sqrt p:=by simpa [J,ZMod.card] using jacobi_absolute char_ne χ eta X Y XY
+  obtain ⟨a,b,H⟩:=quartic_jacobi_gaussian χ pow4
+  change J=(a:ℂ)+(b:ℂ)*I at H
+  have ar:J.re=a:=by rw [H];simp
+  have bi:J.im=b:=by rw [H];simp
+  have norm:=congrArg (fun u:ℝ=>u^2) absolute
+  change ‖J‖^2=(Real.sqrt p)^2 at norm
+  rw [Complex.sq_norm,Complex.normSq_apply,ar,bi,Real.sq_sqrt (Nat.cast_nonneg _)] at norm
+  have sums:(p:ℤ)=a^2+b^2:=by exact_mod_cast (show (p:ℝ)=(a:ℝ)^2+(b:ℝ)^2 by nlinarith only [norm])
+  have inv1:χ⁻¹=χ*eta:=by apply (inv_eq_iff_mul_eq_one).mpr;rw [←sq];calc
+            _=χ^4:=by group
+            _=1:=pow4
+  have inv2:eta⁻¹=eta:=by apply (inv_eq_iff_mul_eq_one).mpr;rw [←sq];calc
+            _=χ^4:=by group
+            _=1:=pow4
+  have conj:star J=jacobiSum (χ*eta) eta:=by
+    change star (jacobiSum χ eta)=_
+    rw [←inv1,←inv2]
+    simp only [jacobiSum,star_sum,star_mul,MulChar.star_apply',mul_comm,inv2]
+  let sign:ℤ:=quadraticChar (ZMod p) (-8)
+  have nz:(-8:ZMod p)≠0:=by
+    intro Z
+    have v:(8:ZMod p)=0:=neg_eq_zero.mp Z
+    have d:=(ZMod.natCast_eq_zero_iff 8 p).mp v
+    have small:=Nat.le_of_dvd (by decide : 0<8) d
+    have:=hp.two_le
+    have eq:p=5:=by omega
+    rw [eq] at d;norm_num at d
+  have unit:sign^2=1:=quadraticChar_sq_one nz
+  have trace:=split_jacobi_trace p odd χ sq
+  change (arithmeticTrace p:ℂ)= -(sign:ℂ)*(J+jacobiSum (χ*eta) eta) at trace
+  rw [←conj,Complex.star_def,Complex.add_conj,ar] at trace
+  have val:arithmeticTrace p=2*(-sign*a):=by
+    exact_mod_cast (show (arithmeticTrace p:ℂ)=2*(-(sign:ℂ)*(a:ℂ)) by rw [trace];push_cast;ring)
+  have C:=split_trace_mod_eight form
+  rw [val] at C
+  refine ⟨-sign*a,b,?_,?_,val⟩
+  · rw [mul_pow,neg_sq,unit,one_mul,sums]
+  · change _%4=1
+    change _%8=2 at C
+    omega
+
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulGaussian
+
+structure SplitPrime where
+  p : ℕ
+  a : ℤ
+  b : ℤ
+  prime : p.Prime
+  norm_eq : a^2+b^2=p
+  nonzero : ¬(p:ℤ)∣b
+
+def norm (z:ℤ×ℤ) := z.1^2+z.2^2
+def mul (a b:ℤ) (z:ℤ×ℤ) : ℤ×ℤ := (a*z.1-b*z.2,b*z.1+a*z.2)
+
+theorem norm_mul (a b:ℤ) (z:ℤ×ℤ) : norm (mul a b z)=(a^2+b^2)*norm z := by
+  unfold norm mul;ring
+
+theorem SplitPrime.divide (q:SplitPrime) {X Y k:ℤ} (eq:X^2+Y^2=q.p*k) :
+    ∃ s:ℤ,(s=q.b ∨ s= -q.b) ∧ ∃ u:ℤ×ℤ,norm u=k ∧ (X,Y)=mul q.a s u := by
+  letI : Fact q.p.Prime:=⟨q.prime⟩
+  have div:(q.p:ℤ)∣X^2+Y^2:=⟨k,eq⟩
+  have ediv:(q.p:ℤ)∣q.a^2+q.b^2:=q.norm_eq ▸ dvd_refl _
+  have ed:((q.a:ZMod q.p)^2+(q.b:ZMod q.p)^2)=0:=by
+    simpa using (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr ediv
+  have zd:((X:ZMod q.p)^2+(Y:ZMod q.p)^2)=0:=by
+    simpa using (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr div
+  have prod_:((q.a:ZMod q.p)*X+q.b*Y)*(q.a*X-q.b*Y)=0:=by
+    linear_combination (q.a:ZMod q.p)^2*zd-(Y:ZMod q.p)^2*ed
+  obtain ⟨s,sign,r1⟩:∃ s:ℤ,(s=q.b ∨ s= -q.b) ∧ (q.a:ZMod q.p)*X+s*Y=0:=by
+    rcases mul_eq_zero.mp prod_ with h|h
+    · exact ⟨_,Or.inl rfl,h⟩
+    · refine ⟨_,Or.inr rfl,?_⟩;push_cast;linear_combination h
+  have ns:q.a^2+s^2=(q.p:ℤ):=by rcases sign with h|h <;> simpa [h] using q.norm_eq
+  have s0:(s:ZMod q.p)≠0:=by
+    have b0:=mt (ZMod.intCast_zmod_eq_zero_iff_dvd q.b q.p).mp q.nonzero
+    rcases sign with h|h <;> simp [h,b0]
+  have vz:(q.a:ZMod q.p)^2+s^2=0:=by
+    have d:(q.p:ℤ)∣q.a^2+s^2:=ns ▸ dvd_refl _
+    simpa using (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr d
+  have r2:(q.a:ZMod q.p)*Y-s*X=0:=by
+    apply (mul_eq_zero.mp (show (s:ZMod q.p)*(q.a*Y-s*X)=0 by
+      linear_combination (q.a:ZMod q.p)*r1-(X:ZMod q.p)*vz)).resolve_left s0
+  have du:(q.p:ℤ)∣q.a*X+s*Y:=(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (by simpa using r1)
+  have dv:(q.p:ℤ)∣q.a*Y-s*X:=(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (by simpa using r2)
+  obtain ⟨u,hu⟩:=du
+  obtain ⟨v,hv⟩:=dv
+  have nz:(q.p:ℤ)≠0:=by exact_mod_cast q.prime.ne_zero
+  have ex:X=q.a*u-s*v:=by
+    apply mul_left_cancel₀ nz
+    linear_combination -X*ns+q.a*hu-s*hv
+  have ey:Y=s*u+q.a*v:=by
+    apply mul_left_cancel₀ nz
+    linear_combination -Y*ns+s*hu+q.a*hv
+  have rep:(X,Y)=mul q.a s (u,v):=Prod.ext ex ey
+  refine ⟨s,sign,(u,v),?_,rep⟩
+  apply mul_left_cancel₀ nz
+  calc
+    (q.p:ℤ)*norm (u,v)=norm (mul q.a s (u,v)):=by rw [norm_mul,ns]
+    _=q.p*k:=by rw [←rep];exact eq
+
+def size : List SplitPrime → ℤ
+  | []=>1
+  | q::qs=>q.p*size qs
+
+def forms : List SplitPrime → List (ℤ×ℤ)
+  | []=>[(1,0),(-1,0),(0,1),(0,-1)]
+  | q::qs=>(forms qs).flatMap fun z=>[mul q.a q.b z,mul q.a (-q.b) z]
+
+theorem forms_complete (qs:List SplitPrime) (z:ℤ×ℤ) : norm z=size qs ↔ z∈forms qs := by
+  induction qs generalizing z with
+  | nil=>
+    obtain ⟨X,Y⟩:=z
+    simp only [size,norm,forms,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq]
+    constructor
+    · intro h
+      have cap (a b:ℤ) (v:a^2+b^2=1) : -1≤a ∧ a≤1:=by
+        constructor <;> by_contra! g
+        · have lo:a≤ -2:=by omega
+          nlinarith [mul_nonneg_of_nonpos_of_nonpos (show a+2≤0 by omega) (show a-2≤0 by omega),sq_nonneg b]
+        · have lo:2≤a:=by omega
+          nlinarith [mul_nonneg (show 0≤a+2 by omega) (show 0≤a-2 by omega),sq_nonneg b]
+      obtain ⟨a,b⟩:=cap X Y h
+      obtain ⟨c,d⟩:=cap Y X (by linarith only [h])
+      interval_cases X <;> interval_cases Y <;> norm_num at *
+    · rintro (⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩) <;> norm_num
+  | cons q qs ih=>
+    constructor
+    · intro h
+      obtain ⟨s,sign,u,eq,rep⟩:=q.divide h
+      rw [show z=(z.1,z.2) by rfl,rep]
+      apply List.mem_flatMap.mpr
+      exact ⟨u,(ih u).mp eq,by rcases sign with w|w <;> simp [w]⟩
+    · intro hit
+      obtain ⟨u,mem,h⟩:=List.mem_flatMap.mp hit
+      have eq:=(ih u).mpr mem
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at h
+      rcases h with rfl|rfl <;> simp [size,norm_mul,eq,q.norm_eq]
+
+end PowerfulGaussian
+
+namespace PowerfulEuclid.CoefficientGrowth
+
+private theorem nonzero_second {p:ℕ} [Fact p.Prime] {x y:ℤ} (H:(p:ℤ)=x^2+y^2):¬(p:ℤ)∣y:=by
+  intro d
+  have hp:p.Prime:=Fact.out
+  have pos:0<(p:ℤ):=by exact_mod_cast hp.pos
+  have zero:((y:ZMod p))=0:=(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr d
+  have cast:=congrArg (fun z:ℤ=>(z:ZMod p)) H
+  push_cast at cast
+  rw [ZMod.natCast_self,zero,zero_pow (by decide),add_zero] at cast
+  have dx:((p:ℤ)∣x):=(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (sq_eq_zero_iff.mp cast.symm)
+  obtain ⟨a,A⟩:=dx;obtain ⟨b,B⟩:=d
+  have id:(p:ℤ)*(p*(a^2+b^2))=p*1:=by rw [A,B] at H;linear_combination -H
+  have unit:=mul_left_cancel₀ pos.ne' id
+  have D:(p:ℤ)∣1:=⟨_,unit.symm⟩
+  have cap:=Int.le_of_dvd (by decide : (0:ℤ)<1) D
+  have :=hp.two_le;omega
+
+private theorem second_even {p m:ℕ} {x y:ℤ} (form:p=4*m+1) (H:(p:ℤ)=x^2+y^2)
+    (sign:x≡1 [ZMOD 4]):y%2=0:=by
+  have xpar:x%2=1:=by change x%4=1 at sign;omega
+  have ppar:(p:ℤ)%2=1:=by omega
+  have h:=congrArg (fun a:ℤ=>a%2) H
+  change (p:ℤ)%2=(x^2+y^2)%2 at h
+  rw [ppar,Int.add_emod,pow_two,pow_two,Int.mul_emod x x,Int.mul_emod y y,xpar] at h
+  rcases Int.emod_two_eq_zero_or_one y with eq|eq
+  · exact eq
+  · rw [eq] at h;norm_num at h
+
+theorem split_trace_from_squares {p m:ℕ} [Fact p.Prime] {x y:ℤ} (form:p=4*m+1)
+    (rep:(p:ℤ)=x^2+y^2) (sign:x≡1 [ZMOD 4]):arithmeticTrace p=2*x:=by
+  obtain ⟨a,b,ab,choose,trace⟩:=split_gaussian_trace form
+  let q:PowerfulGaussian.SplitPrime:=⟨p,a,b,Fact.out,ab.symm,nonzero_second ab⟩
+  have hit: (x,y)∈PowerfulGaussian.forms [q]:=(PowerfulGaussian.forms_complete [q] (x,y)).mp
+    (by simpa [PowerfulGaussian.norm,PowerfulGaussian.size,q] using rep.symm)
+  have B:=second_even form ab choose
+  change a%4=1 at choose
+  change x%4=1 at sign
+  simp [PowerfulGaussian.forms,PowerfulGaussian.mul,q] at hit
+  have id:a=x:=by rcases hit with h|h|h|h|h|h|h|h <;> omega
+  rwa [←id]
+
+theorem curve_split_from_squares {p m:ℕ} (hp:p.Prime) {x y:ℤ} (form:p=4*m+1)
+    (rep:(p:ℤ)=x^2+y^2) (sign:x≡1 [ZMOD 4]):(baseCurve ℚ).LFunction p=2*x:=by
+  letI : Fact p.Prime:=⟨hp⟩
+  have E:=powers_arithmetic p hp 1
+  simp [tracePower,show p≠2 by omega] at E
+  exact E.trans (split_trace_from_squares form rep sign)
+
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth
+open Finset Complex
+
+theorem recurrence_as_gaussian_sum {a q:ℤ} {u v:ℂ} (S:u+v=a) (P:u*v=q) (n:ℕ):
+    (recurrence a q n:ℂ)=∑i∈range (n+1),u^i*v^(n-i):=by
+  let A:=fun k:ℕ=>(recurrence a q k:ℂ)
+  have step (k:ℕ):A (k+1)=u^(k+1)+v*A k:=by
+    induction k with
+    | zero=>simpa [A,recurrence] using S.symm
+    | succ k ih=>
+      have E:A (k+2)=(a:ℂ)*A (k+1)-(q:ℂ)*A k:=by simp [A,recurrence]
+      rw [E,←S,←P,ih,pow_succ u (k+1)]
+      ring
+  change A n=_
+  induction n with
+  | zero=>simp [A,recurrence]
+  | succ n ih=>
+    rw [step,geom_sum₂_succ_eq u v (n:=n+1),ih]
+    simp
+
+theorem curve_split_power_from_squares {p m:ℕ} (hp:p.Prime) {x y:ℤ} (form:p=4*m+1)
+    (rep:(p:ℤ)=x^2+y^2) (sign:x≡1 [ZMOD 4]) (n:ℕ):
+    ((baseCurve ℚ).LFunction (p^n):ℂ)=
+      ∑j∈range (n+1),((x:ℂ)+y*I)^j*((x:ℂ)-y*I)^(n-j):=by
+  letI : Fact p.Prime:=⟨hp⟩
+  rw [powers_arithmetic p hp,tracePower,if_neg (show p≠2 by omega),pair_recurrence]
+  apply recurrence_as_gaussian_sum
+  · rw [split_trace_from_squares form rep sign];push_cast;ring
+  · have H:(p:ℂ)=(x:ℂ)^2+(y:ℂ)^2:=by exact_mod_cast rep
+    rw [Int.cast_natCast,H];linear_combination -(y:ℂ)^2*I_sq
+
+end PowerfulEuclid.CoefficientGrowth
+namespace PowerfulEuclid.CoefficientGrowth.GaussianShells
+open Finset
+
+def normalized (z:GaussianInt):Prop:=z.re%4=1 ∧ z.im%2=0
+instance (z:GaussianInt):Decidable (normalized z):=by unfold normalized;infer_instance
+
+noncomputable def shell (n:ℕ):Finset GaussianInt:=
+  (((Icc (-(n:ℤ)) (n:ℤ)) ×ˢ (Icc (-(n:ℤ)) (n:ℤ))).image
+    (fun v:ℤ×ℤ=>(⟨v.1,v.2⟩:GaussianInt))).filter (fun z=>z.norm=n ∧ normalized z)
+
+theorem norm_squares (z:GaussianInt):z.norm=z.re^2+z.im^2:=by simp [Zsqrtd.norm,pow_two]
+
+theorem mem_shell {n:ℕ} {z:GaussianInt}:z∈shell n ↔ z.norm=n ∧ normalized z:=by
+  rw [shell,mem_filter]
+  refine and_iff_right_of_imp ?_
+  rintro ⟨e,_⟩
+  rw [norm_squares] at e
+  have box (a b:ℤ) (E:a^2+b^2=n):a∈Icc (-(n:ℤ)) (n:ℤ):=by
+    apply mem_Icc.mpr
+    have p:=Int.le_self_sq a
+    have q:=Int.le_self_sq (-a)
+    constructor <;> nlinarith only [p,q,E,sq_nonneg b]
+  exact mem_image.mpr ⟨(z.re,z.im),mem_product.mpr ⟨box z.re z.im e,box z.im z.re (by linarith only [e])⟩,rfl⟩
+
+theorem normalized_star (z:GaussianInt):normalized (star z) ↔ normalized z:=by
+  change (z.re%4=1 ∧ (-z.im)%2=0) ↔ _
+  unfold normalized
+  omega
+
+theorem normalized_mul_iff {u:GaussianInt} (U:normalized u) (v:GaussianInt):
+    normalized (u*v) ↔ normalized v:=by
+  obtain ⟨re_,im_⟩:=U
+  let a:=u.re/4;let b:=u.im/2
+  have A:u.re=4*a+1:=by dsimp [a];omega
+  have B:u.im=2*b:=by dsimp [b];omega
+  have E:(u*v).im=2*(b*v.re+2*a*v.im)+v.im:=by
+    change u.re*v.im+u.im*v.re=_
+    rw [A,B];ring
+  have even: (u*v).im%2=0 ↔ v.im%2=0:=by rw [E];omega
+  unfold normalized
+  rw [even]
+  have real (H:v.im%2=0):(u*v).re%4=v.re%4:=by
+    let c:=v.im/2
+    have C:v.im=2*c:=by dsimp [c];omega
+    have F:(u*v).re=4*(a*v.re-b*c)+v.re:=by
+      change u.re*v.re+(-1)*u.im*v.im=_
+      rw [A,B,C];ring
+    rw [F];omega
+  exact ⟨fun ⟨h,e⟩=>⟨real e ▸ h,e⟩,fun ⟨h,e⟩=>⟨(real e).symm ▸ h,e⟩⟩
+
+theorem shell_unit : shell 1={1}:=by
+  ext z
+  rw [mem_shell,mem_singleton]
+  constructor
+  · rintro ⟨H,re_,im_⟩
+    rw [norm_squares] at H
+    have X:=Int.natAbs_le_self_sq z.re
+    have Y:=Int.natAbs_le_self_sq z.im
+    have A:-1≤z.re ∧ z.re≤1:=by have :=sq_nonneg z.im;omega
+    have B:-1≤z.im ∧ z.im≤1:=by have :=sq_nonneg z.re;omega
+    apply Zsqrtd.ext <;> dsimp <;> omega
+  · rintro rfl;decide
+
+theorem shell_even {n:ℕ} (h:Even n):shell n=∅:=by
+  apply eq_empty_iff_forall_notMem.mpr
+  intro z hit
+  obtain ⟨E,R,I⟩:=mem_shell.mp hit
+  have r:z.re%2=1:=by omega
+  rw [norm_squares] at E
+  have T:=congrArg (fun a:ℤ=>a%2) E
+  change (z.re^2+z.im^2)%2=(n:ℤ)%2 at T
+  rw [Int.add_emod,pow_two,pow_two,Int.mul_emod z.re z.re,Int.mul_emod z.im z.im,r,I] at T
+  obtain ⟨k,K⟩:=h
+  omega
+
+noncomputable def coefficient (n:ℕ):GaussianInt:=∑z∈shell n,z
+end PowerfulEuclid.CoefficientGrowth.GaussianShells
+namespace PowerfulEuclid.CoefficientGrowth.GaussianShells
+open Finset
+
+theorem prime_of_norm {α:GaussianInt} {p:ℕ} (hp:p.Prime) (h:α.norm=p):Prime α:=by
+  apply irreducible_iff_prime.mp
+  refine ⟨?_,?_⟩
+  · intro unit
+    have eq:α.norm=1:=(Zsqrtd.norm_eq_one_iff' (by decide) _).mpr unit
+    have two:=hp.two_le
+    omega
+  · intro a b E
+    have prod:a.norm.natAbs*b.norm.natAbs=p:=by
+      rw [←Int.natAbs_mul,←Zsqrtd.norm_mul,←E,h];simp
+    rcases hp.eq_one_or_self_of_dvd a.norm.natAbs ⟨b.norm.natAbs,prod.symm⟩ with small|large
+    · exact Or.inl (Zsqrtd.norm_eq_one_iff.mp small)
+    · rw [large] at prod
+      have one:b.norm.natAbs=1:=by simpa using Nat.eq_of_mul_eq_mul_left hp.pos (show p*b.norm.natAbs=p*1 by simpa using prod)
+      exact Or.inr (Zsqrtd.norm_eq_one_iff.mp one)
+
+noncomputable def scaled (α:GaussianInt) (s:Finset GaussianInt):Finset GaussianInt:=s.image (α*·)
+
+theorem mem_scaled_shell {α z:GaussianInt} {q n:ℕ} (Q:0<q) (H:α∈shell q):
+    z∈scaled α (shell n) ↔ z∈shell (q*n) ∧ α∣z:=by
+  obtain ⟨A,U⟩:=mem_shell.mp H
+  constructor
+  · rintro mem
+    obtain ⟨v,V,rfl⟩:=mem_image.mp mem
+    obtain ⟨E,F⟩:=mem_shell.mp V
+    exact ⟨mem_shell.mpr ⟨by rw [Zsqrtd.norm_mul,A,E,Nat.cast_mul],(normalized_mul_iff U v).mpr F⟩,dvd_mul_right _ _⟩
+  · rintro ⟨hit,v,rfl⟩
+    obtain ⟨E,F⟩:=mem_shell.mp hit
+    rw [Zsqrtd.norm_mul,A,Nat.cast_mul] at E
+    have nz:(q:ℤ)≠0:=by exact_mod_cast Q.ne'
+    exact mem_image.mpr ⟨v,mem_shell.mpr ⟨mul_left_cancel₀ nz E,(normalized_mul_iff U v).mp F⟩,rfl⟩
+
+theorem star_mem_shell {α:GaussianInt} {n:ℕ} : star α∈shell n ↔ α∈shell n:=by
+  simp only [mem_shell,Zsqrtd.norm_conj,normalized_star]
+
+theorem product_star {α:GaussianInt} {n:ℕ} (H:α∈shell n):α*star α=(n:GaussianInt):=by
+  rw [←Zsqrtd.norm_eq_mul_conj,(mem_shell.mp H).1];simp
+
+theorem split_shell_union {α:GaussianInt} {p:ℕ} (hp:p.Prime) (H:α∈shell p) (n:ℕ):
+    shell (p*n)=scaled α (shell n) ∪ scaled (star α) (shell n):=by
+  ext z
+  rw [mem_union,mem_scaled_shell hp.pos H,mem_scaled_shell hp.pos (star_mem_shell.mpr H)]
+  constructor
+  · intro Z
+    have D:α∣(p:GaussianInt):=⟨_,(product_star H).symm⟩
+    have d:(p:GaussianInt)∣z*star z:=by rw [product_star Z,Nat.cast_mul];exact dvd_mul_right _ _
+    rcases (prime_of_norm hp (mem_shell.mp H).1).dvd_or_dvd (D.trans d) with dz|ds
+    · exact Or.inl ⟨Z,dz⟩
+    · obtain ⟨v,E⟩:=ds
+      exact Or.inr ⟨Z,star v,by simpa [mul_comm] using congrArg star E⟩
+  · rintro (⟨Z,_⟩|⟨Z,_⟩) <;> exact Z
+
+theorem star_not_dvd {α:GaussianInt} {p:ℕ} (hp:p.Prime) (H:α∈shell p) (im:α.im≠0):¬α∣star α:=by
+  rintro ⟨v,V⟩
+  have U:=star_mem_shell.mpr H
+  have Hit:star α∈shell (p*1):=by simpa using U
+  have I:star α∈scaled α (shell 1):=(mem_scaled_shell hp.pos H).mpr ⟨Hit,⟨v,V⟩⟩
+  rw [shell_unit] at I
+  obtain ⟨w,W,eq⟩:=mem_image.mp I
+  have one:=mem_singleton.mp W
+  rw [one,mul_one] at eq
+  have same:=congrArg Zsqrtd.im eq
+  change α.im= -α.im at same
+  omega
+
+theorem split_intersection_factor {α z:GaussianInt} {p:ℕ} (hp:p.Prime) (H:α∈shell p) (im:α.im≠0):
+    (α∣z ∧ star α∣z) ↔ (p:GaussianInt)∣z:=by
+  constructor
+  · rintro ⟨A,v,rfl⟩
+    obtain d|⟨w,W⟩:=(prime_of_norm hp (mem_shell.mp H).1).dvd_or_dvd A
+    · exact (star_not_dvd hp H im d).elim
+    · exact ⟨w,by rw [W,←product_star H];ring⟩
+  · rintro ⟨w,rfl⟩
+    rw [←product_star H]
+    exact ⟨⟨star α*w,by ring⟩,⟨α*w,by ring⟩⟩
+
+end PowerfulEuclid.CoefficientGrowth.GaussianShells
+namespace PowerfulEuclid.CoefficientGrowth.GaussianShells
+open Finset
+open scoped Classical
+
+theorem filtered_square_factor (p n:ℕ) (P:0<p) {γ:GaussianInt} (U:γ∈shell (p*p)):
+    ((shell (p*n)).filter fun z=>γ∣z)=if p∣n then scaled γ (shell (n/p)) else ∅:=by
+  classical
+  split_ifs with divides
+  · have index:p*n=p*p*(n/p):=by rw [mul_assoc,Nat.mul_div_cancel' divides]
+    ext z
+    rw [mem_filter,index,mem_scaled_shell (Nat.mul_pos P P) U]
+  · apply eq_empty_iff_forall_notMem.mpr
+    intro z H
+    obtain ⟨Z,v,rfl⟩:=mem_filter.mp H
+    have eq:=(mem_shell.mp Z).1
+    rw [Zsqrtd.norm_mul,(mem_shell.mp U).1,Nat.cast_mul,Nat.cast_mul,mul_assoc] at eq
+    have pos:(p:ℤ)≠0:=by exact_mod_cast P.ne'
+    have val:=mul_left_cancel₀ pos eq
+    apply divides
+    refine ⟨v.norm.natAbs,?_⟩
+    simpa [Int.natAbs_mul] using congrArg Int.natAbs val.symm
+
+theorem sum_scaled {γ:GaussianInt} (N:γ≠0) (n:ℕ):
+    ∑z∈scaled γ (shell n),z=γ*coefficient n:=by
+  classical
+  rw [scaled,sum_image]
+  · simp [coefficient,mul_sum]
+  · exact fun _ _ _ _ H=>mul_left_cancel₀ N H
+
+theorem shell_nonzero {p:ℕ} {α:GaussianInt} (hp:0<p) (H:α∈shell p):α≠0:=by
+  rintro rfl
+  have E:=(mem_shell.mp H).1
+  simp at E
+  omega
+
+noncomputable def backTerm (γ:GaussianInt) (p n:ℕ):GaussianInt:=if p∣n then γ*coefficient (n/p) else 0
+
+theorem sum_square_factor (p n:ℕ) (P:0<p) {γ:GaussianInt} (U:γ∈shell (p*p)):
+    ∑z∈((shell (p*n)).filter fun z=>γ∣z),z=backTerm γ p n:=by
+  classical
+  rw [filtered_square_factor p n P U]
+  by_cases H:p∣n
+  · simp [H,backTerm,sum_scaled (shell_nonzero (Nat.mul_pos P P) U)]
+  · simp [H,backTerm]
+
+theorem split_shell_coefficient {α:GaussianInt} {p:ℕ} (hp:p.Prime) (S:p%4=1) (H:α∈shell p)
+    (im:α.im≠0) (n:ℕ):
+    coefficient (p*n)=(α+star α)*coefficient n-backTerm (p:GaussianInt) p n:=by
+  classical
+  let A:=scaled α (shell n)
+  let B:=scaled (star α) (shell n)
+  have both:A∩B=(shell (p*n)).filter (fun z=>(p:GaussianInt)∣z):=by
+    ext z
+    simp only [A,B,mem_inter,mem_filter,mem_scaled_shell hp.pos H,mem_scaled_shell hp.pos (star_mem_shell.mpr H)]
+    rw [←split_intersection_factor hp H im]
+    tauto
+  have U:(p:GaussianInt)∈shell (p*p):=by
+    apply mem_shell.mpr
+    exact ⟨by simp [Zsqrtd.norm_natCast],by change (p:ℤ)%4=1 ∧ (0:ℤ)%2=0;omega⟩
+  have formula:(∑z∈A∪B,z)+(∑z∈A∩B,z)=(∑z∈A,z)+(∑z∈B,z):=sum_union_inter
+  rw [both,sum_square_factor p n hp.pos U,←split_shell_union hp H n] at formula
+  change _+_= (∑z∈scaled α (shell n),z)+(∑z∈scaled (star α) (shell n),z) at formula
+  rw [sum_scaled (shell_nonzero hp.pos H),sum_scaled (shell_nonzero hp.pos (star_mem_shell.mpr H))] at formula
+  unfold coefficient at ⊢
+  rw [add_mul]
+  unfold coefficient at formula
+  linear_combination formula
+
+theorem inert_shell_coefficient {p:ℕ} (hp:p.Prime) (I:p%4=3) (n:ℕ):
+    coefficient (p*n)=backTerm (-(p:GaussianInt)) p n:=by
+  classical
+  let : Fact p.Prime:=⟨hp⟩
+  have prime:=GaussianInt.prime_of_nat_prime_of_mod_four_eq_three p I
+  have U:(-(p:GaussianInt))∈shell (p*p):=by
+    apply mem_shell.mpr
+    exact ⟨by simp [Zsqrtd.norm_natCast],by change (-(p:ℤ))%4=1 ∧ (-(0:ℤ))%2=0;omega⟩
+  have every:∀z∈shell (p*n), -(p:GaussianInt)∣z:=by
+    intro z H
+    have d:(p:GaussianInt)∣z*star z:=by rw [product_star H,Nat.cast_mul];exact dvd_mul_right _ _
+    rcases prime.dvd_or_dvd d with left|right
+    · simpa using left
+    · obtain ⟨v,V⟩:=right
+      have A:z=(p:GaussianInt)*star v:=by simpa [mul_comm] using congrArg star V
+      exact neg_dvd.mpr ⟨_,A⟩
+  have F:=sum_square_factor p n hp.pos U
+  rw [filter_true_of_mem every] at F
+  exact F
+
+end PowerfulEuclid.CoefficientGrowth.GaussianShells
+namespace PowerfulEuclid.CoefficientGrowth.GaussianShells
+open Finset
+
+theorem odd_hecke {p:ℕ} (hp:p.Prime) (odd:p≠2) (n:ℕ):
+    coefficient (p*n)=(arithmeticTrace p:GaussianInt)*coefficient n-backTerm (p:GaussianInt) p n:=by
+  let : Fact p.Prime:=⟨hp⟩
+  have parity:=hp.odd_of_ne_two odd
+  obtain ⟨m,M⟩:=parity
+  by_cases split:p%4=1
+  · have form:p=4*(p/4)+1:=by omega
+    obtain ⟨x,y,rep,sign,trace⟩:=split_gaussian_trace form
+    let α:GaussianInt:=⟨x,y⟩
+    have H:α∈shell p:=mem_shell.mpr ⟨by simpa [norm_squares,α] using rep.symm,
+      sign,PowerfulEuclid.CoefficientGrowth.second_even form rep sign⟩
+    have im:α.im≠0:=by intro eq;exact PowerfulEuclid.CoefficientGrowth.nonzero_second rep (by change y=0 at eq;simp [eq])
+    have E:α+star α=(arithmeticTrace p:GaussianInt):=by
+      rw [trace];apply Zsqrtd.ext <;> simp [α,two_mul]
+    rw [split_shell_coefficient hp split H im n,E]
+  · have inert:p%4=3:=by omega
+    have count:=trace_character p odd
+    rw [inert_character_sum p inert,add_zero] at count
+    have T:arithmeticTrace p=0:=by
+      have E:arithmeticTrace p=(p:ℤ)+1-affineTraceCount p:=by simp [arithmeticTrace,hp,affineTraceCount]
+      rw [E,count];ring
+    rw [inert_shell_coefficient hp inert,T]
+    by_cases d:p∣n <;> simp [backTerm,d]
+
+theorem odd_power_mul {p m:ℕ} (hp:p.Prime) (odd:p≠2) (cop:¬p∣m) (e:ℕ):
+    coefficient (p^e*m)=(recurrence (arithmeticTrace p) p e:GaussianInt)*coefficient m:=by
+  induction e using Nat.twoStepInduction with
+  | zero=>simp [recurrence]
+  | one=>simpa [recurrence,backTerm,cop] using odd_hecke hp odd m
+  | more e ih next=>
+    have idx:p^(e+2)*m=p*(p^(e+1)*m):=by ring
+    have idx2:p^(e+1)*m=p*(p^e*m):=by ring
+    have d:p∣p^(e+1)*m:=⟨_,idx2⟩
+    have quo:(p^(e+1)*m)/p=p^e*m:=by rw [idx2,Nat.mul_div_cancel_left _ hp.pos]
+    rw [idx,odd_hecke hp odd,backTerm,if_pos d,quo,next,ih,recurrence]
+    push_cast
+    ring
+
+theorem lattice_coefficient (n:ℕ):coefficient n=((baseCurve ℚ).LFunction n:GaussianInt):=by
+  induction n using Nat.recOnPrimePow with
+  | zero=>simp [coefficient,shell_even (show Even (0:ℕ) from ⟨0,rfl⟩)]
+  | one=>simp [coefficient,shell_unit,(curve_multiplicative (baseCurve ℚ)).map_one]
+  | prime_pow_mul m p e hp cop positive ih=>
+    by_cases two:p=2
+    · subst p
+      obtain ⟨d,rfl⟩:=Nat.exists_eq_succ_of_ne_zero positive.ne'
+      have even:2∣2^(d+1)*m:=⟨2^d*m,by ring⟩
+      simp [coefficient,shell_even (even_iff_two_dvd.mpr even),even_coefficients_zero even]
+    · have hcop:Nat.Coprime (p^e) m:=(hp.coprime_iff_not_dvd.mpr cop).pow_left _
+      rw [odd_power_mul hp two cop,ih,(curve_multiplicative (baseCurve ℚ)).map_mul_of_coprime hcop,
+        powers_arithmetic p hp,tracePower,if_neg two,pair_recurrence,Int.cast_mul]
+
+end PowerfulEuclid.CoefficientGrowth.GaussianShells
+namespace PowerfulEuclid.CoefficientGrowth.GaussianShells
+open Finset
+
+noncomputable def disk (N:ℕ):Finset GaussianInt:=(range (N+1)).biUnion shell
+
+theorem mem_disk {z:GaussianInt} {N:ℕ}:z∈disk N ↔ z.norm ≤ (N:ℤ) ∧ normalized z:=by
+  rw [disk,mem_biUnion]
+  constructor
+  · rintro ⟨i,r,S⟩
+    obtain ⟨H,U⟩:=mem_shell.mp S
+    have K:=mem_range.mp r
+    exact ⟨by omega,U⟩
+  · rintro ⟨H,U⟩
+    have non:=GaussianInt.norm_nonneg z
+    exact ⟨z.norm.toNat,mem_range.mpr (by omega),mem_shell.mpr ⟨by omega,U⟩⟩
+
+theorem real_coefficient (n:ℕ):(baseCurve ℚ).LFunction n=∑z∈shell n,z.re:=by
+  let proj:GaussianInt→+ℤ:={toFun:=Zsqrtd.re,map_zero':=rfl,map_add':=fun _ _=>rfl}
+  have E:=congrArg proj (lattice_coefficient n)
+  unfold coefficient at E
+  rw [map_sum] at E
+  exact E.symm
+
+theorem weighted_disk (w:ℕ→ℤ) (N:ℕ):
+    ∑n∈range (N+1),w n*(baseCurve ℚ).LFunction n=∑z∈disk N,w z.norm.toNat*z.re:=by
+  classical
+  have sep:Set.PairwiseDisjoint (↑(range (N+1)):Set ℕ) shell:=by
+    intro i _ j _ ne
+    apply disjoint_left.mpr
+    intro z I J
+    have A:=(mem_shell.mp I).1
+    have B:=(mem_shell.mp J).1
+    exact ne (by omega)
+  rw [disk,sum_biUnion sep]
+  apply sum_congr rfl
+  intro n _
+  rw [real_coefficient,mul_sum]
+  apply sum_congr rfl
+  intro z Z
+  rw [(mem_shell.mp Z).1,Int.toNat_natCast]
+
+end PowerfulEuclid.CoefficientGrowth.GaussianShells
+open PowerfulEuclid.CoefficientGrowth PowerfulEuclid.CoefficientGrowth.GaussianShells Finset
+theorem OMA.solution:OMA.R_mo_191889_R1_H1_R1_H1_R2_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1.H2:=by
+  intro b n
+  change (∑k∈Icc 0 n,(jacobiSym (k:ℤ) b:ℂ)*(arithmeticCoeff k:ℂ))=∑z∈disk n,(jacobiSym z.norm b:ℂ)*(z.re:ℂ)
+  have E:=weighted_disk (fun k=>jacobiSym (k:ℤ) b) n
+  have F:=congrArg (fun a:ℤ=>(a:ℂ)) E
+  push_cast at F
+  simp only [Nat.range_succ_eq_Icc_zero,arithmetic_correct,Int.toNat_of_nonneg (GaussianInt.norm_nonneg _)] at F
+  exact F

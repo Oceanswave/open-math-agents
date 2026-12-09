@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Ordinary convergence of the central Jacobi twists
+
+[All-index lattice formula, signed disk cancellation, and a quantitative tail bound](GaussianDiskCancellation.md)
+
 ## Signed Gaussian formulas for split prime powers
 
 [The quartic Jacobi sum proof, the sign modulo eight, and point-count replay](PrimaryGaussianTrace.md)
@@ -194,4 +198,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,867 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `51378ce4e49addcd09ad4b0f1884089ce2b34bd620aa2c2e119226dfe2a2e57f`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,872 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `8d7a1eb680af3ccd1f77fb4ff8ab666ef5239144bc5301e77fe6a1351292cc4f`.
