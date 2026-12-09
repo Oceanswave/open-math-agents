@@ -2271,3 +2271,9 @@ OrbitProbeBounds
 OrbitSixSteps
 DyadicOrbitAlternative
 DyadicOrbitAlternativeAudit
+ReversalModularResidual
+PrimitiveReversalPacket
+PrimitiveDyadicScale
+PrimitiveResidualSieve
+OddPartReversalObstruction
+OddPartReversalAudit
