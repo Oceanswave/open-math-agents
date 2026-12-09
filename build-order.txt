@@ -2821,3 +2821,13 @@ CalibratedSiblingExit
 SlopeTwoCriterion
 TwoSlopeDichotomy
 SlopeTwoAudit
+StableCrossingSplit
+CountableStableCrossing
+CountableFixedSecants
+UnitSlopePerfectSet
+AttractingFixedInterval
+FareyChordOscillation
+FareyChordBudget
+ChordPathSeparation
+FixedChordOscillation
+AttractorsAndChordsAudit

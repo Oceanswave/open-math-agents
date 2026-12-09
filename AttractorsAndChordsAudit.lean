@@ -1,0 +1,16 @@
+import AttractingFixedInterval
+import FixedChordOscillation
+namespace MinkowskiSeparation
+#print axioms Crossing.stable_or_split
+#print axioms Crossing.countable_zeros_stable
+#print axioms CenterGrowth.reverse_countable_stable
+#print axioms CenterGrowth.five_iff_countable_and_unit_covers
+#print axioms CenterGrowth.perfect_fixed_of_unit_covers
+#print axioms CenterGrowth.countable_reversal_attracts
+#print axioms ChordOscillation.cones_sound
+#print axioms ChordOscillation.checked_four_cones
+#print axioms ChordOscillation.escapes_in_34
+#print axioms ChordOscillation.canonical_steep_in_34
+#print axioms ChordOscillation.descent_flat_in_34
+#print axioms ChordOscillation.reversing_flat_and_bounded
+end MinkowskiSeparation
