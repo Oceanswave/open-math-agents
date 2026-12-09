@@ -1,0 +1,1 @@
+18 negative-sign moduli; 2292 even-frequency transforms; 2552 odd-frequency cancellations; 4844 exact checks

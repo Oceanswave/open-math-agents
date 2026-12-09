@@ -13908,3 +13908,6 @@ CoprimeNormFourier
 SquarefreeNormEigenvalue
 SquarefreeTwistPeriods
 SquarefreeCentralCuts
+NegativeTwistTransform
+NegativeTwistCentralZero
+OddSquarefreeCentralSign

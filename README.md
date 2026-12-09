@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## The central sign for every odd squarefree twist
+
+[Exact central vanishing and its Fourier proof](OddSquarefreeCentralSign.md)
+
 ## Central values for all squarefree twists congruent to one modulo four
 
 [Projective-line proof, Fricke formula and independent cyclotomic replay](SquarefreeTwistPeriods.md)
@@ -222,4 +226,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,910 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `a5a31a5f1f8f63fe171804964544cb203faf55f3f8cd2027888d92317f4bc6af`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,913 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `de4ecb92e9783b2762153689a51b624e28617635f247407696716d8ae3eadde7`.
