@@ -1,0 +1,10 @@
+# The curve coefficient bound is settled
+
+For every Weierstrass curve W over ℚ and every natural n, Lean proves |W.LFunction(n)| ≤ n³ for the Euler product in Mathlib. This closes the coefficient-growth obligation in the MO 191889 radial-limit proof, including for the specified curve y² = x³ − 4x. The proof uses elementary point counts and the Euler product. [General theorem](RationalCurveEulerGrowth.lean) · [Direct project verdict](project-even-tunnell/mo-191889.R1.H1.R1.H1.R2.H1.R1.H1.R1.H1.R1.H2.R1.H1-verdict.json)
+
+At a finite residue field with q elements a plane curve has at most q² affine points and one point at infinity. In good reduction this gives |a| ≤ q² for the trace a. Each possible Euler polynomial has the form 1−aT+bT² with |b| ≤ q. Its reciprocal coefficients satisfy c₀ = 1, c₁ = a and cₖ₊₂ = acₖ₊₁−bcₖ. Induction gives |cₖ| ≤ q³ᵏ. [Local bound](LocalEllipticEulerBounds.lean) · [Reciprocal coefficients](QuadraticEulerBounds.lean)
+
+Over ℚ the completed local residue field at the place for p is isomorphic to ℤ/pℤ. The finite Euler products stabilize coefficientwise. At pᵉ all factors away from p act as the convolution identity on the divisors of pᵉ. Multiplicativity then gives the bound at every n. The independent replay checks 45 odd-prime point counts on y² = x³ − 4x, 450 inverse Euler coefficients and 947 coprime products. Its first nineteen coefficients agree with the recorded expansion for 64.a. [Prime-power identity](PrimeIndexedEulerProduct.lean) · [Multiplicativity](EllipticCoefficientGrowth.lean) · [LMFDB](https://www.lmfdb.org/EllipticCurve/Q/64/a/)
+
+Lean also solves the 95 homogeneous modular-symbol equations over ℂ. For arbitrary complex scale s the normalized solution has entry s times the corresponding integer in the 96-entry table. This determines every continued-fraction path from its edge values. Proving that the curve’s full reflected cusp limits yield those periods at a nonzero scale remains open in this formal route. [Complex solution](ComplexPeriodSymbols.lean) · [Path and cusp implication](ComplexCuspPath.lean) · [Independent replay](verify_curve_period_growth.py)
+

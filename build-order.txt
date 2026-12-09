@@ -13814,3 +13814,10 @@ ReflectedTwistLimits
 AbelSquareCutoff
 AbelPacketApproximation
 WeightTwoRadialLimits
+EllipticCoefficientGrowth
+QuadraticEulerBounds
+LocalEllipticEulerBounds
+PrimeIndexedEulerProduct
+RationalCurveEulerGrowth
+ComplexPeriodSymbols
+ComplexCuspPath
