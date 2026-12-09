@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## The full rational torsion subgroup
+
+For every positive rational parameter of odd 2-adic valuation, each affine rational point with nonzero ordinate has infinite order. [Group-law proof and project verdicts](EvenTwistTorsion.md)
+
 ## All 251 character sums certified
 
 The project checker accepted the last fifteen prime cases. Every normalized sum equals half the squared imbalance of the two ternary representation counts. [The finite proof and receipts](CompleteTwistValues.md)
@@ -154,4 +158,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,808 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `0e9dcd1d4a03475bdd9303941ba537a1e1a39662316845a8ef89dbb8ea271219`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,810 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `8ada96786e0afb05082731c9fceeec75be63f279bab0b9fffe343e9c2bd59399`.

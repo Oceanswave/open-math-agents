@@ -309,3 +309,9 @@
 'PowerfulEuclid.PrimePrefixInventory.counts' does not depend on any axioms
 'PowerfulEuclid.TwistThetaTable.exact_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.TwistThetaTable.inputs' does not depend on any axioms
+'PowerfulEuclid.CongruentCurve.point_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.group_double_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.double_valuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.nontorsion_of_y_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.torsion_iff_y_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.CongruentCurve.torsion_only_implies_three' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -13806,3 +13806,5 @@ ReflectedTwistWalk
 HalfTwistSums
 PrimePrefixInventory
 TwistThetaTable
+TwistGroupDoubling
+EvenTwistTorsion
