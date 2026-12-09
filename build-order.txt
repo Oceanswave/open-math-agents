@@ -13901,3 +13901,10 @@ AcceleratedTwistPeriod
 OrdinaryFrickeValue
 GeometricTwistTail
 FiniteFrickeTwists
+ProjectiveNormBalance
+ProjectiveNormFourier
+PrimeNormEigenvalue
+CoprimeNormFourier
+SquarefreeNormEigenvalue
+SquarefreeTwistPeriods
+SquarefreeCentralCuts
