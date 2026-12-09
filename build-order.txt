@@ -2234,3 +2234,9 @@ LocalizedOverlapFrontier
 SplitFrontierTest
 ClippedOverlapScan
 PrunedFrontierAudit
+CentralRayOverlap
+SignedRayLifetime
+FirstEmptyCentralRays
+CentralFixedFreeGap
+FixedFreeRowCompleteness
+CentralRayAudit

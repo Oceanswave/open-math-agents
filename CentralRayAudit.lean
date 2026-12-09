@@ -1,0 +1,14 @@
+import FixedFreeRowCompleteness
+#print axioms MinkowskiSeparation.LevelTest.central_ray_overlap
+#print axioms MinkowskiSeparation.LevelTest.signed_ray_law
+#print axioms MinkowskiSeparation.LevelTest.ray_cutoffs
+#print axioms MinkowskiSeparation.LevelTest.before_linear
+#print axioms MinkowskiSeparation.LevelTest.before_binary
+#print axioms MinkowskiSeparation.LevelTest.first_empty_rays
+#print axioms MinkowskiSeparation.LevelTest.candidate_ray_nonzero
+#print axioms MinkowskiSeparation.LevelTest.dyadic_gap
+#print axioms MinkowskiSeparation.LevelTest.quick_four
+#print axioms MinkowskiSeparation.LevelTest.candidate_free_half
+#print axioms MinkowskiSeparation.LevelTest.segment_clear_iff
+#print axioms MinkowskiSeparation.LevelTest.five_after_ray_test
+
