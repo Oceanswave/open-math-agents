@@ -41,6 +41,7 @@ python3 verify_reflected_twist_limits.py
 python3 verify_abel_cutoff.py
 python3 verify_curve_period_growth.py
 python3 verify_ordinary_twist.py
+python3 verify_odd_prime_coefficients.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -269,6 +270,13 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ConvexAbelWeights.lean
   lean -j1 -s 65536 OddGoodCurveModels.lean
   lean -j1 -s 65536 OddAffineTraces.lean
+  lean -j1 -s 65536 IntegralScaleChange.lean
+  lean -j1 -s 65536 IntegralShortCurveChange.lean
+  lean -j1 -s 65536 OddMinimalReduction.lean
+  lean -j1 -s 65536 AffineChangeCardinality.lean
+  lean -j1 -s 65536 OddPrimeCurveCoefficients.lean
+  lean -j1 -s 65536 CompleteTwistArithmetic.lean
+  lean -j1 -s 65536 TunnellModularIdentity.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

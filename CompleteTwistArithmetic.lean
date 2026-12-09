@@ -1,0 +1,17 @@
+import LinkedTwistWalk
+import LinkedTwistInputs
+import LinkedTwistComposite
+import LinkedTwistPrimeOne
+import LinkedTwistPrimeTwo
+import LinkedTwistPrimeThree
+import LinkedTwistPrimeFourA
+import LinkedTwistPrimeFourB
+
+namespace PowerfulEuclid.VerifiedTwists
+theorem prime_nonvanishing:OMA.R_mo_191889_R1_H1_R1_H1_R2_H2_R1.H2:=
+  OMA.R_mo_191889_R1_H1_R1_H1_R2_H2_R1_H2_R1.main PrimeOne PrimeTwo PrimeThree (OMA.R_mo_191889_R1_H1_R1_H1_R2_H2_R1_H2_R1_H4_R1.main PrimeFourA PrimeFourB)
+theorem all_twist_arithmetic:OMA.R_mo_191889_R1_H1_R1_H1_R2.H2:=
+  OMA.R_mo_191889_R1_H1_R1_H1_R2_H2_R1.main Walk prime_nonvanishing Composite Inputs
+#print axioms prime_nonvanishing
+#print axioms all_twist_arithmetic
+end PowerfulEuclid.VerifiedTwists
