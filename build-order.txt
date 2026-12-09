@@ -13890,3 +13890,11 @@ CosetHeatExpansion
 WeightedCosetHeat
 UnconditionalPeriodicLimits
 AllCuspRadialLimits
+RadialHeckeDistribution
+BinaryJacobiFourier
+CosetHeatDuality
+QuarterResidueTransform
+TwistResiduePhases
+ReflectedTwistHeat
+SplitTwistFricke
+AcceleratedTwistPeriod
