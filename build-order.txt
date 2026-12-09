@@ -2263,3 +2263,11 @@ SignedMeshHulls
 TwoIterateMeshHulls
 EarlyHullWitnesses
 FirstReversalResidueAudit
+FirstReversalParameterBox
+DyadicAnchorCoordinates
+TrappedFirstReversalOrbit
+OrientedQuestionChart
+OrbitProbeBounds
+OrbitSixSteps
+DyadicOrbitAlternative
+DyadicOrbitAlternativeAudit
