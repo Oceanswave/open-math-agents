@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Project certificates for 219 of 251 twist values
+
+The first three prime groups and all composite inputs passed the project checker. The remaining group contains 32 primes. [Exact list and verdicts](PrimePrefixInventory.md)
+
 ## Reflection of 37 prime twist sums
 
 The checker accepted the 37 prime cases from 7,129 through 8,521 using the proved reflection of the Euclidean cusp walk. [Half-sum identity and exact verification](ReflectedPrimeGroup.md)
@@ -146,4 +150,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,806 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `bcde6c8b4467920b0c1d8d22d5ff5aa065c4465850372f3ffe3a82f631881fef`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,807 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `9f0b62436840499143abb0c0e9c3c1d6ef5df88b314910558c3f3da254f76398`.

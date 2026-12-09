@@ -304,3 +304,6 @@
 'PowerfulEuclid.TwistSymbols.path_reflect_small' depends on axioms: [propext, Quot.sound]
 'PowerfulEuclid.TwistSymbols.summand_reflect_small' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PowerfulEuclid.TwistSymbols.half_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.PrimePrefixInventory.through_8521' does not depend on any axioms
+'PowerfulEuclid.PrimePrefixInventory.remaining' does not depend on any axioms
+'PowerfulEuclid.PrimePrefixInventory.counts' does not depend on any axioms
