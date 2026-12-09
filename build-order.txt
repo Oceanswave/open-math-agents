@@ -2229,3 +2229,8 @@ UncoveredFareyCells
 PairedRowOverlap
 SplitOverlapRows
 RelativeOverlapAudit
+PrunedOverlapFrontier
+LocalizedOverlapFrontier
+SplitFrontierTest
+ClippedOverlapScan
+PrunedFrontierAudit
