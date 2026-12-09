@@ -1123,3 +1123,5 @@
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.cost_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.global_fixed_extrema' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.comparison_with_theorem_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.oddPart1961' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinkowskiSeparation.MixedGrowth.Chords.BirthFan.quadrillion_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
