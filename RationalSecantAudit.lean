@@ -1,0 +1,10 @@
+import SteepCellCover
+namespace MinkowskiSeparation.CenterGrowth
+#print axioms near_pointwise_secant
+#print axioms witness_pointwise_lip
+#print axioms pointwise_area_iff
+#print axioms reverse_local_all_slopes
+#print axioms five_iff_rational_secant_covers
+#print axioms steep_cell_probe
+#print axioms full_seed_secant_cover
+end MinkowskiSeparation.CenterGrowth

@@ -2797,3 +2797,10 @@ DescendantProbeFloor
 OrientedProbeAudit
 ExactOrientedCriterion
 OrientedCriterionAudit
+SteepCellMass
+NeighborSecantBound
+PointwiseFixedGrowth
+ReversePointwiseBound
+RationalSecantCover
+SteepCellCover
+RationalSecantAudit

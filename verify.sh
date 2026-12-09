@@ -106,6 +106,7 @@ python3 verify_barrier_envelope.py
 python3 verify_golden_extremal.py
 python3 verify_quadrillion_phase.py
 python3 verify_oriented_criterion.py
+python3 verify_rational_secant_covers.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -221,4 +222,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 GoldenGapAudit.lean
   lean -j1 -s 65536 QuadrillionPhaseAudit.lean
   lean -j1 -s 65536 OrientedCriterionAudit.lean
+  lean -j1 -s 65536 RationalSecantAudit.lean
 ' bash "$workspace"
