@@ -35,6 +35,7 @@ python3 verify_twist_blocks.py
 python3 verify_square_doubling.py
 python3 verify_reflected_group.py
 python3 verify_prime_prefix.py
+python3 verify_complete_twist_values.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -243,6 +244,7 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ReflectedTwistWalk.lean
   lean -j1 -s 65536 HalfTwistSums.lean
   lean -j1 -s 65536 PrimePrefixInventory.lean
+  lean -j1 -s 65536 TwistThetaTable.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

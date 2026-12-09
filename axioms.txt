@@ -307,3 +307,5 @@
 'PowerfulEuclid.PrimePrefixInventory.through_8521' does not depend on any axioms
 'PowerfulEuclid.PrimePrefixInventory.remaining' does not depend on any axioms
 'PowerfulEuclid.PrimePrefixInventory.counts' does not depend on any axioms
+'PowerfulEuclid.TwistThetaTable.exact_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerfulEuclid.TwistThetaTable.inputs' does not depend on any axioms

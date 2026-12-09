@@ -13805,3 +13805,4 @@ SquareAbscissaDoubling
 ReflectedTwistWalk
 HalfTwistSums
 PrimePrefixInventory
+TwistThetaTable
