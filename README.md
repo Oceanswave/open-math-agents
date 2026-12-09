@@ -1,5 +1,9 @@
 # Rational separation for Minkowski’s question-mark function
 
+## Rational approximation forced by an extra fixed point
+
+[The 63/512 bound and its 327 exact interval certificates](FullFareyHistory.md)
+
 ## Rational certificates for fixed-free intervals
 
 [Finite interval chains and all five recorded split certificates](RationalRayChains.md)
@@ -475,6 +479,6 @@ If there are two distinct fixed points in (0, 1/2), their closed interval contai
 
 ## Reproduce
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 2,247 Lean modules in dependency order. The [1035 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `d52063fab3c9d979ef398cfb6d5fb61b46cbf136095bce65126d96922a0f30a2`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53), Lean `leanprover/lean4:v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. In a fresh checkout of this archive, run `./verify.sh /absolute/path/to/formal-conjectures` after installing the mathlib cache. The script verifies the source hashes, repeats four initial subdivisions and all 63 jumps with Python integers, checks the eleven-bit lemma and the diagonal margins, then builds 2,254 Lean modules in dependency order. The [1044 axiom reports](axioms.txt) use only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 of the [source manifest](sha256.txt) is `19ff3ae3de651c3241b0bc261484601f456ff45945dd20ec2760d0c6b2360dd5`.
 
 The binary digits used for the independent exact matrix calculation are also available in the [continued-fraction prefix archive](https://github.com/Oceanswave/open-math-agents/tree/c4672d5555a462c4031f8a1cf0dc61ef773e4fa6). Project statements, upstream reductions and proofs retain their original credits. [OEIS A048820](https://oeis.org/A048820) · [Left to Solve](https://lefttosolve.com)
