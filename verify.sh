@@ -90,6 +90,7 @@ python3 verify_oriented_split.py
 python3 verify_farey_orbit_chains.py
 python3 verify_rational_levels.py
 python3 verify_row_sweeps.py
+python3 verify_relative_overlap.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -189,4 +190,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 FareyOrbitChainAudit.lean
   lean -j1 -s 65536 RationalLevelAudit.lean
   lean -j1 -s 65536 ClippedRowAudit.lean
+  lean -j1 -s 65536 RelativeOverlapAudit.lean
 ' bash "$workspace"

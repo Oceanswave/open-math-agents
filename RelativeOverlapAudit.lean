@@ -1,0 +1,13 @@
+import SplitOverlapRows
+#print axioms MinkowskiSeparation.LevelTest.bounded_indices
+#print axioms MinkowskiSeparation.LevelTest.relative_halves
+#print axioms MinkowskiSeparation.LevelTest.suffix_point
+#print axioms MinkowskiSeparation.LevelTest.split_relative_criterion
+#print axioms MinkowskiSeparation.LevelTest.dyadic_in_gap
+#print axioms MinkowskiSeparation.LevelTest.failed_pair_precision
+#print axioms MinkowskiSeparation.LevelTest.cell_iff_no_separator
+#print axioms MinkowskiSeparation.LevelTest.overlap_iff_uncovered
+#print axioms MinkowskiSeparation.LevelTest.paired_failure
+#print axioms MinkowskiSeparation.LevelTest.intersects_correct
+#print axioms MinkowskiSeparation.LevelTest.failed_split_iff
+#print axioms MinkowskiSeparation.LevelTest.five_iff_empty_half

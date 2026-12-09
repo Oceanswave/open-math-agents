@@ -2223,3 +2223,9 @@ FiveSplitSweepRows
 UniformEarlySweep
 SweepCodeSoundness
 ClippedRowAudit
+RelativeRowWork
+FailedRowPrecision
+UncoveredFareyCells
+PairedRowOverlap
+SplitOverlapRows
+RelativeOverlapAudit
