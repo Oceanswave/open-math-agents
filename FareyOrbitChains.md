@@ -1,0 +1,10 @@
+# Finite certificates for strict comparisons of iterates
+
+The five-fixed-point conjecture is equivalent to a statement about integers and rational intervals. For each candidate dyadic midpoint, a finite list of Farey vertices must certify that it escapes its interval in one of four directions. The existence of these lists for every candidate remains open. [Equivalence with the original conjecture](FiveByOrbitChains.lean)
+
+At a Farey vertex of row $n$ and index $j$, the question-mark function takes the value $j/2^n$. To prove $f^k(x)<y$, specify $k$ such vertices. The first vertex must exceed $x$, every successive vertex must exceed the previous ordinate, and the last ordinate must be below $y$. Strict increase proves the comparison one link at a time. Conversely, density of dyadic ordinates supplies a separating graph vertex at each step whenever the comparison is strict. Reversing every inequality certifies $y<f^k(x)$. For rational $x,y$, the verifier uses integer cross-products throughout. [Completeness proof](FareyOrbitChains.lean) · [Integer verifier](IntegerOrbitChains.lean)
+
+For a candidate midpoint $z$ and its interval $[L,R]$, escape means that an iterate of $z$ falls below $L$ or above $R$, or that an iterate of $L$ rises above $z$ or an iterate of $R$ falls below it. A single finite list suffices to witness any of these comparisons. The project checker accepted the reduction and the proof that every such certificate implies escape. [Proof of the equivalence](SplitChainCertificate.lean) · [Project reduction](project-extremal-separation/oeis-a048820.R1.H3.R16.H1.R2.H1.R4.H1.R1.lean) · [Project soundness proof](project-extremal-separation/oeis-a048820.R1.H3.R16.H1.R2.H1.R4.H1.R1.H2.lean)
+
+An independent implementation compared the certificates with direct rational evaluation on 5,169 cases. It recovered 255 equalities and replayed every one of the 4,914 strict certificates. It also certified that the iterates of $27/64$ at times 2, 4, 8, 16 and 32 all exceed $3/7$. Each of those five certificates used only Farey rows through 11. [Independent replay](verify_farey_orbit_chains.py) · [Kernel audit](FareyOrbitChainAudit.lean)
+

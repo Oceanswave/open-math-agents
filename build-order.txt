@@ -2188,3 +2188,9 @@ SplitIntervalImages
 SplitImageHull
 OrientedIntervalOrbits
 SplitImageHullAudit
+PeriodicLevelTest
+FareyOrbitChains
+IntegerOrbitChains
+SplitChainCertificate
+FiveByOrbitChains
+FareyOrbitChainAudit
