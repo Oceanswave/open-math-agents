@@ -152,3 +152,7 @@ Lean proves exact counts for 238 residue classes, totaling 2,783,105,561 excepti
 ## Exception runs in 240 residue classes
 
 Lean proves that the exceptions form exactly 2,840,984,453 maximal consecutive runs. All 240 residue classes are certified. [Proofs and cross-checks](AllExceptionRunCounts.md)
+
+## Two direct count proofs
+
+The project checker accepted the first two subtotals in the original count reduction. Together they cover 213 classes and 17,644,828,454 missing positive integers. [Proofs and checker receipts](DirectCountSubtotals.md)

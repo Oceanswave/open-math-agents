@@ -15,6 +15,7 @@ python3 verify_two_boundary_windows.py
 python3 verify_all_exception_runs.py
 sha256sum -c sha256.txt >/dev/null
 python3 verify_residue_census.py
+python3 verify_direct_count_subtotals.py
 python3 verify_small_prime_translations.py
 python3 verify_exception_moments.py
 cd "$checkout"
