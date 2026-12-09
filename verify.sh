@@ -45,6 +45,7 @@ python3 verify_odd_prime_coefficients.py
 python3 verify_arithmetic_curve_coefficients.py
 python3 verify_curve_hasse.py
 python3 verify_binomial_twist_coefficients.py
+python3 verify_primary_gaussian_trace.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -295,6 +296,12 @@ lake env bash -eu -c '
   lean -j1 -s 65536 ExactSplitPrimeTrace.lean
   lean -j1 -s 65536 ExactCoefficientSupport.lean
   lean -j1 -s 65536 OrdinaryDirichletLimit.lean
+  lean -j1 -s 65536 QuartetsInPrimeField.lean
+  lean -j1 -s 65536 SplitTraceQuartets.lean
+  lean -j1 -s 65536 PrimarySplitPrimeSign.lean
+  lean -j1 -s 65536 GaussianJacobiCoordinates.lean
+  lean -j1 -s 65536 UniqueSplitTraceCoordinate.lean
+  lean -j1 -s 65536 GaussianPrimePowerTrace.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

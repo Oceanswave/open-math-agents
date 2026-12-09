@@ -13859,3 +13859,9 @@ SplitTraceBinomial
 ExactSplitPrimeTrace
 ExactCoefficientSupport
 OrdinaryDirichletLimit
+QuartetsInPrimeField
+SplitTraceQuartets
+PrimarySplitPrimeSign
+GaussianJacobiCoordinates
+UniqueSplitTraceCoordinate
+GaussianPrimePowerTrace
