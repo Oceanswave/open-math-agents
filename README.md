@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Reflection of 37 prime twist sums
+
+The checker accepted the 37 prime cases from 7,129 through 8,521 using the proved reflection of the Euclidean cusp walk. [Half-sum identity and exact verification](ReflectedPrimeGroup.md)
+
 ## From a rational triangle to infinitely many curve points
 
 Starting at a rational square abscissa, tangent doubling reduces its 2-adic valuation by at least two. This proves the triangle implication at every required area. [Proof and project verdict](SquareAbscissaDoubling.md)
@@ -142,4 +146,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,804 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `84166531d75dce36c56eed84821a46c151e7a647fad152cde5469d75f041b799`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,806 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `bcde6c8b4467920b0c1d8d22d5ff5aa065c4465850372f3ffe3a82f631881fef`.
