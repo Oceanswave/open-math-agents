@@ -2571,3 +2571,7 @@ ContinuantReturnAudit
 RationalBarrier
 BarrierEnvelope
 CalibratedBarrierEnvelope
+GoldenExtremalLaw
+AsymptoticExtremalSeparation
+GlobalGoldenSeparation
+GoldenGapAudit
