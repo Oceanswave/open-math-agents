@@ -48,6 +48,7 @@ python3 verify_binomial_twist_coefficients.py
 python3 verify_primary_gaussian_trace.py
 python3 verify_gaussian_disks.py
 python3 verify_reflected_half_disks.py
+python3 verify_cusp_periods.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -314,6 +315,16 @@ lake env bash -eu -c '
   lean -j1 -s 65536 HalfDiskCentralLimit.lean
   lean -j1 -s 65536 AbelIntegralTail.lean
   lean -j1 -s 65536 QuantitativeTwistLimit.lean
+  lean -j1 -s 65536 PeriodicDiskFourier.lean
+  lean -j1 -s 65536 DistributionAtCusps.lean
+  lean -j1 -s 65536 CuspDistributionLimits.lean
+  lean -j1 -s 65536 CuspHeckeOrbit.lean
+  lean -j1 -s 65536 QuarterThetaPositivity.lean
+  lean -j1 -s 65536 GaussianHeatTrace.lean
+  lean -j1 -s 65536 PositiveCentralPeriod.lean
+  lean -j1 -s 65536 BaseCuspPositive.lean
+  lean -j1 -s 65536 QuarterFricke.lean
+  lean -j1 -s 65536 CentralFrickePeriod.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"

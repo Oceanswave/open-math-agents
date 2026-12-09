@@ -13875,3 +13875,13 @@ PeriodicGaussianWeights
 HalfDiskCentralLimit
 AbelIntegralTail
 QuantitativeTwistLimit
+PeriodicDiskFourier
+DistributionAtCusps
+CuspDistributionLimits
+CuspHeckeOrbit
+QuarterThetaPositivity
+GaussianHeatTrace
+PositiveCentralPeriod
+BaseCuspPositive
+QuarterFricke
+CentralFrickePeriod
