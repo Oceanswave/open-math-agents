@@ -2277,3 +2277,13 @@ PrimitiveDyadicScale
 PrimitiveResidualSieve
 OddPartReversalObstruction
 OddPartReversalAudit
+OrientedSuffixCylinders
+PrimitivePhaseLock
+HistoricalReversalPacket
+PrimitiveHistoryCertificates
+PrimitiveCases100000
+ArithmeticPhaseSieve
+OddPartHundredThousand
+PeriodicPrimitivePhases
+RationalOrPeriodicPhase
+PeriodicPhaseAudit

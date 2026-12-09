@@ -98,6 +98,7 @@ python3 verify_full_farey_history.py
 python3 verify_first_reversal_residues.py
 python3 verify_dyadic_orbit_alternative.py
 python3 verify_odd_part_reversals.py
+python3 verify_periodic_phase.py
 python3 verify_hundred_million.py
 diff -u denominator-chart-32768.json <(python3 denominator_chart.py 32768)
 cd "$checkout"
@@ -205,4 +206,5 @@ lake env bash -eu -c '
   lean -j1 -s 65536 FirstReversalResidueAudit.lean
   lean -j1 -s 65536 DyadicOrbitAlternativeAudit.lean
   lean -j1 -s 65536 OddPartReversalAudit.lean
+  lean -j1 -s 65536 PeriodicPhaseAudit.lean
 ' bash "$workspace"
