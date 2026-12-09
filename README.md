@@ -164,3 +164,5 @@ Five residue classes contribute exactly 8,315,696 missing integers. [Single-file
 The project checker accepted all four terminal residue-87 subtotals. [Five verdicts, independent calculation and replay instructions](Terminal87Subtotals.md)
 
 [Twelve checked files close the 19-class subtotal of 12,307,990,804](NineteenResidueClosure.md)
+
+[Compressed replay of all 26 plans and thirteen terminal populations](CompressedTerminalTraces.md)
