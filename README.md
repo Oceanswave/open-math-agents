@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## An arithmetic formula for every L-function coefficient
+
+[Finite-field counts, the factor at two, coefficient support, and ordinary convergence](ArithmeticCurveCoefficients.md)
+
 ## Odd local factors and the modular-symbol identity
 
 [Prime-power recurrence, exact values at three and five, and the 251-parameter square identity](OddPrimeCurveCoefficients.md)
@@ -178,4 +182,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,846 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `ca2813c911924cb0ae45bdd0ccb77f0ac56e42e8ef8ff78fe7c744da854c8046`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,852 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `965b687f3e75c0993ad4eb7abdf3cffa5a07bc8af7e2e51ea49cb8ac397fa6d2`.

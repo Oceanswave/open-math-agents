@@ -13844,3 +13844,9 @@ AffineChangeCardinality
 OddPrimeCurveCoefficients
 CompleteTwistArithmetic
 TunnellModularIdentity
+InertPrimeTwists
+TwoSquareCoefficientSupport
+TwoAdicInvariantObstruction
+EvenCurveCoefficients
+ArithmeticCurveCoefficients
+StrictCurveCoefficientBounds
