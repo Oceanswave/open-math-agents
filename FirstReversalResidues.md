@@ -1,8 +1,8 @@
 # Where a first reversed Farey edge can occur
 
-Let (F) be Minkowski’s question-mark function. Lean proves that an extra fixed point forces at least one of the following events.
+Let $F$ be Minkowski’s question-mark function. Lean proves that an extra fixed point forces at least one of the following events.
 
-* Some reduced rational (p/q) in ((5/12,3/7)) with (q>2^{11,432,737}) satisfies (q^2|F(p/q)-p/q|<49/400).
+* Some reduced rational $p/q$ in $(5/12,3/7)$ with $q>2^{11,432,737}$ satisfies $q^2|F(p/q)-p/q|<49/400$.
 * The first row with a reversed edge has a witness of age four. In the forward orientation its parent index is 544 modulo 8192 or 1056 modulo 2048. In the reverse orientation the residues are 7647 modulo 8192 and 991 modulo 2048, respectively.
 
 The parent index counts cells starting from zero in the full Farey row. Age counts successive subdivisions adjacent to the endpoint born at the start of this part of the path. A reversed edge has positive displacement at its left endpoint and negative displacement at its right endpoint. See the exact predicates and the disjunction in [FirstReversalResidues.lean](FirstReversalResidues.lean).

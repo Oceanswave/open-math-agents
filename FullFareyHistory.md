@@ -3,7 +3,7 @@
 Let $F$ be Minkowski’s question-mark function. If it has more than five fixed points on the unit interval, there is a reduced fraction $p/q$ in $(5/12,3/7)$ with
 
 $$
-q>2^{11,432,737},\qquad q^2|F$p/q$-p/q|<63/512.
+q>2^{11,432,737},\qquad q^2|F(p/q)-p/q|<63/512.
 $$
 
 The previous upper bound was $8/65$. The gain is exactly $1/33,280$. The existence of a fraction meeting this bound remains open.
