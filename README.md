@@ -156,3 +156,5 @@ Lean proves that the exceptions form exactly 2,840,984,453 maximal consecutive r
 ## Two direct count proofs
 
 The project checker accepted the first two subtotals in the original count reduction. Together they cover 213 classes and 17,644,828,454 missing positive integers. [Proofs and checker receipts](DirectCountSubtotals.md)
+
+The checker accepted the exact count for the first 1,330,644,130 integers congruent to 87 modulo 240. [Proof and independent replay](Early87Prefix.md)
