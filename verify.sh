@@ -54,6 +54,7 @@ python3 verify_accelerated_twists.py
 python3 verify_short_fricke_cuts.py
 python3 verify_nonsplit_norms.py
 python3 verify_negative_twist_sign.py
+python3 screen_kernel_horner.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -356,6 +357,22 @@ lake env bash -eu -c '
   lean -j1 -s 65536 NegativeTwistTransform.lean
   lean -j1 -s 65536 NegativeTwistCentralZero.lean
   lean -j1 -s 65536 OddSquarefreeCentralSign.lean
+  lean -j1 -s 65536 FastCurveCoefficients.lean
+  lean -j1 -s 65536 FixedHornerLower.lean
+  lean -j1 -s 65536 FrickeHornerCertificate.lean
+  lean -j1 -s 65536 FactoredCurveRecursion.lean
+  lean -j1 -s 65536 FactoredHornerCheck.lean
+  lean -j1 -s 65536 PositiveTwist41.lean
+  lean -j1 -s 65536 RadialBlock73.lean
+  lean -j1 -s 65536 RadialBlock89.lean
+  lean -j1 -s 65536 RadialBlock137.lean
+  lean -j1 -s 65536 RadialBlock233.lean
+  lean -j1 -s 65536 RadialBlock241.lean
+  lean -j1 -s 65536 RadialBlock281.lean
+  lean -j1 -s 65536 RadialBlock313.lean
+  lean -j1 -s 65536 RadialBlock353.lean
+  lean -j1 -s 65536 RadialBlock401.lean
+  lean -j1 -s 65536 FirstTenRadialCerts.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
