@@ -13821,3 +13821,7 @@ PrimeIndexedEulerProduct
 RationalCurveEulerGrowth
 ComplexPeriodSymbols
 ComplexCuspPath
+ConditionalTwistAbel
+ConvexAbelWeights
+OddGoodCurveModels
+OddAffineTraces

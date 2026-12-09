@@ -40,6 +40,7 @@ python3 verify_even_twist_torsion.py
 python3 verify_reflected_twist_limits.py
 python3 verify_abel_cutoff.py
 python3 verify_curve_period_growth.py
+python3 verify_ordinary_twist.py
 python3 verify_gaussian_census.py
 cd "$checkout"
 lake env bash -eu -c '
@@ -264,6 +265,10 @@ lake env bash -eu -c '
   lean -j1 -s 65536 RationalCurveEulerGrowth.lean
   lean -j1 -s 65536 ComplexPeriodSymbols.lean
   lean -j1 -s 65536 ComplexCuspPath.lean
+  lean -j1 -s 65536 ConditionalTwistAbel.lean
+  lean -j1 -s 65536 ConvexAbelWeights.lean
+  lean -j1 -s 65536 OddGoodCurveModels.lean
+  lean -j1 -s 65536 OddAffineTraces.lean
   lean -j1 -s 65536 GaussianNormDescent.lean
   lean -j1 -s 65536 GaussianMinimum.lean
 ' bash "$workspace"
