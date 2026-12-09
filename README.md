@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## A quantitative central limit from translated half-disk counts
+
+[Exact reflected residue sums, the Abel tail estimate, and convergence for real part greater than 5/6](ReflectedHalfDisks.md)
+
 ## Ordinary convergence of the central Jacobi twists
 
 [All-index lattice formula, signed disk cancellation, and a quantitative tail bound](GaussianDiskCancellation.md)
@@ -198,4 +202,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,872 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `59efb751a9785e5ca299ea8c5c8e7e0d5cec153941b5e32cb457e7c1c2e168c6`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,877 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `f5521ae3c827fe1cc145397962178a2b9b63f9f5e739473fbee5b879a4359226`.

@@ -13870,3 +13870,8 @@ GaussianShellFactors
 GaussianShellRecurrences
 GaussianHeckeIdentity
 WeightedGaussianDisks
+ReflectedGaussianFibers
+PeriodicGaussianWeights
+HalfDiskCentralLimit
+AbelIntegralTail
+QuantitativeTwistLimit
