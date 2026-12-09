@@ -1,5 +1,9 @@
 # The least powerful sum of two coprime positive fourth powers
 
+## Exact coefficient support and central convergence
+
+[Centered binomial traces, sums of squares and Abel summation](BinomialTwistCoefficients.md)
+
 ## Coefficient growth and absolute convergence
 
 [The Jacobi-sum trace identity, divisor bound and half-plane of convergence](CurveDivisorBound.md)
@@ -186,4 +190,4 @@ For a smaller candidate with the hypotheses of the two-factor reduction, the cof
 
 ## Verification
 
-Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,857 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `3d74fde27fa3ddc5d53383951354330e66ed97fd01fbd332ebb313304e7b4526`.
+Use [formal-conjectures at 9097e2f90e66d2f6244209cb1c07f7120d17ec53](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`. Fetch its mathlib cache, then run `./verify.sh /absolute/path/to/formal-conjectures` from this directory. The script checks hashes, compiles 13,861 Lean files in dependency order, and rechecks the original statement. A fresh build requires substantial disk space and time. The [axiom audits](axioms.txt) contain only `propext`, `Classical.choice`, and `Quot.sound`. The SHA-256 digest of the manifest is `1429a51602e3ca397b91d82120cbde0ce0da4b46fa7b5a86238f99324950b774`.

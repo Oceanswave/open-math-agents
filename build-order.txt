@@ -13855,3 +13855,7 @@ SplitPrimeJacobiTrace
 CurvePrimeHasseBound
 CurveDivisorBound
 TwistAbsoluteHalfPlane
+SplitTraceBinomial
+ExactSplitPrimeTrace
+ExactCoefficientSupport
+OrdinaryDirichletLimit
