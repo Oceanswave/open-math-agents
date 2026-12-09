@@ -1,0 +1,15 @@
+import FourSlopeDichotomy
+import FullSiblingDisplacement
+namespace MinkowskiSeparation.CenterGrowth
+#print axioms unit_endpoint_envelope
+#print axioms birth_endpoint_secant
+#print axioms refined_height_child
+#print axioms sibling_exit_bound
+#print axioms height_on_descent
+#print axioms reverse_three_with_area
+#print axioms reverse_three_slope
+#print axioms five_iff_three_secant_covers
+#print axioms cofinal_area_of_five
+#print axioms five_iff_growth_or_four_slope
+#print axioms MinkowskiSeparation.MixedGrowth.full_sibling_displacement
+end MinkowskiSeparation.CenterGrowth

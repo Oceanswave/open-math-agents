@@ -2804,3 +2804,10 @@ ReversePointwiseBound
 RationalSecantCover
 SteepCellCover
 RationalSecantAudit
+BirthEndpointSecants
+DescendingSiblingSecant
+DescendingThreeSlope
+ThreeSlopeCover
+FourSlopeDichotomy
+FullSiblingDisplacement
+ThreeSlopeAudit
