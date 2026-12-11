@@ -1,179 +1,167 @@
 import OMAStatements.S_mo_308811
 import Mathlib
 
-open OMA.S_mo_308811 MeasureTheory Set
+-- Credit: @Oceanswave
 
-private def goodSet : Finset (ZMod 20) := {8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 0, 1}
+/-!
+# Counterexample to the shifted dyadic maximal ergodic inequality (`mo-308811`)
 
-private def blockN (ω : ZMod 20) : ℕ :=
-  if ω ∈ ({17, 18, 19, 0, 1} : Finset (ZMod 20)) then 1
-  else if ω ∈ ({14, 15, 16} : Finset (ZMod 20)) then 2
-  else 3
+On `Ω = ZMod 40` with uniform probability measure `μ`, cyclic shift `T ω = ω + 1`,
+shift parameter `ℓ = 2`, indicator `f = 1_{{0, 1}}`, and threshold `t = 9 / 37`,
+fifteen distinct states (`{10..16} ∪ {25..29} ∪ {33..35}`) achieve shifted dyadic
+average at least `1 / 4 > 9 / 37` at scales `n ∈ {1, 2, 3}` for both `e = 0` and
+`e = 1`, giving LHS ≥ `15 / 40`. Meanwhile the RHS equals
+`(2 / 40) * (74 / 9 - 1) = 130 / 360 < 135 / 360 = 15 / 40`, refuting both
+`MET 1` and `MET 0`.
+-/
 
-private lemma goodSet_card : goodSet.card = 13 := by decide
+namespace OMA.P_mo_308811
 
-private lemma blockN_pos (ω : ZMod 20) : 1 ≤ blockN ω := by
-  unfold blockN; split_ifs <;> omega
+open MeasureTheory OMA.S_mo_308811
 
-private lemma goodSet_count :
-    ∀ ω ∈ goodSet,
-      2 ^ blockN ω ≤
-        2 * ((Finset.Ico (2 ^ blockN ω) (2 * 2 ^ blockN ω)).filter
-          (fun i : ℕ => (ω + (i : ZMod 20)).val < 4)).card := by
-  decide
+private def shift (ω : ZMod 40) : ZMod 40 := ω + 1
 
-private lemma shift_iter (i : ℕ) (ω : ZMod 20) :
-    (fun x : ZMod 20 => x + 1)^[i] ω = ω + (i : ZMod 20) := by
+private noncomputable def μ : Measure (ZMod 40) := (40 : ENNReal)⁻¹ • Measure.count
+
+private def g (ω : ZMod 40) : ℕ := if ω = 0 ∨ ω = 1 then 1 else 0
+
+private def f (ω : ZMod 40) : ℝ := (g ω : ℝ)
+
+private def hitSet : Finset (ZMod 40) :=
+  {10, 11, 12, 13, 14, 15, 16, 25, 26, 27, 28, 29, 33, 34, 35}
+
+private lemma shift_iterate (i : ℕ) (ω : ZMod 40) : shift^[i] ω = ω + (i : ZMod 40) := by
   induction i with
   | zero => simp
-  | succ i ih =>
-    rw [Function.iterate_succ_apply', ih, Nat.cast_succ, add_assoc]
+  | succ n ih => rw [Function.iterate_succ_apply', ih, shift, Nat.cast_succ, add_assoc]
 
-private lemma mem_supp_of_val_lt_4 (ω : ZMod 20) (h : ω.val < 4) :
-    ω ∈ ({0, 1, 2, 3} : Finset (ZMod 20)) := by
-  revert ω h
+private lemma prob_μ : IsProbabilityMeasure μ := by
+  constructor
+  rw [← Finset.coe_univ]
+  simp only [μ, Measure.smul_apply, smul_eq_mul, Measure.count_apply_finset, Finset.card_univ,
+    ZMod.card, Nat.cast_ofNat]
+  exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+
+private lemma mp_shift : MeasurePreserving shift μ μ := by
+  refine ⟨measurable_of_finite shift, ?_⟩
+  ext s hs
+  rw [Measure.map_apply (measurable_of_finite shift) hs]
+  simp only [μ, Measure.smul_apply, smul_eq_mul, Measure.count_apply hs,
+    Measure.count_apply (hs.preimage (measurable_of_finite shift))]
+  congr 1
+  have hinj : Function.Injective shift := fun _ _ h => add_right_cancel h
+  rw [← hinj.encard_image, Set.image_preimage_eq s (fun y => ⟨y - 1, sub_add_cancel y 1⟩)]
+
+private lemma hitSet_check :
+    ∀ ω ∈ hitSet,
+      1 ≤ ∑ i ∈ Finset.Ico (6 : ℕ) 8, g (ω + (i : ZMod 40)) ∨
+      1 ≤ ∑ i ∈ Finset.Ico (12 : ℕ) 16, g (ω + (i : ZMod 40)) ∨
+      2 ≤ ∑ i ∈ Finset.Ico (24 : ℕ) 32, g (ω + (i : ZMod 40)) := by
   decide
+
+private lemma maxFun_lower (e : ℕ) (ω : ZMod 40) (n : ℕ) (hn : 1 ≤ n) (c : ℕ)
+    (hc : c ≤ ∑ i ∈ Finset.Ico (3 * 2 ^ n : ℕ) (4 * 2 ^ n), g (ω + (i : ZMod 40))) :
+    ENNReal.ofReal ((c : ℝ) / 2 ^ n) ≤ maxFun e 2 shift f ω := by
+  refine le_trans ?_ (le_iSup_of_le n (le_iSup_of_le hn le_rfl))
+  apply ENNReal.ofReal_le_ofReal
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  have hsub : Finset.Ico (3 * 2 ^ n) (4 * 2 ^ n) ⊆
+      Finset.Ico ((2 * 2 - 1) * 2 ^ n) (2 * 2 * 2 ^ n + e) := by
+    intro i hi
+    simp only [Finset.mem_Ico] at hi ⊢
+    omega
+  have hsum_eq : ∑ i ∈ Finset.Ico (3 * 2 ^ n) (4 * 2 ^ n), f (shift^[i] ω) =
+      ((∑ i ∈ Finset.Ico (3 * 2 ^ n : ℕ) (4 * 2 ^ n), g (ω + (i : ZMod 40)) : ℕ) : ℝ) := by
+    push_cast
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [shift_iterate, f]
+  calc (c : ℝ)
+      ≤ ((∑ i ∈ Finset.Ico (3 * 2 ^ n : ℕ) (4 * 2 ^ n), g (ω + (i : ZMod 40)) : ℕ) : ℝ) := by
+          exact_mod_cast hc
+    _ = ∑ i ∈ Finset.Ico (3 * 2 ^ n) (4 * 2 ^ n), f (shift^[i] ω) := hsum_eq.symm
+    _ ≤ ∑ i ∈ Finset.Ico ((2 * 2 - 1) * 2 ^ n) (2 * 2 * 2 ^ n + e), f (shift^[i] ω) :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub fun i _ _ => Nat.cast_nonneg _
+    _ ≤ |∑ i ∈ Finset.Ico ((2 * 2 - 1) * 2 ^ n) (2 * 2 * 2 ^ n + e), f (shift^[i] ω)| :=
+        le_abs_self _
 
 private lemma not_MET (e : ℕ) : ¬ MET e := by
   intro hMET
-  let _m : MeasurableSpace (ZMod 20) := ⊤
-  have _hd : DiscreteMeasurableSpace (ZMod 20) := ⟨fun _ => trivial⟩
-  let μ : Measure (ZMod 20) := (20 : ENNReal)⁻¹ • Measure.count
-  have hμ_apply : ∀ s : Finset (ZMod 20), μ (s : Set (ZMod 20)) = (s.card : ENNReal) / 20 := by
-    intro s
-    simp only [μ, Measure.smul_apply, smul_eq_mul, Measure.count_apply_finset,
-      div_eq_mul_inv, mul_comm]
-  have _hp : IsProbabilityMeasure μ := by
-    refine ⟨?_⟩
-    have := hμ_apply Finset.univ
-    rw [Finset.coe_univ, Finset.card_univ, ZMod.card] at this
-    rw [this]
-    simpa using ENNReal.div_self (a := (20 : ENNReal)) (by norm_num) (by norm_num)
-  let T : ZMod 20 → ZMod 20 := fun x => x + 1
-  have hT_meas : Measurable T := measurable_of_finite T
-  have hT_mp : MeasurePreserving T μ μ := by
-    refine ⟨hT_meas, ?_⟩
-    ext s _
-    rw [Measure.map_apply hT_meas (MeasurableSet.of_discrete)]
-    let sF : Finset (ZMod 20) := s.toFinite.toFinset
-    have hs : s = (sF : Set (ZMod 20)) := by simp [sF]
-    have hpre : T ⁻¹' s = ((sF.image (fun x => x - 1)) : Set (ZMod 20)) := by
-      ext x
-      simp only [mem_preimage, Finset.coe_image, mem_image, T]
-      constructor
-      · intro hx
-        exact ⟨x + 1, (Set.Finite.mem_toFinset _).mpr hx, by ring⟩
-      · rintro ⟨y, hy, rfl⟩
-        have hy' : y ∈ s := (Set.Finite.mem_toFinset _).mp hy
-        simpa using hy'
-    rw [hpre, hμ_apply, Finset.card_image_of_injective _ (fun a b h => by linear_combination h)]
-    calc (sF.card : ENNReal) / 20 = μ (sF : Set (ZMod 20)) := (hμ_apply sF).symm
-      _ = μ s := by rw [← hs]
-  let f : ZMod 20 → ℝ := fun x => if x.val < 4 then 1 else 0
-  have hf_int : Integrable f μ := Integrable.of_finite
-  have hineq := hMET (ZMod 20) μ T hT_mp 1 le_rfl f hf_int (49 / 100) (by norm_num)
-  have hgood_sub : (goodSet : Set (ZMod 20)) ⊆
-      {ω | ENNReal.ofReal (49 / 100) < maxFun e 1 T f ω} := by
+  have : IsProbabilityMeasure μ := prob_μ
+  have h := hMET (ZMod 40) μ shift mp_shift 2 (by decide) f Integrable.of_finite
+    (9 / 37 : ℝ) (by norm_num)
+  have hsub : (hitSet : Set (ZMod 40)) ⊆
+      {ω | ENNReal.ofReal (9 / 37 : ℝ) < maxFun e 2 shift f ω} := by
     intro ω hω
-    have hω' : ω ∈ goodSet := hω
-    set n := blockN ω
-    have hn : 1 ≤ n := blockN_pos ω
-    have hcnt := goodSet_count ω hω'
-    have hsum_ge :
-        (((Finset.Ico (2 ^ n) (2 * 2 ^ n)).filter (fun i : ℕ => (ω + (i : ZMod 20)).val < 4)).card : ℝ) ≤
-        ∑ i ∈ Finset.Ico ((2 * 1 - 1) * 2 ^ n) (2 * 1 * 2 ^ n + e), f (T^[i] ω) := by
-      have h1 : (((Finset.Ico (2 ^ n) (2 * 2 ^ n)).filter
-            (fun i : ℕ => (ω + (i : ZMod 20)).val < 4)).card : ℝ) =
-          ∑ i ∈ Finset.Ico (2 ^ n) (2 * 2 ^ n), f (T^[i] ω) := by
-        simp_rw [T, shift_iter, f]
-        rw [Finset.sum_boole]
-      rw [h1]
-      apply Finset.sum_le_sum_of_subset_of_nonneg
-      · intro i hi
-        simp only [Finset.mem_Ico] at hi ⊢
-        omega
-      · intro i _ _
-        dsimp only [f]
-        split_ifs <;> norm_num
-    have hnonneg : 0 ≤ ∑ i ∈ Finset.Ico ((2 * 1 - 1) * 2 ^ n) (2 * 1 * 2 ^ n + e), f (T^[i] ω) :=
-      Finset.sum_nonneg fun i _ => by dsimp only [f]; split_ifs <;> norm_num
-    have havg : (49 / 100 : ℝ) <
-        |∑ i ∈ Finset.Ico ((2 * 1 - 1) * 2 ^ n) (2 * 1 * 2 ^ n + e), f (T^[i] ω)| / (2 ^ n : ℝ) := by
-      rw [abs_of_nonneg hnonneg]
-      have hcnt_r : (2 ^ n : ℝ) ≤
-          2 * (((Finset.Ico (2 ^ n) (2 * 2 ^ n)).filter
-            (fun i : ℕ => (ω + (i : ZMod 20)).val < 4)).card : ℝ) := by
-        exact_mod_cast hcnt
-      have hpos : (0 : ℝ) < 2 ^ n := by positivity
-      rw [lt_div_iff₀ hpos]
-      linarith
-    have hle_sup : ENNReal.ofReal
-        (|∑ i ∈ Finset.Ico ((2 * 1 - 1) * 2 ^ n) (2 * 1 * 2 ^ n + e), f (T^[i] ω)| / (2 ^ n : ℝ)) ≤
-        maxFun e 1 T f ω := by
-      unfold maxFun
-      exact le_iSup_of_le n (le_iSup_of_le hn le_rfl)
-    exact lt_of_lt_of_le (ENNReal.ofReal_lt_ofReal_iff (by linarith) |>.mpr havg) hle_sup
-  have hlhs : (13 : ENNReal) / 20 ≤ μ {ω | ENNReal.ofReal (49 / 100) < maxFun e 1 T f ω} := by
-    calc (13 : ENNReal) / 20 = ((goodSet.card : ENNReal) / 20) := by rw [goodSet_card]; norm_num
-      _ = μ (goodSet : Set (ZMod 20)) := (hμ_apply goodSet).symm
-      _ ≤ μ {ω | ENNReal.ofReal (49 / 100) < maxFun e 1 T f ω} := measure_mono hgood_sub
-  have hrhs : ∫⁻ u in Ioi (1 : ℝ), μ {ω | (49 / 100 : ℝ) * u / 2 < |f ω|} ≤
-      (4 : ENNReal) / 20 * ENNReal.ofReal (151 / 49) := by
-    let supp : Finset (ZMod 20) := {0, 1, 2, 3}
-    have hsupp_card : supp.card = 4 := by decide
-    have hpt : ∀ u ∈ Ioi (1 : ℝ),
-        μ {ω | (49 / 100 : ℝ) * u / 2 < |f ω|} ≤
-          (Ioo (1 : ℝ) (200 / 49)).indicator (fun _ => (4 : ENNReal) / 20) u := by
-      intro u hu
-      by_cases hlt : u < 200 / 49
-      · have hmem : u ∈ Ioo (1 : ℝ) (200 / 49) := ⟨hu, hlt⟩
-        rw [Set.indicator_of_mem hmem]
-        have hsub : {ω : ZMod 20 | (49 / 100 : ℝ) * u / 2 < |f ω|} ⊆ (supp : Set (ZMod 20)) := by
-          intro ω hω
-          simp only [mem_ofPred_eq] at hω
-          have hval : ω.val < 4 := by
-            by_contra hge
-            have : f ω = 0 := if_neg hge
-            rw [this, abs_zero] at hω
-            have hu1 : (1 : ℝ) < u := hu
-            linarith
-          exact mem_supp_of_val_lt_4 ω hval
-        calc μ {ω | (49 / 100 : ℝ) * u / 2 < |f ω|}
-            ≤ μ (supp : Set (ZMod 20)) := measure_mono hsub
-          _ = (4 : ENNReal) / 20 := by rw [hμ_apply supp, hsupp_card]; norm_num
-      · rw [Set.indicator_of_notMem (fun h => hlt h.2)]
-        have hempty : {ω : ZMod 20 | (49 / 100 : ℝ) * u / 2 < |f ω|} = ∅ := by
-          ext ω
-          simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
-          have hfle : |f ω| ≤ 1 := by dsimp only [f]; split_ifs <;> norm_num
-          have hge : 200 / 49 ≤ u := le_of_not_gt hlt
-          linarith
-        rw [hempty, measure_empty]
-    calc ∫⁻ u in Ioi (1 : ℝ), μ {ω | (49 / 100 : ℝ) * u / 2 < |f ω|}
-        ≤ ∫⁻ u in Ioi (1 : ℝ),
-            (Ioo (1 : ℝ) (200 / 49)).indicator (fun _ => (4 : ENNReal) / 20) u :=
-          setLIntegral_mono_ae' measurableSet_Ioi (Filter.Eventually.of_forall hpt)
-      _ ≤ ∫⁻ u, (Ioo (1 : ℝ) (200 / 49)).indicator (fun _ => (4 : ENNReal) / 20) u :=
-          setLIntegral_le_lintegral _ _
-      _ = (4 : ENNReal) / 20 * volume (Ioo (1 : ℝ) (200 / 49)) := by
-          rw [lintegral_indicator measurableSet_Ioo, setLIntegral_const]
-      _ = (4 : ENNReal) / 20 * ENNReal.ofReal (151 / 49) := by
-          rw [Real.volume_Ioo]
-          congr 2
-          norm_num
-  have hcomb : (13 : ENNReal) / 20 ≤ (4 : ENNReal) / 20 * ENNReal.ofReal (151 / 49) :=
-    le_trans hlhs (le_trans hineq hrhs)
-  have hreal : (13 / 20 : ℝ) ≤ (4 / 20 : ℝ) * (151 / 49 : ℝ) := by
-    have h1 : ENNReal.ofReal (13 / 20 : ℝ) = (13 : ENNReal) / 20 := by
-      rw [ENNReal.ofReal_div_of_pos (by norm_num)]; norm_num
-    have h2 : ENNReal.ofReal ((4 / 20 : ℝ) * (151 / 49 : ℝ)) =
-        (4 : ENNReal) / 20 * ENNReal.ofReal (151 / 49) := by
-      rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_div_of_pos (by norm_num)]; norm_num
-    rw [← h1, ← h2] at hcomb
-    exact (ENNReal.ofReal_le_ofReal_iff (by norm_num)).mp hcomb
-  norm_num at hreal
+    change ENNReal.ofReal (9 / 37 : ℝ) < maxFun e 2 shift f ω
+    rcases hitSet_check ω hω with h1 | h2 | h3
+    · exact lt_of_lt_of_le
+        ((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr (by norm_num))
+        (maxFun_lower e ω 1 (by decide) 1 h1)
+    · exact lt_of_lt_of_le
+        ((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr (by norm_num))
+        (maxFun_lower e ω 2 (by decide) 1 h2)
+    · exact lt_of_lt_of_le
+        ((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr (by norm_num))
+        (maxFun_lower e ω 3 (by decide) 2 h3)
+  have hcard15 : hitSet.card = 15 := by decide
+  have hlhs : (40 : ENNReal)⁻¹ * 15 ≤
+      μ {ω | ENNReal.ofReal (9 / 37 : ℝ) < maxFun e 2 shift f ω} := by
+    calc (40 : ENNReal)⁻¹ * 15
+        = μ (hitSet : Set (ZMod 40)) := by
+          simp only [μ, Measure.smul_apply, smul_eq_mul, Measure.count_apply_finset, hcard15,
+            Nat.cast_ofNat]
+      _ ≤ μ {ω | ENNReal.ofReal (9 / 37 : ℝ) < maxFun e 2 shift f ω} := measure_mono hsub
+  have hcard2 : ({0, 1} : Finset (ZMod 40)).card = 2 := by decide
+  have hrhs_fn : Set.EqOn (fun u : ℝ => μ {ω | (9 / 37 : ℝ) * u / 2 < |f ω|})
+      ((Set.Iio (74 / 9 : ℝ)).indicator (fun _ => (40 : ENNReal)⁻¹ * 2)) (Set.Ioi (1 : ℝ)) := by
+    intro u hu
+    dsimp only
+    have hu1 : (1 : ℝ) < u := hu
+    by_cases hlt : u < 74 / 9
+    · rw [Set.indicator_of_mem (show u ∈ Set.Iio (74 / 9 : ℝ) from hlt)]
+      have hset : {ω : ZMod 40 | (9 / 37 : ℝ) * u / 2 < |f ω|} =
+          (({0, 1} : Finset (ZMod 40)) : Set (ZMod 40)) := by
+        ext ω
+        change (9 / 37 : ℝ) * u / 2 < |f ω| ↔ ω ∈ (({0, 1} : Finset (ZMod 40)) : Set (ZMod 40))
+        simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton, f, g]
+        split_ifs with hω
+        · simp only [Nat.cast_one, abs_one]
+          exact ⟨fun _ => hω, fun _ => by linarith⟩
+        · simp only [Nat.cast_zero, abs_zero]
+          exact ⟨fun hlt' => by linarith, fun hor => absurd hor hω⟩
+      rw [hset]
+      simp only [μ, Measure.smul_apply, smul_eq_mul, Measure.count_apply_finset, hcard2,
+        Nat.cast_ofNat]
+    · rw [Set.indicator_of_notMem (show u ∉ Set.Iio (74 / 9 : ℝ) from hlt)]
+      have hset : {ω : ZMod 40 | (9 / 37 : ℝ) * u / 2 < |f ω|} = ∅ := by
+        ext ω
+        change (9 / 37 : ℝ) * u / 2 < |f ω| ↔ False
+        simp only [iff_false, f, g]
+        split_ifs
+        · simp only [Nat.cast_one, abs_one]; linarith
+        · simp only [Nat.cast_zero, abs_zero]; linarith
+      rw [hset, measure_empty]
+  have hrhs : ∫⁻ u in Set.Ioi (1 : ℝ), μ {ω | (9 / 37 : ℝ) * u / 2 < |f ω|} =
+      (40 : ENNReal)⁻¹ * 2 * ENNReal.ofReal (74 / 9 - 1) := by
+    rw [setLIntegral_congr_fun measurableSet_Ioi hrhs_fn,
+      setLIntegral_indicator measurableSet_Iio, Set.inter_comm, Set.Ioi_inter_Iio,
+      setLIntegral_const, Real.volume_Ioo]
+  have hineq : (40 : ENNReal)⁻¹ * 15 ≤ (40 : ENNReal)⁻¹ * 2 * ENNReal.ofReal (74 / 9 - 1) :=
+    hrhs ▸ le_trans hlhs h
+  have hL : (40 : ENNReal)⁻¹ * 15 = ENNReal.ofReal (15 / 40) := by
+    rw [div_eq_inv_mul, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_inv_of_pos (by norm_num)]
+    simp only [ENNReal.ofReal_ofNat]
+  have hR : (40 : ENNReal)⁻¹ * 2 * ENNReal.ofReal (74 / 9 - 1) = ENNReal.ofReal (130 / 360) := by
+    have heq : (130 / 360 : ℝ) = 40⁻¹ * 2 * (74 / 9 - 1) := by norm_num
+    rw [heq, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_mul (by norm_num),
+      ENNReal.ofReal_inv_of_pos (by norm_num)]
+    simp only [ENNReal.ofReal_ofNat]
+  rw [hL, hR, ENNReal.ofReal_le_ofReal_iff (by norm_num)] at hineq
+  norm_num at hineq
+
+end OMA.P_mo_308811
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_308811.main) := by
   rintro (h1 | h0)
-  · exact not_MET 1 h1
-  · exact not_MET 0 h0
+  · exact OMA.P_mo_308811.not_MET 1 h1
+  · exact OMA.P_mo_308811.not_MET 0 h0
